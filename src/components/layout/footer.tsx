@@ -122,7 +122,15 @@ const Footer = () => {
                   color="inherit"
                   underline="hover"
                 >
-                  Privacy Policy
+                  Privacy
+                </MuiLink>
+                <MuiLink
+                  component={NextLink}
+                  href="/terms"
+                  color="inherit"
+                  underline="hover"
+                >
+                  Terms
                 </MuiLink>
               </Stack>
             </nav>
