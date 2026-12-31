@@ -18,15 +18,17 @@ const contact = (
   <TextLink href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</TextLink>
 );
 
-export default function PrivacyPage() { return ( <LegalPage
-  title="Privacy Policy"> <LegalText> College Score (<TextLink
-  href={SITE.url}>collegescore.org</TextLink>) is a website where
-  people can learn about and review colleges regarding their
-  accessibility, safety, and inclusivity. It is an open-source project
-  that began at <a href="create.uw.edu">UW CREATE</a>. This policy explains
-  what data we collect. If you have questions, email
-  {contact}. </LegalText>
-
+export default function PrivacyPage() {
+  return (
+    <LegalPage title="Privacy Policy">
+      <LegalText>
+        College Score (<TextLink href={SITE.url}>collegescore.org</TextLink>) is
+        a website where people can learn about and review colleges regarding
+        their accessibility, safety, and inclusivity. It is an open-source
+        project that began at{" "}
+        <TextLink href="https://create.uw.edu">UW CREATE</TextLink>. This policy
+        explains what data we collect. If you have questions, email {contact}.
+      </LegalText>
       <LegalSection id="what-we-keep" heading="What we keep">
         <LegalText>
           You can search for colleges and read reviews without an account. We
@@ -35,10 +37,10 @@ export default function PrivacyPage() { return ( <LegalPage
         <LegalList
           items={[
             <>
-              <strong>Your account:</strong> includes your email address, and when you
-              signed up and last signed in. If you use a password, it is stored
-              only in a scrambled format. If you use Google, we keep the
-              details listed under &ldquo;Google user data&rdquo; below.
+              <strong>Your account:</strong> includes your email address, and
+              when you signed up and last signed in. If you use a password, it
+              is stored only in a scrambled format. If you use Google, we keep
+              the details listed under &ldquo;Google user data&rdquo; below.
             </>,
             <>
               <strong>Your reviews:</strong> the college, your relationship to
@@ -67,7 +69,6 @@ export default function PrivacyPage() { return ( <LegalPage
           to. We do not use advertising or analytics trackers.
         </LegalText>
       </LegalSection>
-
       <LegalSection id="public" heading="What other people can see">
         <LegalText>
           Reviews are public. We never show your name, email address, or account
@@ -87,7 +88,6 @@ export default function PrivacyPage() { return ( <LegalPage
           identifying details out of what you write.
         </LegalText>
       </LegalSection>
-
       <LegalSection id="google-user-data" heading="Google user data">
         <LegalText>
           You can choose to sign in with Google. This section covers the
@@ -104,11 +104,11 @@ export default function PrivacyPage() { return ( <LegalPage
               else in your Google account.
             </>,
             <>
-              <strong>How we use it:</strong> only to support  College Score features, by
-              creating your account and recognizing you when you come back. We
-              do not use your name or picture for anything else. We do not use
-              Google user data for advertising, for research, or to train
-              artificial intelligence.
+              <strong>How we use it:</strong> only to support College Score
+              features, by creating your account and recognizing you when you
+              come back. We do not use your name or picture for anything else.
+              We do not use Google user data for advertising, for research, or
+              to train artificial intelligence.
             </>,
             <>
               <strong>Who we share it with:</strong> only the services that run
@@ -146,7 +146,6 @@ export default function PrivacyPage() { return ( <LegalPage
           , including the Limited Use requirements.
         </LegalText>
       </LegalSection>
-
       <LegalSection id="who-else" heading="Who else handles your information">
         <LegalText>
           We use these companies to run College Score. They handle your
@@ -173,7 +172,6 @@ export default function PrivacyPage() { return ( <LegalPage
           service.
         </LegalText>
       </LegalSection>
-
       <LegalSection id="research" heading="Research">
         <LegalText>
           We may use combined results from many reviews in research about
@@ -182,7 +180,6 @@ export default function PrivacyPage() { return ( <LegalPage
           that someone could be identified, but cannot remove it completely.
         </LegalText>
       </LegalSection>
-
       <LegalSection id="your-choices" heading="Your choices">
         <LegalList
           items={[
@@ -203,14 +200,12 @@ export default function PrivacyPage() { return ( <LegalPage
           ]}
         />
       </LegalSection>
-
       <LegalSection id="changes" heading="Changes to this policy">
         <LegalText>
           When we change this policy, we will update this page and the date at
           the top.
         </LegalText>
       </LegalSection>
-
       <LegalSection id="contact" heading="Contact">
         <LegalText>
           Email {contact} with any question or request about your privacy. See

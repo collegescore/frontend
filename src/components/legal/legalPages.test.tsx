@@ -7,15 +7,15 @@ import { SITE } from "@/config/site";
 import { axeViolations } from "@/test/axe";
 
 describe.each([
-  ["Privacy Policy", PrivacyPage, privacyMetadata],
-  ["Terms of Use", TermsPage, termsMetadata],
-])("%s", (title, Page, metadata) => {
+  ["Privacy Policy", PrivacyPage, privacyMetadata, "UW CREATE"],
+  ["Terms of Use", TermsPage, termsMetadata, "University of Washington"],
+])("%s", (title, Page, metadata, organization) => {
   it("names the app, site, organization, contact, and date", () => {
     const { container } = render(<Page />);
     for (const fact of [
       SITE.name,
       "collegescore.org",
-      "University of Washington",
+      organization,
       SITE.contactEmail,
       `Last updated: ${SITE.legalUpdated}`,
     ]) {
