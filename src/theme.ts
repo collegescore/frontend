@@ -66,6 +66,30 @@ theme = createTheme(theme, {
       },
       name: "grayscale",
     }),
+    text: {
+      primary: "#1a1a1a",
+      secondary: "#555555", // Darker gray for better contrast (4.5:1 ratio on white)
+    },
+    success: {
+      light: "#1DB679", // Teal (visible to all colorblind types)
+      main: "#0D7377", // Dark teal
+      dark: "#014F4A", // Very dark teal
+    },
+    info: {
+      light: "#457B9D", // Steel blue
+      main: "#1D3557", // Dark steel blue
+      dark: "#14213D", // Navy
+    },
+    warning: {
+      light: "#F4A261", // Warm orange
+      main: "#E76F51", // Darker orange
+      dark: "#D62828", // Deep red-orange
+    },
+    error: {
+      light: "#E63946", // Bright red
+      main: "#A4161A", // Deep red
+      dark: "#6A040F", // Very dark red
+    },
   },
 });
 
@@ -76,6 +100,16 @@ theme = createTheme(theme, {
     h2: headingStyles,
     h3: headingStyles,
     h4: headingStyles,
+    body1: {
+      fontSize: "1rem", // 16px - standard body text
+    },
+    body2: {
+      fontSize: "0.9375rem", // 15px - secondary body text
+    },
+    caption: {
+      fontSize: "0.875rem", // 14px - minimum readable size (was 13px)
+      fontWeight: 500,
+    },
     button: {
       textTransform: "none",
       fontSize: "1rem",
@@ -84,6 +118,13 @@ theme = createTheme(theme, {
   },
   components: {
     // REMOVED: MuiCssBaseline styleOverrides (handled by Next.js now)
+    MuiTypography: {
+      defaultProps: {
+        // These text styles were turning into <h6> headings. Now they are
+        // normal text. Use component="h2" (etc.) for real headings.
+        variantMapping: { h6: "p", subtitle1: "p", subtitle2: "p" },
+      },
+    },
     MuiButton: {
       defaultProps: {
         disableRipple: true,
@@ -96,8 +137,12 @@ theme = createTheme(theme, {
           borderRadius: "8px",
           transition: "background-color 0.4s ease",
           "&:focus-visible": {
-            outline: "2px solid",
-            outlineOffset: "4px",
+            outline: "3px solid #B26A00",
+            outlineOffset: "2px",
+          },
+          "&.Mui-focusVisible": {
+            outline: "3px solid #B26A00",
+            outlineOffset: "2px",
           },
         },
         outlined: {
@@ -109,7 +154,7 @@ theme = createTheme(theme, {
           props: { color: "primary" },
           style: {
             "&:focus-visible": {
-              outlineColor: theme.palette.primary.main,
+              outlineColor: "#B26A00",
             },
           },
         },
@@ -117,11 +162,55 @@ theme = createTheme(theme, {
           props: { color: "secondary" },
           style: {
             "&:focus-visible": {
-              outlineColor: theme.palette.secondary.main,
+              outlineColor: "#B26A00",
             },
           },
         },
       ],
+    },
+    MuiIconButton: {
+      styleOverrides: {
+        root: {
+          "&:focus-visible": {
+            outline: "3px solid #B26A00",
+            outlineOffset: "2px",
+          },
+          "&.Mui-focusVisible": {
+            outline: "3px solid #B26A00",
+            outlineOffset: "2px",
+          },
+        },
+      },
+    },
+    MuiTextField: {
+      styleOverrides: {
+        root: {
+          "& .MuiOutlinedInput-root": {
+            "&:focus-visible": {
+              outline: "3px solid #B26A00",
+              outlineOffset: "2px",
+            },
+            "&.Mui-focusVisible": {
+              outline: "3px solid #B26A00",
+              outlineOffset: "2px",
+            },
+          },
+        },
+      },
+    },
+    MuiSelect: {
+      styleOverrides: {
+        root: {
+          "&:focus-visible": {
+            outline: "3px solid #B26A00",
+            outlineOffset: "2px",
+          },
+          "&.Mui-focusVisible": {
+            outline: "3px solid #B26A00",
+            outlineOffset: "2px",
+          },
+        },
+      },
     },
     MuiChip: {
       variants: [

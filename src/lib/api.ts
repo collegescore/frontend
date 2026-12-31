@@ -1,54 +1,40 @@
-/*All functions that call FastAPI backend */
+/* All functions that call the FastAPI backend */
 import type { Answer } from "@/types/review_qa";
 import { supabase } from "./supabaseClient";
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
-/**Columns that should be treated as arrays */
-const ARRAY_FIELDS = new Set([
-  "lgbtq_identity",
-  "poc_identity",
-  "disability_identity",
-]);
-
-/**Convert answers to a format suitable for backend submission */
+/** Convert answers to a format suitable for backend submission */
 const normalizeAnswers = (answers: Answer) =>
   Object.fromEntries(
-    Object.entries(answers).map(([key, value]) => {
-      if (value instanceof Date) {
-        //convert dates to ISO string
-        return [key, value.toISOString()];
-      }
-
-      if (ARRAY_FIELDS.has(key) && typeof value === "string") {
-        return [key, [value]];
-      }
-
-      return [key, value];
-    }),
+    Object.entries(answers)
+      .filter(([, value]) => value !== undefined && value !== "")
+      .map(([key, value]) => {
+        if (value instanceof Date) {
+          return [key, value.toISOString()];
+        }
+        return [key, value];
+      }),
   );
 
-/**Extract error message from a failed response */
+/** Extract error message from a failed response */
 const getErrorMessage = async (
   response: Response,
   fallbackMessage: string,
 ): Promise<string> => {
-  // Prefer JSON error payloads from FastAPI (e.g., {"detail": "..."})
   const contentType = response.headers.get("content-type") ?? "";
 
   if (contentType.includes("application/json")) {
-    // Parse and use the detail field when available
     const errorData = await response.json().catch(() => null);
     return errorData?.detail || fallbackMessage;
   }
 
-  // Fallback for plain-text error bodies
   const errorText = await response.text();
   return errorText || fallbackMessage;
 };
 
 export const submitReview = async (answers: Answer) => {
-  //check for user session and get access token for authenticated request before submitting review
+  // Require authenticated Supabase session for review submission
   const {
     data: { session },
     error: sessionError,
@@ -92,7 +78,7 @@ export const addEmail = async (email: string) => {
   return response.json();
 };
 
-/**Fetch college details by slug for dynamic metadata generation */
+/** Fetch college details by slug for dynamic metadata generation */
 export const getCollege = async (slug: string) => {
   const response = await fetch(`${API_BASE_URL}/v0/colleges/${slug}`);
 
@@ -107,9 +93,34 @@ export const getCollege = async (slug: string) => {
   return response.json();
 };
 
-/**Fetch reviews for a specific college by slug */
-export const getCollegeReviews = async (slug: string) => {
-  const response = await fetch(`${API_BASE_URL}/v0/colleges/${slug}/reviews`);
+/** Fetch multiple colleges by slug for side-by-side comparison */
+export const compareColleges = async (slugs: string[]) => {
+  if (slugs.length === 0) return [];
+  const query = new URLSearchParams({ slugs: slugs.join(",") });
+  const response = await fetch(
+    `${API_BASE_URL}/v0/colleges/compare?${query.toString()}`,
+  );
+
+  if (!response.ok) {
+    const message = await getErrorMessage(
+      response,
+      "Failed to load colleges for comparison",
+    );
+    throw new Error(message);
+  }
+
+  return response.json();
+};
+
+/** Fetch reviews for a specific college by slug */
+export const getCollegeReviews = async (slug: string, limit = 1000) => {
+  const query = new URLSearchParams({
+    page: "1",
+    limit: String(limit),
+  });
+  const response = await fetch(
+    `${API_BASE_URL}/v0/colleges/${slug}/reviews?${query.toString()}`,
+  );
 
   if (!response.ok) {
     const message = await getErrorMessage(
@@ -128,7 +139,6 @@ export const filterColleges = async (
 ) => {
   const query = new URLSearchParams();
 
-  // Append params only if they have a value
   Object.entries(params).forEach(([key, value]) => {
     if (
       value !== null &&
@@ -153,7 +163,7 @@ export const filterColleges = async (
     throw new Error(message);
   }
 
-  return response.json(); // Returns the array of College objects
+  return response.json();
 };
 
 export const searchColleges = async (q: string) => {
@@ -169,5 +179,5 @@ export const searchColleges = async (q: string) => {
     throw new Error(message);
   }
 
-  return response.json(); // Returns the array of College objects
+  return response.json();
 };
