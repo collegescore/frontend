@@ -1,12 +1,38 @@
-/*Review entry type definition, can be expanded as needed to include more fields such as review text, date, etc.*/
+/* Review entry type definition for the 4-step review form structure */
 import { Ratings } from "./ratings";
+
+export interface ReviewerContext {
+  age_category?: string | null;
+  race_ethnicity?: string | null;
+  race_ethnicity_text?: string | null;
+  first_generation_student?: string | null;
+  use_a11y_services?: string | null;
+  is_disabled?: string | null;
+  disability_identity?: string | null;
+  is_lgbtq?: string | null;
+  lgbtq_identity?: string | null;
+}
+
 export interface ReviewEntry {
   id: string;
   review_date: string;
-  identities?: string[]; // e.g. ["wheelchair user", "LGBTQ+"]
+  // Step 1: University and Role
+  relationship_to_university?: string;
+  attendance_start_year?: number;
+  attendance_end_year?: number;
+  // Step 2: Overall Ratings, Written Experience, Topics
+  ratings: Ratings;
+  experience_text?: string;
+  topics?: string[];
+  // Legacy written fields (for displaying older reviews)
   share_accommodations_text?: string;
   share_positive_text?: string;
   share_challenges_text?: string;
   share_groups_text?: string;
-  ratings: Ratings;
+  // Step 3: Category Ratings
+  category_ratings?: Record<string, number>;
+  // Step 4: Optional Reviewer Context (only populated when EXPOSE_REVIEW_IDENTITIES is enabled)
+  reviewer_context?: ReviewerContext | null;
+  // Legacy identity tags (for displaying older reviews when reviewer_context is absent)
+  identities?: string[];
 }

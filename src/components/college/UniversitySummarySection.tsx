@@ -1,0 +1,574 @@
+/**
+ * UniversitySummarySection
+ *
+ * Displays campus overview information.
+ * WCAG AAA compliant: proper text sizing (min 14px body), high contrast, clear visual separation.
+ *
+ * Accessibility: every stat (key stats, race/ethnicity legend, percent
+ * meters) is a list item that screen readers read in ONE stop, e.g.
+ * "Total Enrollment: 3,500" or "White: 33.2%". The visible label and number
+ * are separate pieces, which VoiceOver would otherwise read as two stops, so
+ * they're hidden from screen readers and replaced by one hidden phrase.
+ * The bars are visual only (the same numbers are in the lists).
+ * The big numbers are <span>s, so WAVE doesn't flag "Possible heading".
+ */
+
+import { ReactNode } from "react";
+import { Box, Typography, Link, Grid, Tooltip } from "@mui/material";
+import { visuallyHidden } from "@mui/utils";
+import { UniversitySummary } from "@/types/college";
+import LinkIcon from "@mui/icons-material/Link";
+import GroupsIcon from "@mui/icons-material/Groups";
+import SchoolIcon from "@mui/icons-material/School";
+import BusinessIcon from "@mui/icons-material/Business";
+
+interface UniversitySummaryProps {
+  summary?: UniversitySummary;
+  brandColor?: string;
+}
+
+// Shared styles
+const labelSx = {
+  fontWeight: 600,
+  color: "text.secondary",
+  fontSize: "0.875rem",
+  textTransform: "uppercase",
+  letterSpacing: 0.3,
+} as const;
+
+const valueSx = {
+  m: 0,
+  fontWeight: 700,
+  color: "text.primary",
+} as const;
+
+// Removes default list spacing and bullets. role="list" is also set on each
+// list, because Safari/VoiceOver stops announcing lists without bullets.
+const listSx = { m: 0, p: 0, listStyle: "none" } as const;
+
+const formatPercent = (value: number) => `${value.toFixed(1)}%`;
+
+type Demographics = NonNullable<UniversitySummary["student_demographics"]>;
+
+// Each group keeps the same color on every college page, whatever its size.
+const ETHNICITY_GROUPS: {
+  key: keyof Demographics;
+  label: string;
+  color: string;
+}[] = [
+  { key: "white_percentage", label: "White", color: "#257de0" },
+  { key: "asian_percentage", label: "Asian", color: "#f47230" },
+  { key: "hispanic_percentage", label: "Hispanic/Latino", color: "#00b894" },
+  { key: "multiracial_percentage", label: "Multiracial", color: "#f2a600" },
+  {
+    key: "black_percentage",
+    label: "Black/African American",
+    color: "#ee7fac",
+  },
+  { key: "other_percentage", label: "Other", color: "#6a4ce2" },
+  {
+    key: "american_indian_percentage",
+    label: "American Indian",
+    color: "#ec4647",
+  },
+  {
+    key: "nhpi_percentage",
+    label: "Native Hawaiian/Pacific Islander",
+    color: "#00acc1",
+  },
+  {
+    key: "international_students_percentage",
+    label: "International",
+    color: "#5c6bc0",
+  },
+];
+
+const TRACK_COLOR = "#EEEEEE";
+
+const sectionLabelSx = {
+  fontWeight: 600,
+  color: "text.secondary",
+  fontSize: "0.8125rem",
+  textTransform: "uppercase",
+  letterSpacing: 0.4,
+  mb: 1.5,
+} as const;
+
+function EthnicityBreakdown({ demographics }: { demographics: Demographics }) {
+  const groups = ETHNICITY_GROUPS.map((g) => ({
+    ...g,
+    value: demographics[g.key],
+  }))
+    .filter(
+      (g): g is typeof g & { value: number } =>
+        typeof g.value === "number" && Number.isFinite(g.value),
+    )
+    .sort((a, b) => b.value - a.value);
+
+  if (groups.length === 0) return null;
+
+  const reported = groups.reduce((sum, g) => sum + g.value, 0);
+  const notReported = Math.max(0, 100 - reported);
+  const legend = [
+    ...groups,
+    ...(notReported >= 0.1
+      ? [
+          {
+            key: "not_reported",
+            label: "Not reported",
+            color: TRACK_COLOR,
+            value: notReported,
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <Box>
+      <Typography component="h4" sx={sectionLabelSx}>
+        Race &amp; Ethnicity
+      </Typography>
+
+      {/* Stacked bar: segments separated by 2px gaps, unreported share is the empty track.
+          Visual only: the legend below gives screen readers the same numbers
+          (before, the bar's label read the whole list, then the legend read it again). */}
+      <Box
+        aria-hidden="true"
+        sx={{
+          display: "flex",
+          gap: "2px",
+          height: 12,
+          borderRadius: 1,
+          overflow: "hidden",
+          bgcolor: TRACK_COLOR,
+        }}
+      >
+        {groups.map((g) => (
+          <Tooltip
+            key={g.key}
+            title={`${g.label}: ${g.value.toFixed(1)}%`}
+            arrow
+            placement="top"
+          >
+            <Box
+              sx={{
+                width: `${g.value}%`,
+                bgcolor: g.color,
+                flexShrink: 0,
+                "&:hover": { opacity: 0.8 },
+              }}
+            />
+          </Tooltip>
+        ))}
+      </Box>
+
+      {/* Legend: highest to lowest, filling top to bottom, then left to right */}
+      <Box
+        component="ul"
+        role="list"
+        aria-label="Race and ethnicity breakdown"
+        sx={{
+          ...listSx,
+          mt: 2,
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+          gridTemplateRows: {
+            sm: `repeat(${Math.ceil(legend.length / 2)}, auto)`,
+          },
+          gridAutoFlow: { xs: "row", sm: "column" },
+          columnGap: 5,
+          rowGap: 1,
+        }}
+      >
+        {legend.map((g) => (
+          <Box
+            component="li"
+            role="listitem"
+            key={g.key}
+            sx={{ position: "relative" }}
+          >
+            {/* Read by screen readers only: "White: 33.2%" */}
+            <Box component="span" sx={visuallyHidden}>
+              {`${g.label}: ${formatPercent(g.value)}`}
+            </Box>
+            {/* Visual only */}
+            <Box
+              aria-hidden="true"
+              sx={{ display: "flex", alignItems: "center", gap: 1.25 }}
+            >
+              <Box
+                sx={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: "50%",
+                  bgcolor: g.color,
+                  flexShrink: 0,
+                  boxShadow:
+                    g.color === TRACK_COLOR
+                      ? "inset 0 0 0 1px #C2C2C2"
+                      : "none",
+                }}
+              />
+              <Typography
+                component="span"
+                sx={{ flex: 1, fontSize: "0.9375rem", color: "text.secondary" }}
+              >
+                {g.label}
+              </Typography>
+              <Typography
+                component="span"
+                sx={{
+                  m: 0,
+                  fontSize: "0.9375rem",
+                  fontWeight: 600,
+                  color: "text.primary",
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                {formatPercent(g.value)}
+              </Typography>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  );
+}
+
+function PercentMeter({
+  label,
+  value,
+  color,
+}: {
+  label: string;
+  value: number;
+  color: string;
+}) {
+  const clamped = Math.min(100, Math.max(0, value));
+  return (
+    <Box sx={{ position: "relative" }}>
+      {/* Read by screen readers only: "First-generation: 32.7%" */}
+      <Box component="span" sx={visuallyHidden}>
+        {`${label}: ${formatPercent(value)}`}
+      </Box>
+      {/* Visual only: label, number and bar */}
+      <Box aria-hidden="true">
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "baseline",
+            mb: 1,
+          }}
+        >
+          <Typography
+            component="span"
+            sx={{ fontSize: "0.9375rem", color: "text.secondary" }}
+          >
+            {label}
+          </Typography>
+          <Typography
+            component="span"
+            sx={{
+              m: 0,
+              fontSize: "1.125rem",
+              fontWeight: 700,
+              color: "text.primary",
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {formatPercent(value)}
+          </Typography>
+        </Box>
+        <Box
+          sx={{
+            height: 6,
+            borderRadius: 1,
+            bgcolor: TRACK_COLOR,
+            overflow: "hidden",
+          }}
+        >
+          <Box
+            sx={{
+              width: `${clamped}%`,
+              height: "100%",
+              bgcolor: color,
+              borderRadius: 1,
+            }}
+          />
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+export default function UniversitySummarySection({
+  summary,
+  brandColor,
+}: UniversitySummaryProps) {
+  if (!summary) {
+    return null;
+  }
+
+  const accentColor = brandColor || "#1976D2";
+  const iconSx = { color: accentColor, fontSize: "1.5rem" };
+
+  // Key stats (top row)
+  const keyStats: {
+    label: string;
+    value?: string;
+    icon: ReactNode;
+    fontSize: string;
+  }[] = [
+    {
+      label: "Total Enrollment",
+      value: summary.total_enrollment
+        ? summary.total_enrollment.toLocaleString()
+        : undefined,
+      icon: <GroupsIcon sx={iconSx} aria-hidden="true" />,
+      fontSize: "1.5rem",
+    },
+    {
+      label: "Undergraduates",
+      value: summary.undergrad_enrollment
+        ? summary.undergrad_enrollment.toLocaleString()
+        : undefined,
+      icon: <SchoolIcon sx={iconSx} aria-hidden="true" />,
+      fontSize: "1.5rem",
+    },
+    {
+      label: "School Type",
+      value: summary.school_type || undefined,
+      icon: <SchoolIcon sx={iconSx} aria-hidden="true" />,
+      fontSize: "1rem",
+    },
+    {
+      label: "Ownership",
+      value: summary.school_ownership || undefined,
+      icon: <BusinessIcon sx={iconSx} aria-hidden="true" />,
+      fontSize: "1rem",
+    },
+  ];
+  const visibleKeyStats = keyStats.filter((stat) => stat.value);
+
+  // Student demographics
+  const demo = summary.student_demographics;
+  const meters = demo
+    ? [
+        { label: "First-generation", value: demo.first_generation_percentage },
+        {
+          label: "International students",
+          value: demo.international_students_percentage,
+        },
+        { label: "Completion rate", value: demo.completion_rate },
+      ].filter(
+        (m): m is { label: string; value: number } =>
+          typeof m.value === "number" && Number.isFinite(m.value),
+      )
+    : [];
+  const hasEthnicity =
+    !!demo &&
+    ETHNICITY_GROUPS.some(
+      (g) => typeof demo[g.key] === "number" && Number.isFinite(demo[g.key]),
+    );
+
+  // Normalize degrees_awarded whether stored as string[] or comma-separated string
+  const degreesList: string[] = Array.isArray(summary.degrees_awarded)
+    ? summary.degrees_awarded.map((d) => String(d).trim()).filter(Boolean)
+    : typeof summary.degrees_awarded === "string"
+      ? (summary.degrees_awarded as string)
+          .split(",")
+          .map((d) => d.trim())
+          .filter(Boolean)
+      : [];
+
+  return (
+    <Box component="section" sx={{ py: 4 }}>
+      <Typography
+        variant="h4"
+        component="h2"
+        sx={{
+          fontWeight: 700,
+          mb: 3,
+          fontSize: { xs: "1.75rem", md: "2.125rem" },
+          color: "text.primary",
+        }}
+      >
+        Campus Information
+      </Typography>
+
+      {/* Key Stats Grid - Clean, readable layout */}
+      {visibleKeyStats.length > 0 && (
+        <Grid
+          container
+          component="ul"
+          role="list"
+          spacing={3}
+          sx={{ ...listSx, mb: 3 }}
+        >
+          {visibleKeyStats.map((stat) => (
+            <Grid
+              key={stat.label}
+              component="li"
+              role="listitem"
+              size={{ xs: 12, sm: 6, md: 3 }}
+              sx={{ position: "relative" }}
+            >
+              {/* Read by screen readers only: "Total Enrollment: 3,500" */}
+              <Box component="span" sx={visuallyHidden}>
+                {`${stat.label}: ${stat.value}`}
+              </Box>
+              {/* Visual only */}
+              <Box aria-hidden="true">
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                    mb: 1.5,
+                  }}
+                >
+                  {stat.icon}
+                  <Typography component="span" sx={labelSx}>
+                    {stat.label}
+                  </Typography>
+                </Box>
+                <Typography
+                  component="span"
+                  sx={{ ...valueSx, display: "block", fontSize: stat.fontSize }}
+                >
+                  {stat.value}
+                </Typography>
+              </Box>
+            </Grid>
+          ))}
+        </Grid>
+      )}
+
+      {/* Student Demographics - if available */}
+      {demo && (hasEthnicity || meters.length > 0) && (
+        <Box sx={{ mt: 4, pt: 4, borderTop: "1px solid #E0E0E0" }}>
+          <Typography
+            variant="subtitle2"
+            component="h3"
+            sx={{
+              fontWeight: 600,
+              mb: 3,
+              color: "text.primary",
+              fontSize: "0.9375rem",
+            }}
+          >
+            Student Demographics
+          </Typography>
+          <EthnicityBreakdown demographics={demo} />
+
+          {meters.length > 0 && (
+            <Grid
+              container
+              component="ul"
+              role="list"
+              spacing={{ xs: 3, md: 4 }}
+              sx={{ ...listSx, mt: hasEthnicity ? 4 : 0 }}
+            >
+              {meters.map((m) => (
+                <Grid
+                  key={m.label}
+                  component="li"
+                  role="listitem"
+                  size={{ xs: 12, md: 4 }}
+                >
+                  <PercentMeter
+                    label={m.label}
+                    value={m.value}
+                    color={accentColor}
+                  />
+                </Grid>
+              ))}
+            </Grid>
+          )}
+        </Box>
+      )}
+
+      {/* Additional Info - Left-aligned, spacious */}
+      {(degreesList.length > 0 || summary.website_url) && (
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 2.5,
+            mt: 4,
+            pt: 4,
+            borderTop: "1px solid #E0E0E0",
+          }}
+        >
+          {degreesList.length > 0 && (
+            <Box>
+              <Typography
+                variant="subtitle2"
+                component="h3"
+                sx={{
+                  fontWeight: 600,
+                  mb: 2,
+                  color: "text.primary",
+                  fontSize: "0.9375rem",
+                }}
+              >
+                Degrees Offered
+              </Typography>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: "text.primary",
+                  lineHeight: 1.7,
+                  fontSize: "0.9375rem",
+                }}
+              >
+                {degreesList.join(", ")}
+              </Typography>
+            </Box>
+          )}
+
+          {summary.website_url && (
+            <Box>
+              <Typography
+                variant="subtitle2"
+                component="h3"
+                sx={{
+                  fontWeight: 600,
+                  mb: 2,
+                  color: "text.primary",
+                  fontSize: "0.9375rem",
+                }}
+              >
+                Official Website
+              </Typography>
+              <Link
+                href={summary.website_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 1,
+                  textDecoration: "none",
+                  fontWeight: 500,
+                  color: accentColor,
+                  fontSize: "0.9375rem",
+                  "&:hover": { textDecoration: "underline" },
+                }}
+              >
+                <LinkIcon sx={{ fontSize: "1rem" }} aria-hidden="true" />
+                Visit Campus Website
+                {/* Warn screen reader users that the link opens a new tab */}
+                <Box component="span" sx={visuallyHidden}>
+                  {" "}
+                  (opens in a new tab)
+                </Box>
+              </Link>
+            </Box>
+          )}
+        </Box>
+      )}
+    </Box>
+  );
+}
