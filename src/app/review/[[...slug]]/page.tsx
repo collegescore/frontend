@@ -258,7 +258,11 @@ function ReviewPage({ params }: ReviewPageProps) {
       if (question.id === "attendance_years") {
         const start = answers.attendance_years_start;
         const end = answers.attendance_years_end;
-        if (typeof start === "number" && typeof end === "number" && end < start) {
+        if (
+          typeof start === "number" &&
+          typeof end === "number" &&
+          end < start
+        ) {
           errors[question.id] = "End year cannot be earlier than start year";
         }
       }
