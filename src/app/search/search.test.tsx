@@ -70,3 +70,17 @@ it("says when nothing matches", async () => {
   ).toBeGreaterThan(0);
   expect(screen.queryByRole("navigation")).toBeNull();
 });
+
+it("forwards institutional, CEDAR, and min_a11y filters to the backend", async () => {
+  address.query =
+    "has_detailed_info=true&school_type=4-year&school_ownership=Public&campus_size=medium&has_asl_program=true&min_a11y=4";
+  render(<SearchPage />);
+  await screen.findByText("College 1");
+  const asked = fetchMock.mock.calls.map(([url]) => new URL(url).searchParams);
+  expect(asked.every((q) => q.get("has_detailed_info") === "true")).toBe(true);
+  expect(asked.every((q) => q.get("school_type") === "4-year")).toBe(true);
+  expect(asked.every((q) => q.get("school_ownership") === "Public")).toBe(true);
+  expect(asked.every((q) => q.get("campus_size") === "medium")).toBe(true);
+  expect(asked.every((q) => q.get("has_asl_program") === "true")).toBe(true);
+  expect(asked.every((q) => q.get("min_a11y") === "4")).toBe(true);
+});

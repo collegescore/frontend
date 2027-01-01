@@ -58,11 +58,51 @@ function SearchContent() {
   // Parse URL params into a stable object so FilterSidebar doesn't reset unapplied edits on Compare clicks
   const sort_by = searchParams?.get("sort_by") || "a11y_high_low";
   const state = searchParams?.get("state") || "";
+  const has_detailed_info = searchParams?.get("has_detailed_info") === "true";
+  const school_type = searchParams?.get("school_type") || "";
+  const school_ownership = searchParams?.get("school_ownership") || "";
+  const campus_size = searchParams?.get("campus_size") || "";
+  const has_disability_cultural_center =
+    searchParams?.get("has_disability_cultural_center") === "true";
+  const has_deaf_culture_center =
+    searchParams?.get("has_deaf_culture_center") === "true";
+  const has_asl_program = searchParams?.get("has_asl_program") === "true";
+  const has_disability_studies_program =
+    searchParams?.get("has_disability_studies_program") === "true";
+  const min_a11y = Number(searchParams?.get("min_a11y")) || 0;
   const min_safety = Number(searchParams?.get("min_safety")) || 0;
   const min_inclusivity = Number(searchParams?.get("min_inclusivity")) || 0;
-  const currentFilters = useMemo(
-    () => ({ sort_by, state, min_safety, min_inclusivity }),
-    [sort_by, state, min_safety, min_inclusivity],
+  const currentFilters = useMemo<SearchFilters>(
+    () => ({
+      sort_by,
+      state,
+      has_detailed_info,
+      school_type,
+      school_ownership,
+      campus_size,
+      has_disability_cultural_center,
+      has_deaf_culture_center,
+      has_asl_program,
+      has_disability_studies_program,
+      min_a11y,
+      min_safety,
+      min_inclusivity,
+    }),
+    [
+      sort_by,
+      state,
+      has_detailed_info,
+      school_type,
+      school_ownership,
+      campus_size,
+      has_disability_cultural_center,
+      has_deaf_culture_center,
+      has_asl_program,
+      has_disability_studies_program,
+      min_a11y,
+      min_safety,
+      min_inclusivity,
+    ],
   );
   // Applying filters leaves the page out of the address, which goes back to page 1
   const page = Math.max(1, Math.floor(Number(searchParams?.get("page"))) || 1);
