@@ -22,7 +22,7 @@ import { supabase } from "@/lib/supabaseClient";
 const GOOGLE_ERROR =
   "Google sign-in could not start. Please try again, or use your email.";
 const CHECK_EMAIL =
-  "Please check your email. If you are new here, we sent you a link to finish creating your account. If you already have an account, the password was not right, so please try it again or use Google.";
+  "If you already have an account, that password was not right. Please try again, reset your password, or use Google. If you are new here, check your email for a link to finish creating your account.";
 const CONFIRM_FIRST =
   "Please open the link we emailed you to finish creating your account, then sign in.";
 
@@ -190,6 +190,8 @@ export default function SignInPanel({
               isLoggingIn ? "Authenticating..." : "Continue with Email"
             }
           />
+
+          <TextLink href="/forgot-password">Forgot your password?</TextLink>
 
           <Typography variant="body2" color="grayscale.main">
             By continuing you agree to the{" "}

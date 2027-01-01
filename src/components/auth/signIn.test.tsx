@@ -91,7 +91,7 @@ it("still signs in, and creates accounts, with an email", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Continue with Email" }));
   // With "Confirm email" on, there is no session until the link is opened
   expect((await screen.findByRole("alert")).textContent).toContain(
-    "Please check your email",
+    "check your email for a link",
   );
   expect(auth.signUp).toHaveBeenCalledWith({
     ...person,
