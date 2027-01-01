@@ -30,7 +30,12 @@ async function fetchPrivacyConfig(): Promise<PrivacyConfig> {
   if (cachedConfig) return cachedConfig;
   if (!inflightRequest) {
     inflightRequest = fetch(`${API_BASE_URL}/v0/privacy-config`)
-      .then((res) => (res.ok ? res.json() : DEFAULT_PRIVACY_CONFIG))
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res.json();
+      })
       .then((data) => {
         const merged: PrivacyConfig = {
           ...DEFAULT_PRIVACY_CONFIG,
@@ -39,7 +44,13 @@ async function fetchPrivacyConfig(): Promise<PrivacyConfig> {
         cachedConfig = merged;
         return merged;
       })
-      .catch(() => DEFAULT_PRIVACY_CONFIG)
+      .catch((err) => {
+        console.warn(
+          "Failed to fetch privacy config from server; using defaults.",
+          err,
+        );
+        return DEFAULT_PRIVACY_CONFIG;
+      })
       .finally(() => {
         inflightRequest = null;
       });

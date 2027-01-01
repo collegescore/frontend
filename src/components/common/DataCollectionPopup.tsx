@@ -12,13 +12,21 @@ export default function DataCollectionPopup() {
   // only show the popup if the user hasn't seen it before (stored in localStorage)
   const [open, setOpen] = useState(() => {
     if (typeof window !== "undefined") {
-      return !localStorage.getItem("hasSeenDataCollectionNotice");
+      try {
+        return !window.localStorage.getItem("hasSeenDataCollectionNotice");
+      } catch {
+        return true;
+      }
     }
     return false;
   });
 
   const handleClose = () => {
-    localStorage.setItem("hasSeenDataCollectionNotice", "true");
+    try {
+      window.localStorage.setItem("hasSeenDataCollectionNotice", "true");
+    } catch {
+      // Ignore storage errors in restricted or private browser contexts
+    }
     setOpen(false);
   };
 

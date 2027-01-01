@@ -165,6 +165,7 @@ export default function MyReviewsPage() {
       other_identities_visibility?: IdentityVisibility;
     },
   ) => {
+    if (busyId === reviewId) return;
     setBusyId(reviewId);
     setError("");
     setStatusMessage("");
@@ -184,7 +185,7 @@ export default function MyReviewsPage() {
   };
 
   const handleConfirmDelete = async () => {
-    if (!deleteTarget) return;
+    if (!deleteTarget || busyId) return;
     const id = deleteTarget.id;
     setBusyId(id);
     setError("");
@@ -368,8 +369,10 @@ export default function MyReviewsPage() {
                               key={opt.value}
                               value={opt.value}
                               disabled={
-                                opt.value === "public" &&
-                                review.visibility !== "public"
+                                isBusy ||
+                                review.visibility === "withdrawn" ||
+                                (opt.value === "public" &&
+                                  review.visibility !== "public")
                               }
                               sx={{ alignItems: "flex-start", mb: 0.75 }}
                               control={<Radio size="small" sx={{ mt: -0.5 }} />}
@@ -420,8 +423,10 @@ export default function MyReviewsPage() {
                               key={opt.value}
                               value={opt.value}
                               disabled={
-                                opt.value === "public" &&
-                                review.visibility !== "public"
+                                isBusy ||
+                                review.visibility === "withdrawn" ||
+                                (opt.value === "public" &&
+                                  review.visibility !== "public")
                               }
                               sx={{ alignItems: "flex-start", mb: 0.75 }}
                               control={<Radio size="small" sx={{ mt: -0.5 }} />}
@@ -468,7 +473,9 @@ export default function MyReviewsPage() {
 
       <Dialog
         open={Boolean(deleteTarget)}
-        onClose={() => setDeleteTarget(null)}
+        onClose={() => {
+          if (!busyId) setDeleteTarget(null);
+        }}
         aria-labelledby="delete-review-title"
       >
         <DialogTitle id="delete-review-title">
@@ -484,10 +491,13 @@ export default function MyReviewsPage() {
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDeleteTarget(null)}>Cancel</Button>
+          <Button disabled={Boolean(busyId)} onClick={() => setDeleteTarget(null)}>
+            Cancel
+          </Button>
           <Button
             color="error"
             variant="contained"
+            disabled={Boolean(busyId)}
             onClick={handleConfirmDelete}
           >
             Delete permanently
