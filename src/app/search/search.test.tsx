@@ -54,22 +54,61 @@ it("moves between pages and keeps the filters", async () => {
   expect(router.push).toHaveBeenCalledWith("/search?state=WA&page=3", {
     scroll: false,
   });
-  expect(document.activeElement?.textContent).toBe("Explore Universities");
+  expect(document.activeElement?.tagName).toBe("H3");
   address.query = "state=WA&page=3";
   rerender(<SearchPage />);
   expect(await screen.findByText("College 3")).toBeTruthy();
-  expect(screen.getByText("Page 3 of 3 loaded.")).toBeTruthy();
+  expect(screen.getByText("30 colleges. Page 3 of 3 loaded.")).toBeTruthy();
 });
 
-it("goes back to the first page when filters are applied", async () => {
+it("applies a filter at once, and goes back to the first page", async () => {
   address.query = "state=WA&page=3";
   render(<SearchPage />);
   await screen.findByText("College 3");
-  fireEvent.click(screen.getByRole("button", { name: "Apply Filters" }));
+  const autism = screen.getByRole("checkbox", { name: /^Autism/ });
+  const braille = screen.getByRole("checkbox", { name: /^Braille/ });
+  fireEvent.click(autism);
+  fireEvent.click(braille);
   await waitFor(() => expect(router.push).toHaveBeenCalled());
-  const [path] = router.push.mock.calls[0];
+  // Two quick choices make one search, without moving the page
+  expect(router.push).toHaveBeenCalledTimes(1);
+  const [path, options] = router.push.mock.calls[0];
   expect(path).toContain("state=WA");
+  expect(path).toContain("has_autism_program=true");
+  expect(path).toContain("has_braille_courses=true");
   expect(path).not.toContain("page");
+  expect(options).toEqual({ scroll: false });
+
+  fireEvent.click(screen.getByRole("button", { name: "Show 30 colleges" }));
+  expect(document.activeElement?.tagName).toBe("H3");
+});
+
+it("keeps a newer choice when an older address arrives, but follows Back", async () => {
+  address.query = "";
+  const { rerender } = render(<SearchPage />);
+  await screen.findByText("College 1");
+  const box = (name: RegExp) =>
+    screen.getByRole<HTMLInputElement>("checkbox", { name });
+  const arrive = (query: string) => {
+    address.query = query;
+    rerender(<SearchPage />);
+  };
+  const start = "sort_by=a11y_high_low";
+  fireEvent.click(box(/^Autism/));
+  await waitFor(() => expect(router.push).toHaveBeenCalledTimes(1));
+  fireEvent.click(box(/^Braille/));
+  arrive(`${start}&has_autism_program=true`);
+  expect(box(/^Braille/).checked).toBe(true);
+  await waitFor(() => expect(router.push).toHaveBeenCalledTimes(2));
+  expect(router.push.mock.calls[1][0]).toContain("has_autism_program=true");
+  arrive(`${start}&has_autism_program=true&has_braille_courses=true`);
+  expect(box(/^Autism/).checked).toBe(true);
+
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  arrive(`${start}&has_autism_program=true`);
+  expect(box(/^Braille/).checked).toBe(false);
+  expect(box(/^Autism/).checked).toBe(true);
+  await screen.findByText("College 1");
 });
 
 it("says when nothing matches", async () => {
@@ -135,7 +174,7 @@ it("keeps the colleges picked to compare in the address", async () => {
     expect(link.getAttribute("href")).toBe("/compare?colleges=c1,c2");
   expect(await axeViolations(container)).toEqual([]);
 
-  fireEvent.click(screen.getByRole("button", { name: "Apply Filters" }));
+  fireEvent.click(screen.getByRole("button", { name: "Reset Filters" }));
   await waitFor(() => expect(router.push).toHaveBeenCalled());
   expect(router.push.mock.calls[0][0]).toContain("compare=c1%2Cc2");
 

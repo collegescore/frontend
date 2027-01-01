@@ -38,6 +38,9 @@ import { useColleges } from "@/lib/useColleges";
 
 const PAGE_SIZE = 12;
 
+const describeCount = (count: number) =>
+  `${count.toLocaleString("en-US")} ${count === 1 ? "college" : "colleges"}`;
+
 function SearchContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -58,7 +61,7 @@ function SearchContent() {
     ...searchResults.map((c) => c.slug),
   ]);
 
-  // Parse URL params into a stable object so FilterSidebar doesn't reset unapplied edits on Compare clicks
+  // Parse URL params into a stable object, so that Compare clicks don't load the results again
   const sort_by = searchParams?.get("sort_by") || "a11y_high_low";
   const state = searchParams?.get("state") || "";
   const has_detailed_info = searchParams?.get("has_detailed_info") === "true";
@@ -163,7 +166,7 @@ function SearchContent() {
       setAnnouncement(
         count === 0
           ? "No colleges match your filters."
-          : `Page ${page} of ${Math.ceil(count / PAGE_SIZE)} loaded.`,
+          : `${describeCount(count)}. Page ${page} of ${Math.ceil(count / PAGE_SIZE)} loaded.`,
       );
     } catch (error) {
       if (request !== latestRequest.current) return;
@@ -187,8 +190,10 @@ function SearchContent() {
     Object.entries(newFilters).forEach(([key, value]) => {
       if (value) params.set(key, value.toString());
     });
-    if (compareSlugs.length > 0) params.set("compare", compareSlugs.join(","));
-    router.push(`/search?${params.toString()}`);
+    // The address is newer than searchParams just after a Compare click
+    const compare = new URLSearchParams(window.location.search).get("compare");
+    if (compare) params.set("compare", compare);
+    router.push(`/search?${params.toString()}`, { scroll: false });
   };
 
   const handlePageChange = (_event: unknown, newPage: number) => {
@@ -335,17 +340,9 @@ function SearchContent() {
 
       {/* Main content area: Filter Sidebar + Results Grid */}
       <Typography
-        ref={resultsHeadingRef}
-        tabIndex={-1}
         variant="h5"
         component="h2"
-        sx={{
-          mt: 4,
-          mb: 3,
-          fontWeight: 600,
-          color: "text.primary",
-          scrollMarginTop: 96, // Below the sticky header
-        }}
+        sx={{ mt: 4, mb: 3, fontWeight: 600, color: "text.primary" }}
       >
         Explore Universities
       </Typography>
@@ -359,11 +356,31 @@ function SearchContent() {
           <FilterSidebar
             currentFilters={currentFilters}
             onApply={handleApplyFilters}
+            resultCount={loading || error ? null : total}
+            onShowResults={() => resultsHeadingRef.current?.focus()}
           />
         </Grid>
 
         {/* Right Side: Results Grid */}
         <Grid size={{ xs: 12, md: 9 }}>
+          <Typography
+            ref={resultsHeadingRef}
+            tabIndex={-1}
+            variant="h6"
+            component="h3"
+            sx={{
+              mb: 2,
+              fontWeight: 600,
+              color: "text.primary",
+              scrollMarginTop: 96, // Below the sticky header
+            }}
+          >
+            {loading
+              ? "Loading colleges…"
+              : error
+                ? "Colleges could not be loaded"
+                : describeCount(total)}
+          </Typography>
           {loading ? (
             <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
               <CircularProgress color="primary" />
@@ -409,9 +426,6 @@ function SearchContent() {
                 color="primary"
                 onChange={handlePageChange}
               />
-              <Typography variant="body2" color="text.secondary">
-                {total.toLocaleString("en-US")} colleges
-              </Typography>
             </Stack>
           )}
         </Grid>
