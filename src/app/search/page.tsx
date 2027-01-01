@@ -215,7 +215,7 @@ function SearchContent() {
     resultsHeadingRef.current?.focus();
   };
 
-  const openOrShowAll = useCollegeSearch(handleSearch);
+  const openOrShowAll = useCollegeSearch(handleSearch, currentFilters);
 
   const handlePageChange = (_event: unknown, newPage: number) => {
     const params = new URLSearchParams(searchParams?.toString());
