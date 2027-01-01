@@ -49,9 +49,45 @@ export interface Diversity {
   source?: string;
 }
 
+export interface DhhCommunity {
+  total_population?: number;
+  dhh_count?: number;
+  dhh_percentage?: number;
+  young_adult_population?: number;
+  young_adult_dhh_count?: number;
+  young_adult_dhh_percentage?: number;
+  under_65_population?: number;
+  under_65_dhh_count?: number;
+  under_65_dhh_percentage?: number;
+  geographic_scope?: "place" | "county" | string;
+  geographic_name?: string;
+  source?: string;
+}
+
+export interface AirQuality {
+  year?: number;
+  days_with_aqi?: number;
+  good_days?: number;
+  moderate_days?: number;
+  unhealthy_for_sensitive_groups_days?: number;
+  unhealthy_days?: number;
+  very_unhealthy_days?: number;
+  hazardous_days?: number;
+  unhealthy_total_days?: number;
+  median_aqi?: number;
+  percentile_90_aqi?: number;
+  max_aqi?: number;
+  primary_pollutant?: string;
+  geographic_scope?: "county" | "cbsa" | string;
+  geographic_name?: string;
+  source?: string;
+}
+
 export interface CityOverview {
   transit_accessibility?: TransitAccessibility;
   diversity?: Diversity;
+  dhh_community?: DhhCommunity;
+  air_quality?: AirQuality;
 }
 
 export interface AccessibilityInfo {
@@ -91,6 +127,7 @@ export interface CedarSource {
 export interface CollegeSources {
   scorecard?: { checked_at: string };
   census?: { checked_at: string };
+  air_quality?: { checked_at: string; url?: string };
   cedar?: CedarSource;
   college?: { checked_at: string }; // The college's own latest update
   ctp?: { checked_at: string; url: string }; // Approved for federal student aid
@@ -105,6 +142,49 @@ export interface CollegeSources {
     url: string;
     programs: IdProgram[];
   };
+  dcc?: {
+    checked_at: string;
+    url: string;
+    name: string;
+    website?: string;
+    established_year?: number;
+  };
+  dream?: {
+    checked_at: string;
+    url: string;
+    groups: DreamGroup[];
+  };
+  sds?: {
+    checked_at: string;
+    url: string;
+    programs: SdsProgram[];
+  };
+  nfb_cases?: {
+    checked_at: string;
+    url: string;
+    cases: NfbCase[];
+  };
+}
+
+export interface DreamGroup {
+  name: string;
+  kind: "chapter" | "affiliate" | "student_group";
+  url?: string;
+}
+
+export interface SdsProgram {
+  name: string;
+  level: "undergraduate" | "graduate" | "both" | "certificate";
+  focus?: "critical" | "applied" | "mixed";
+  url?: string;
+}
+
+export interface NfbCase {
+  year: number;
+  status: "active" | "settled" | "ocr_resolution" | "consent_decree";
+  topic: string;
+  summary: string;
+  url: string;
 }
 
 /** A program for students with intellectual disabilities, from Think College */

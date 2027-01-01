@@ -21,20 +21,38 @@ import { CityOverview } from "@/types/college";
 import { useState } from "react";
 import DirectionsTransitIcon from "@mui/icons-material/DirectionsTransit";
 import PeopleIcon from "@mui/icons-material/People";
+import HearingIcon from "@mui/icons-material/Hearing";
+import AirIcon from "@mui/icons-material/Air";
 import SourceNote from "./SourceNote";
 import AccessibleProgressBar from "@/components/common/AccessibleProgressBar";
 
 interface CityOverviewSectionProps {
   data?: CityOverview;
   diversityCheckedAt?: string;
+  airQualityCheckedAt?: string;
+  airQualitySourceUrl?: string;
   city?: string;
   state?: string;
   brandColor?: string;
 }
 
+type CityTabKey = "transit" | "diversity" | "dhh" | "air_quality";
+
+function getAqiCategory(aqi: number): { label: string; color: string } {
+  if (aqi <= 50) return { label: "Good", color: "#2E7D32" };
+  if (aqi <= 100) return { label: "Moderate", color: "#9C6500" };
+  if (aqi <= 150) {
+    return { label: "Unhealthy for Sensitive Groups", color: "#C62828" };
+  }
+  if (aqi <= 200) return { label: "Unhealthy", color: "#B71C1C" };
+  return { label: "Very Unhealthy", color: "#6A1B9A" };
+}
+
 export default function CityOverviewSection({
   data,
   diversityCheckedAt,
+  airQualityCheckedAt,
+  airQualitySourceUrl,
   city,
   state,
   brandColor,
@@ -46,12 +64,17 @@ export default function CityOverviewSection({
     return null;
   }
 
-  // Build the tab list from the data that exists, so the Diversity tab still
-  // works when a city has no transit data (before, it was hard-coded to index 1)
+  // Build the tab list from the data that exists, so every tab stays aligned
+  // with its panel even when some sources are missing
   const tabs = [
     data.transit_accessibility ? "transit" : null,
     data.diversity ? "diversity" : null,
-  ].filter(Boolean) as ("transit" | "diversity")[];
+    data.dhh_community ? "dhh" : null,
+    data.air_quality ? "air_quality" : null,
+  ].filter(Boolean) as CityTabKey[];
+  if (tabs.length === 0) {
+    return null;
+  }
   const activeKey = tabs[activeTab] ?? tabs[0];
 
   const getScoreLabel = (score: number) => {
@@ -85,7 +108,8 @@ export default function CityOverviewSection({
         }}
       >
         Information about the city where the college is located, including
-        transit accessibility and community demographics.
+        transit accessibility, community demographics, Deaf and hard-of-hearing
+        community presence, and air quality.
       </Typography>
 
       {/* Tabs */}
@@ -94,25 +118,47 @@ export default function CityOverviewSection({
           value={tabs.indexOf(activeKey)}
           onChange={(e, v) => setActiveTab(v)}
           aria-label="City overview"
+          variant="scrollable"
+          scrollButtons="auto"
         >
-          {tabs.map((key) => (
-            <Tab
-              key={key}
-              // Connect each tab to its panel for screen readers
-              id={`city-tab-${key}`}
-              aria-controls={`city-tabpanel-${key}`}
-              icon={
-                key === "transit" ? (
+          {tabs.map((key) => {
+            const tabConfig: Record<
+              CityTabKey,
+              { label: string; icon: React.ReactElement }
+            > = {
+              transit: {
+                label: "Transit",
+                icon: (
                   <DirectionsTransitIcon sx={{ mr: 1 }} aria-hidden="true" />
-                ) : (
-                  <PeopleIcon sx={{ mr: 1 }} aria-hidden="true" />
-                )
-              }
-              label={key === "transit" ? "Transit" : "Diversity"}
-              iconPosition="start"
-              sx={{ textTransform: "none" }}
-            />
-          ))}
+                ),
+              },
+              diversity: {
+                label: "Diversity",
+                icon: <PeopleIcon sx={{ mr: 1 }} aria-hidden="true" />,
+              },
+              dhh: {
+                label: "Deaf & HoH Community",
+                icon: <HearingIcon sx={{ mr: 1 }} aria-hidden="true" />,
+              },
+              air_quality: {
+                label: "Air Quality",
+                icon: <AirIcon sx={{ mr: 1 }} aria-hidden="true" />,
+              },
+            };
+            const { label, icon } = tabConfig[key];
+            return (
+              <Tab
+                key={key}
+                // Connect each tab to its panel for screen readers
+                id={`city-tab-${key}`}
+                aria-controls={`city-tabpanel-${key}`}
+                icon={icon}
+                label={label}
+                iconPosition="start"
+                sx={{ textTransform: "none" }}
+              />
+            );
+          })}
         </Tabs>
       </Box>
 
@@ -585,6 +631,346 @@ export default function CityOverviewSection({
               })()}
             </Typography>
           </Box>
+        </Box>
+      )}
+
+      {/* DEAF & HARD OF HEARING COMMUNITY TAB */}
+      {data.dhh_community && (
+        <Box
+          role="tabpanel"
+          id="city-tabpanel-dhh"
+          aria-labelledby="city-tab-dhh"
+          hidden={activeKey !== "dhh"}
+        >
+          <Typography
+            variant="body2"
+            sx={{
+              color: "text.secondary",
+              mb: 2,
+              fontSize: "0.9375rem",
+            }}
+          >
+            Residents who are deaf or have serious difficulty hearing in{" "}
+            {data.dhh_community.geographic_scope === "county"
+              ? `${data.dhh_community.geographic_name || `${city}, ${state}`} (county-level)`
+              : data.dhh_community.geographic_name || `${city}, ${state}`}
+            . Knowing the size of the local Deaf and hard-of-hearing community,
+            especially among young adults, can help students gauge peer
+            community and signing spaces outside campus.
+          </Typography>
+
+          <SourceNote
+            name="the U.S. Census Bureau"
+            url="https://www.census.gov/programs-surveys/acs"
+            checkedAt={diversityCheckedAt}
+          />
+
+          <Grid container spacing={2} sx={{ mb: 2.5 }}>
+            {typeof data.dhh_community.young_adult_dhh_count === "number" && (
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <Card variant="outlined" sx={{ height: "100%" }}>
+                  <CardContent>
+                    <Typography
+                      variant="caption"
+                      component="h3"
+                      sx={{
+                        color: "text.secondary",
+                        fontWeight: 600,
+                        textTransform: "uppercase",
+                        display: "block",
+                        mb: 1,
+                      }}
+                    >
+                      Young Adults (Ages 18–34)
+                    </Typography>
+                    <Typography
+                      variant="h5"
+                      component="p"
+                      sx={{ fontWeight: 700, color: "text.primary", mb: 0.5 }}
+                    >
+                      {data.dhh_community.young_adult_dhh_count.toLocaleString()}
+                    </Typography>
+                    {typeof data.dhh_community.young_adult_dhh_percentage ===
+                      "number" && (
+                      <Typography variant="body2" color="text.secondary">
+                        {data.dhh_community.young_adult_dhh_percentage.toFixed(
+                          1,
+                        )}
+                        % of local residents ages 18–34
+                      </Typography>
+                    )}
+                  </CardContent>
+                </Card>
+              </Grid>
+            )}
+
+            {typeof data.dhh_community.under_65_dhh_count === "number" && (
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <Card variant="outlined" sx={{ height: "100%" }}>
+                  <CardContent>
+                    <Typography
+                      variant="caption"
+                      component="h3"
+                      sx={{
+                        color: "text.secondary",
+                        fontWeight: 600,
+                        textTransform: "uppercase",
+                        display: "block",
+                        mb: 1,
+                      }}
+                    >
+                      Under Age 65
+                    </Typography>
+                    <Typography
+                      variant="h5"
+                      component="p"
+                      sx={{ fontWeight: 700, color: "text.primary", mb: 0.5 }}
+                    >
+                      {data.dhh_community.under_65_dhh_count.toLocaleString()}
+                    </Typography>
+                    {typeof data.dhh_community.under_65_dhh_percentage ===
+                      "number" && (
+                      <Typography variant="body2" color="text.secondary">
+                        {data.dhh_community.under_65_dhh_percentage.toFixed(1)}%
+                        of residents under 65
+                      </Typography>
+                    )}
+                  </CardContent>
+                </Card>
+              </Grid>
+            )}
+
+            {typeof data.dhh_community.dhh_count === "number" && (
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <Card variant="outlined" sx={{ height: "100%" }}>
+                  <CardContent>
+                    <Typography
+                      variant="caption"
+                      component="h3"
+                      sx={{
+                        color: "text.secondary",
+                        fontWeight: 600,
+                        textTransform: "uppercase",
+                        display: "block",
+                        mb: 1,
+                      }}
+                    >
+                      All Ages
+                    </Typography>
+                    <Typography
+                      variant="h5"
+                      component="p"
+                      sx={{ fontWeight: 700, color: "text.primary", mb: 0.5 }}
+                    >
+                      {data.dhh_community.dhh_count.toLocaleString()}
+                    </Typography>
+                    {typeof data.dhh_community.dhh_percentage === "number" && (
+                      <Typography variant="body2" color="text.secondary">
+                        {data.dhh_community.dhh_percentage.toFixed(1)}% of all
+                        residents
+                      </Typography>
+                    )}
+                  </CardContent>
+                </Card>
+              </Grid>
+            )}
+          </Grid>
+
+          <Box
+            sx={{
+              p: 2,
+              backgroundColor: "#F5F5F5",
+              borderRadius: 1,
+              borderLeft: `4px solid ${accentColor}`,
+            }}
+          >
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.primary",
+                fontSize: "0.9375rem",
+                lineHeight: 1.6,
+              }}
+            >
+              Census ACS Table B18102 counts residents who report being deaf or
+              having serious difficulty hearing; it does not directly measure
+              ASL fluency, so young-adult and under-65 totals are shown
+              separately from older-adult hearing loss.
+            </Typography>
+          </Box>
+        </Box>
+      )}
+
+      {/* AIR QUALITY TAB */}
+      {data.air_quality && (
+        <Box
+          role="tabpanel"
+          id="city-tabpanel-air_quality"
+          aria-labelledby="city-tab-air_quality"
+          hidden={activeKey !== "air_quality"}
+        >
+          <Typography
+            variant="body2"
+            sx={{
+              color: "text.secondary",
+              mb: 2,
+              fontSize: "0.9375rem",
+            }}
+          >
+            Annual outdoor air quality summary
+            {data.air_quality.year
+              ? ` (${data.air_quality.year})`
+              : ""} for{" "}
+            {data.air_quality.geographic_scope === "cbsa"
+              ? `${data.air_quality.geographic_name || `${city}, ${state}`} (metro area)`
+              : data.air_quality.geographic_name || `${city}, ${state}`}
+            . Helpful for students with asthma, allergies, or chronic
+            respiratory conditions.
+          </Typography>
+
+          <SourceNote
+            name="the U.S. Environmental Protection Agency"
+            url={
+              airQualitySourceUrl ||
+              "https://aqs.epa.gov/aqsweb/airdata/download_files.html"
+            }
+            checkedAt={airQualityCheckedAt}
+          />
+
+          <Grid container spacing={2} sx={{ mb: 2.5 }}>
+            {typeof data.air_quality.median_aqi === "number" && (
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <Card variant="outlined" sx={{ height: "100%" }}>
+                  <CardContent>
+                    <Typography
+                      variant="caption"
+                      component="h3"
+                      sx={{
+                        color: "text.secondary",
+                        fontWeight: 600,
+                        textTransform: "uppercase",
+                        display: "block",
+                        mb: 1,
+                      }}
+                    >
+                      Median Daily AQI
+                    </Typography>
+                    <Typography
+                      variant="h5"
+                      component="p"
+                      sx={{
+                        fontWeight: 700,
+                        color: getAqiCategory(data.air_quality.median_aqi)
+                          .color,
+                        mb: 0.5,
+                      }}
+                    >
+                      {data.air_quality.median_aqi}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {getAqiCategory(data.air_quality.median_aqi).label}
+                      {typeof data.air_quality.percentile_90_aqi === "number"
+                        ? ` (90th percentile: ${data.air_quality.percentile_90_aqi})`
+                        : ""}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              </Grid>
+            )}
+
+            {typeof data.air_quality.unhealthy_total_days === "number" && (
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <Card variant="outlined" sx={{ height: "100%" }}>
+                  <CardContent>
+                    <Typography
+                      variant="caption"
+                      component="h3"
+                      sx={{
+                        color: "text.secondary",
+                        fontWeight: 600,
+                        textTransform: "uppercase",
+                        display: "block",
+                        mb: 1,
+                      }}
+                    >
+                      Unhealthy Days (AQI 101+)
+                    </Typography>
+                    <Typography
+                      variant="h5"
+                      component="p"
+                      sx={{ fontWeight: 700, color: "text.primary", mb: 0.5 }}
+                    >
+                      {data.air_quality.unhealthy_total_days}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {typeof data.air_quality.days_with_aqi === "number"
+                        ? `out of ${data.air_quality.days_with_aqi} monitored days`
+                        : "monitored days"}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              </Grid>
+            )}
+
+            {typeof data.air_quality.good_days === "number" && (
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <Card variant="outlined" sx={{ height: "100%" }}>
+                  <CardContent>
+                    <Typography
+                      variant="caption"
+                      component="h3"
+                      sx={{
+                        color: "text.secondary",
+                        fontWeight: 600,
+                        textTransform: "uppercase",
+                        display: "block",
+                        mb: 1,
+                      }}
+                    >
+                      Good Air Days (AQI 0–50)
+                    </Typography>
+                    <Typography
+                      variant="h5"
+                      component="p"
+                      sx={{ fontWeight: 700, color: "text.primary", mb: 0.5 }}
+                    >
+                      {data.air_quality.good_days}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {data.air_quality.primary_pollutant
+                        ? `Main pollutant: ${data.air_quality.primary_pollutant}`
+                        : "EPA AirData monitoring"}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              </Grid>
+            )}
+          </Grid>
+
+          {typeof data.air_quality.max_aqi === "number" && (
+            <Box
+              sx={{
+                p: 2,
+                backgroundColor: "#F5F5F5",
+                borderRadius: 1,
+                borderLeft: `4px solid ${accentColor}`,
+              }}
+            >
+              <Typography
+                variant="body2"
+                sx={{
+                  color: "text.primary",
+                  fontSize: "0.9375rem",
+                  lineHeight: 1.6,
+                }}
+              >
+                Peak single-day AQI was {data.air_quality.max_aqi} (
+                {getAqiCategory(data.air_quality.max_aqi).label}). Lower AQI
+                values mean cleaner air; days above 100 can affect sensitive
+                groups, including people with asthma or lung conditions.
+              </Typography>
+            </Box>
+          )}
         </Box>
       )}
     </Box>

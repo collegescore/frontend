@@ -106,3 +106,216 @@ export function IdProgramSection({ sources }: { sources?: CollegeSources }) {
     </Box>
   );
 }
+
+const DREAM_KIND_LABELS: Record<string, string> = {
+  chapter: "DREAM chapter",
+  affiliate: "DREAM affiliate",
+  student_group: "Disabled student organization",
+};
+
+const SDS_LEVEL_LABELS: Record<string, string> = {
+  undergraduate: "Undergraduate",
+  graduate: "Graduate",
+  both: "Undergraduate & graduate",
+  certificate: "Certificate",
+};
+
+const SDS_FOCUS_LABELS: Record<string, string> = {
+  critical: "Critical Disability Studies",
+  applied: "Applied",
+  mixed: "Mixed (critical & applied)",
+};
+
+/**
+ * Disability community centers, student organizations, and Disability Studies
+ * programs from UIC DCC, DREAM, and SDS directories.
+ */
+export function DisabilityCommunitySection({
+  sources,
+}: {
+  sources?: CollegeSources;
+}) {
+  const { dcc, dream, sds } = sources ?? {};
+  if (!dcc && !dream && !sds) return null;
+
+  return (
+    <Box
+      component="section"
+      aria-labelledby="disability-community-heading"
+      sx={{ my: 4, "& p": { mb: 1, color: "text.primary" } }}
+    >
+      <Typography
+        id="disability-community-heading"
+        variant="h5"
+        component="h2"
+        sx={headingSx}
+      >
+        Disability Community &amp; Studies
+      </Typography>
+
+      {dcc && (
+        <Box sx={{ mb: 2.5 }}>
+          <Typography
+            variant="h6"
+            component="h3"
+            sx={{ fontWeight: 600, mb: 0.75 }}
+          >
+            Disability Cultural Center
+          </Typography>
+          <Typography>
+            <strong>
+              {dcc.website ? (
+                <TextLink href={dcc.website}>{dcc.name}</TextLink>
+              ) : (
+                dcc.name
+              )}
+            </strong>
+            {dcc.established_year
+              ? ` (established ${dcc.established_year})`
+              : ""}
+            .
+          </Typography>
+          <Typography>
+            Source:{" "}
+            <TextLink href={dcc.url}>
+              UIC National List of Disability Cultural Centers
+            </TextLink>
+            , as of {formatMonth(dcc.checked_at)}.
+          </Typography>
+        </Box>
+      )}
+
+      {dream && dream.groups.length > 0 && (
+        <Box sx={{ mb: 2.5 }}>
+          <Typography
+            variant="h6"
+            component="h3"
+            sx={{ fontWeight: 600, mb: 0.75 }}
+          >
+            Disabled Student Organizations
+          </Typography>
+          <Box component="ul" sx={{ m: 0, mb: 1, pl: 3, listStyle: "disc" }}>
+            {dream.groups.map((group) => (
+              <Typography component="li" key={`${group.name}-${group.kind}`}>
+                <strong>
+                  {group.url ? (
+                    <TextLink href={group.url}>{group.name}</TextLink>
+                  ) : (
+                    group.name
+                  )}
+                </strong>
+                {DREAM_KIND_LABELS[group.kind]
+                  ? ` — ${DREAM_KIND_LABELS[group.kind]}`
+                  : ""}
+              </Typography>
+            ))}
+          </Box>
+          <Typography>
+            Source:{" "}
+            <TextLink href={dream.url}>
+              DREAM Campus Chapters &amp; Student Groups Directory
+            </TextLink>
+            , as of {formatMonth(dream.checked_at)}.
+          </Typography>
+        </Box>
+      )}
+
+      {sds && sds.programs.length > 0 && (
+        <Box sx={{ mb: 1 }}>
+          <Typography
+            variant="h6"
+            component="h3"
+            sx={{ fontWeight: 600, mb: 0.75 }}
+          >
+            Disability Studies Programs
+          </Typography>
+          <Box component="ul" sx={{ m: 0, mb: 1, pl: 3, listStyle: "disc" }}>
+            {sds.programs.map((program) => (
+              <Typography
+                component="li"
+                key={`${program.name}-${program.level}`}
+              >
+                <strong>
+                  {program.url ? (
+                    <TextLink href={program.url}>{program.name}</TextLink>
+                  ) : (
+                    program.name
+                  )}
+                </strong>
+                {" — "}
+                {SDS_LEVEL_LABELS[program.level] || program.level}
+                {program.focus && SDS_FOCUS_LABELS[program.focus]
+                  ? `, ${SDS_FOCUS_LABELS[program.focus]}`
+                  : ""}
+              </Typography>
+            ))}
+          </Box>
+          <Typography>
+            Source:{" "}
+            <TextLink href={sds.url}>
+              Society for Disability Studies Program Directory
+            </TextLink>
+            , as of {formatMonth(sds.checked_at)}.
+          </Typography>
+        </Box>
+      )}
+    </Box>
+  );
+}
+
+const NFB_STATUS_LABELS: Record<string, string> = {
+  active: "Active lawsuit",
+  settled: "Settled",
+  ocr_resolution: "OCR resolution agreement",
+  consent_decree: "Consent decree",
+};
+
+/**
+ * Higher-education accessibility legal cases and settlements documented by the
+ * National Federation of the Blind (NFB).
+ */
+export function LegalCasesSection({ sources }: { sources?: CollegeSources }) {
+  const nfb = sources?.nfb_cases;
+  if (!nfb || nfb.cases.length === 0) return null;
+
+  return (
+    <Box
+      component="section"
+      aria-labelledby="legal-cases-heading"
+      sx={{ my: 4, "& p": { mb: 1, color: "text.primary" } }}
+    >
+      <Typography
+        id="legal-cases-heading"
+        variant="h5"
+        component="h2"
+        sx={headingSx}
+      >
+        Accessibility Legal Cases &amp; Settlements
+      </Typography>
+      <Box component="ul" sx={{ m: 0, mb: 1.5, pl: 3, listStyle: "disc" }}>
+        {nfb.cases.map((item) => (
+          <Typography
+            component="li"
+            key={`${item.year}-${item.topic}`}
+            sx={{ mb: 1 }}
+          >
+            <strong>
+              {item.year} — {item.topic} (
+              {NFB_STATUS_LABELS[item.status] || item.status}):
+            </strong>{" "}
+            {item.summary}{" "}
+            <TextLink href={item.url}>Read NFB case details</TextLink>
+          </Typography>
+        ))}
+      </Box>
+      <Typography>
+        Source:{" "}
+        <TextLink href={nfb.url}>National Federation of the Blind</TextLink>, as
+        of {formatMonth(nfb.checked_at)}. A past settlement or resolution
+        agreement often led to formal campus accessibility policies and
+        remediation; an active case reflects an ongoing legal dispute. Public
+        records are not exhaustive.
+      </Typography>
+    </Box>
+  );
+}

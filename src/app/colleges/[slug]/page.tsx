@@ -21,7 +21,11 @@ import CollegeCard from "@/components/common/CollegeCard";
 import TextLink from "@/components/common/TextLink";
 import AddReviewButton from "@/components/common/AddReviewButton";
 import AccessibilityInfoSection from "@/components/college/AccessibilityInfoSection";
-import { IdProgramSection } from "@/components/college/CollegeResources";
+import {
+  DisabilityCommunitySection,
+  IdProgramSection,
+  LegalCasesSection,
+} from "@/components/college/CollegeResources";
 import IdentitySummarySection from "@/components/college/IdentitySummarySection";
 import UniversitySummarySection from "@/components/college/UniversitySummarySection";
 import CityOverviewSection from "@/components/college/CityOverviewSection";
@@ -243,6 +247,8 @@ export default function CollegeSlugPage({
           />
 
           <IdProgramSection sources={college.sources} />
+          <DisabilityCommunitySection sources={college.sources} />
+          <LegalCasesSection sources={college.sources} />
 
           <Typography sx={{ mb: 2 }}>
             Work here?{" "}
@@ -260,11 +266,13 @@ export default function CollegeSlugPage({
             </TextLink>
           </Typography>
 
-          {/**City Overview Section (transit, cost of living, political climate, diversity) */}
+          {/**City Overview Section (transit, diversity, DHH community, air quality) */}
           {college.accessibility_info?.city_overview && (
             <CityOverviewSection
               data={college.accessibility_info.city_overview}
               diversityCheckedAt={college.sources?.census?.checked_at}
+              airQualityCheckedAt={college.sources?.air_quality?.checked_at}
+              airQualitySourceUrl={college.sources?.air_quality?.url}
               city={college.city}
               state={college.state}
               brandColor={college.brand_color}
