@@ -17,6 +17,7 @@ import { ReactNode } from "react";
 import { Box, Typography, Link, Grid, Tooltip } from "@mui/material";
 import { visuallyHidden } from "@mui/utils";
 import { UniversitySummary } from "@/types/college";
+import SourceNote from "./SourceNote";
 import LinkIcon from "@mui/icons-material/Link";
 import GroupsIcon from "@mui/icons-material/Groups";
 import SchoolIcon from "@mui/icons-material/School";
@@ -24,6 +25,7 @@ import BusinessIcon from "@mui/icons-material/Business";
 
 interface UniversitySummaryProps {
   summary?: UniversitySummary;
+  checkedAt?: string;
   brandColor?: string;
 }
 
@@ -304,6 +306,7 @@ function PercentMeter({
 
 export default function UniversitySummarySection({
   summary,
+  checkedAt,
   brandColor,
 }: UniversitySummaryProps) {
   if (!summary) {
@@ -396,6 +399,12 @@ export default function UniversitySummarySection({
       >
         Campus Information
       </Typography>
+
+      <SourceNote
+        name="the U.S. Department of Education's College Scorecard"
+        url="https://collegescorecard.ed.gov/"
+        checkedAt={checkedAt}
+      />
 
       {/* Key Stats Grid - Clean, readable layout */}
       {visibleKeyStats.length > 0 && (

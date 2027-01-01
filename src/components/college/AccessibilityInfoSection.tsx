@@ -15,7 +15,8 @@ import {
   AccordionSummary,
   AccordionDetails,
 } from "@mui/material";
-import { AccessibilityInfo } from "@/types/college";
+import { AccessibilityInfo, CedarSource } from "@/types/college";
+import { CedarSourceNote } from "./SourceNote";
 import PhoneIcon from "@mui/icons-material/Phone";
 import EmailIcon from "@mui/icons-material/Email";
 import LinkIcon from "@mui/icons-material/Link";
@@ -24,11 +25,13 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 interface AccessibilityInfoSectionProps {
   info?: AccessibilityInfo;
+  cedarSource?: CedarSource;
   brandColor?: string;
 }
 
 export default function AccessibilityInfoSection({
   info,
+  cedarSource,
   brandColor,
 }: AccessibilityInfoSectionProps) {
   if (!info) {
@@ -51,6 +54,8 @@ export default function AccessibilityInfoSection({
       >
         Accessibility & Support
       </Typography>
+
+      {cedarSource && <CedarSourceNote info={info} source={cedarSource} />}
 
       {/* Disability Services Office - Always visible */}
       {(info.dso_phone || info.dso_email || info.dso_url) && (

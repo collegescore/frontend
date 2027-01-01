@@ -130,12 +130,14 @@ export default function CollegeSlugPage({
           {/**University Summary Section (Campus Overview) */}
           <UniversitySummarySection
             summary={college.university_summary}
+            checkedAt={college.sources?.scorecard?.checked_at}
             brandColor={college.brand_color}
           />
 
           {/**Accessibility Information Section */}
           <AccessibilityInfoSection
             info={college.accessibility_info}
+            cedarSource={college.sources?.cedar}
             brandColor={college.brand_color}
           />
 
@@ -143,6 +145,7 @@ export default function CollegeSlugPage({
           {college.accessibility_info?.city_overview && (
             <CityOverviewSection
               data={college.accessibility_info.city_overview}
+              diversityCheckedAt={college.sources?.census?.checked_at}
               city={college.city}
               state={college.state}
               brandColor={college.brand_color}

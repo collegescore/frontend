@@ -21,6 +21,10 @@ import { supabase } from "@/lib/supabaseClient";
 
 const GOOGLE_ERROR =
   "Google sign-in could not start. Please try again, or use your email.";
+const CHECK_EMAIL =
+  "Please check your email. If you are new here, we sent you a link to finish creating your account. If you already have an account, the password was not right, so please try it again or use Google.";
+const CONFIRM_FIRST =
+  "Please open the link we emailed you to finish creating your account, then sign in.";
 
 interface SignInPanelProps {
   title: string;
@@ -41,6 +45,7 @@ export default function SignInPanel({
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isOpeningGoogle, setIsOpeningGoogle] = useState(false);
   const [error, setError] = useState(initialError);
+  const [notice, setNotice] = useState("");
   const [announcement, setAnnouncement] = useState("");
 
   // Going back from Google can restore this page as it was, with the button disabled
@@ -78,6 +83,7 @@ export default function SignInPanel({
     e.preventDefault();
     if (isLoggingIn) return;
     setError("");
+    setNotice("");
     setAnnouncement("");
 
     if (!isValidEmail(email)) {
@@ -95,15 +101,24 @@ export default function SignInPanel({
 
     if (signInError) {
       if (signInError.message === "Invalid login credentials") {
-        const { error: signUpError } = await supabase.auth.signUp({
+        rememberReturnPath(window.location.pathname);
+        const { data, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
+          options: { emailRedirectTo: `${window.location.origin}/login` },
         });
         if (signUpError) {
           setError(signUpError.message);
+        } else if (!data.session) {
+          // Supabase does not say whether the address already has an account
+          setAnnouncement("");
+          setNotice(CHECK_EMAIL);
         } else {
           setAnnouncement("Account created successfully. Logging you in.");
         }
+      } else if (signInError.message === "Email not confirmed") {
+        setAnnouncement("");
+        setNotice(CONFIRM_FIRST);
       } else {
         setError(signInError.message);
       }
@@ -144,6 +159,12 @@ export default function SignInPanel({
           {error && (
             <Alert severity="error" sx={{ textAlign: "left" }}>
               {error}
+            </Alert>
+          )}
+
+          {notice && (
+            <Alert severity="info" sx={{ textAlign: "left" }}>
+              {notice}
             </Alert>
           )}
 

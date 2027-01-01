@@ -21,10 +21,12 @@ import { CityOverview } from "@/types/college";
 import { useState } from "react";
 import DirectionsTransitIcon from "@mui/icons-material/DirectionsTransit";
 import PeopleIcon from "@mui/icons-material/People";
+import SourceNote from "./SourceNote";
 import AccessibleProgressBar from "@/components/common/AccessibleProgressBar";
 
 interface CityOverviewSectionProps {
   data?: CityOverview;
+  diversityCheckedAt?: string;
   city?: string;
   state?: string;
   brandColor?: string;
@@ -32,6 +34,7 @@ interface CityOverviewSectionProps {
 
 export default function CityOverviewSection({
   data,
+  diversityCheckedAt,
   city,
   state,
   brandColor,
@@ -429,6 +432,12 @@ export default function CityOverviewSection({
               : data.diversity.geographic_name || `${city}, ${state}`}
             .
           </Typography>
+
+          <SourceNote
+            name="the U.S. Census Bureau"
+            url="https://www.census.gov/programs-surveys/acs"
+            checkedAt={diversityCheckedAt}
+          />
 
           {/* Diversity Data - Simple List Format for Accessibility */}
           <Box

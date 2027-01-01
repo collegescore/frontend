@@ -79,7 +79,7 @@ it("still signs in, and creates accounts, with an email", async () => {
   auth.signInWithPassword.mockResolvedValue({
     error: { message: "Invalid login credentials" },
   });
-  auth.signUp.mockResolvedValue({ error: null });
+  auth.signUp.mockResolvedValue({ data: { session: null }, error: null });
   render(<SignInPanel title="Sign in" />);
   const person = { email: "student@example.edu", password: "a-password" };
   fireEvent.change(screen.getByLabelText(/Email Address/), {
@@ -89,7 +89,14 @@ it("still signs in, and creates accounts, with an email", async () => {
     target: { value: person.password },
   });
   fireEvent.click(screen.getByRole("button", { name: "Continue with Email" }));
-  await waitFor(() => expect(auth.signUp).toHaveBeenCalledWith(person));
+  // With "Confirm email" on, there is no session until the link is opened
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "Please check your email",
+  );
+  expect(auth.signUp).toHaveBeenCalledWith({
+    ...person,
+    options: { emailRedirectTo: `${window.location.origin}/login` },
+  });
 });
 
 it("links to the terms and privacy policy, and has no axe violations", async () => {
