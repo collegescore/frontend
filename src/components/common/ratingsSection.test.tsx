@@ -26,3 +26,33 @@ it("shows the ratings there are, and marks a missing one", () => {
   expect(container.textContent).not.toContain("0 out of 5");
   expect(container.textContent).toContain("Based on community reviews");
 });
+
+it.each(["card", "full"] as const)(
+  "opens the college's review form from its ratings (%s)",
+  async (variant) => {
+    const { container } = render(
+      <RatingsSection
+        ratings={{ a11y_overall: 3.5, safety_overall: 4 }}
+        variant={variant}
+        college={{ slug: "test-college-wa", name: "Test College" }}
+      />,
+    );
+    const link = screen.getByRole("link", {
+      name: /3\.5 out of 5 stars for Accessibility.*Add your rating for Test College/,
+    });
+    expect(link.getAttribute("href")).toBe("/review/test-college-wa");
+    expect(await axeViolations(container)).toEqual([]);
+  },
+);
+
+it("offers the review form when a college has no ratings", () => {
+  render(
+    <RatingsSection
+      ratings={{}}
+      variant="full"
+      college={{ slug: "test-college-wa", name: "Test College" }}
+    />,
+  );
+  const link = screen.getByRole("link", { name: /No ratings yet.*Add your/ });
+  expect(link.getAttribute("href")).toBe("/review/test-college-wa");
+});

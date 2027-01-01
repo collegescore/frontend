@@ -1,15 +1,9 @@
 import Section from "../common/Section";
 import { Container, Typography, Box } from "@mui/material";
-import { UniversitySearch } from "../common/UniversitySearch";
-import AddReviewButton from "../common/AddReviewButton";
+import SiteSearch from "../common/SiteSearch";
 import Subtitle from "../common/Subtitle";
-import { useState } from "react";
-import { College } from "@/types/college";
 
 const HeroSection = () => {
-  //track if user has selected a college from the search bar
-  const [selectedCollege, setSelectedCollege] = useState<College | null>(null);
-
   return (
     <Section id="hero-section">
       <Container
@@ -39,15 +33,7 @@ const HeroSection = () => {
           disclose up-to-date accessibility data. College Score is working to
           change that.
         </Subtitle>
-        <UniversitySearch
-          onSelect={(college) => setSelectedCollege(college)}
-          width="80%"
-        />
-        <AddReviewButton
-          text="Add Your Review"
-          color="primary"
-          schoolSlug={selectedCollege?.slug || undefined}
-        />
+        <SiteSearch width="80%" />
       </Container>
     </Section>
   );

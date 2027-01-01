@@ -54,7 +54,7 @@ it("moves between pages and keeps the filters", async () => {
   expect(router.push).toHaveBeenCalledWith("/search?state=WA&page=3", {
     scroll: false,
   });
-  expect(document.activeElement?.tagName).toBe("H3");
+  expect(document.activeElement?.tagName).toBe("H2");
   address.query = "state=WA&page=3";
   rerender(<SearchPage />);
   expect(await screen.findByText("College 3")).toBeTruthy();
@@ -80,7 +80,7 @@ it("applies a filter at once, and goes back to the first page", async () => {
   expect(options).toEqual({ scroll: false });
 
   fireEvent.click(screen.getByRole("button", { name: "Show 30 colleges" }));
-  expect(document.activeElement?.tagName).toBe("H3");
+  expect(document.activeElement?.tagName).toBe("H2");
 });
 
 it("keeps a newer choice when an older address arrives, but follows Back", async () => {
@@ -184,4 +184,45 @@ it("keeps the colleges picked to compare in the address", async () => {
   follow();
   expect(new URLSearchParams(address.query).get("compare")).toBe("c2");
   expect(document.activeElement?.textContent).toBe("Compare (1 of 3)");
+});
+
+it("opens and closes the filters, and says how many are on", async () => {
+  address.query = "sort_by=alphabetical&state=WA&has_autism_program=true";
+  const { container } = render(<SearchPage />);
+  await screen.findByText("College 1");
+  const toggle = screen.getByRole("button", { name: "Show filters (2 on)" });
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(toggle);
+  expect(toggle.textContent).toBe("Hide filters (2 on)");
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  expect(await axeViolations(container)).toEqual([]);
+
+  fireEvent.click(screen.getByRole("button", { name: "Show 30 colleges" }));
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement?.textContent).toBe("30 colleges");
+});
+
+it("shows the matches for a search, keeps it with filters, and clears it", async () => {
+  address.query = "q=washington+seattle&state=WA&page=2";
+  window.history.replaceState(null, "", `/search?${address.query}`);
+  const { container } = render(<SearchPage />);
+  await screen.findByText("College 2");
+  expect(
+    screen.getByRole("heading", {
+      name: "30 colleges for “washington seattle”",
+    }),
+  ).toBeTruthy();
+  const asked = fetchMock.mock.calls.map(([url]) => new URL(url).searchParams);
+  expect(asked.every((a) => a.get("q") === "washington seattle")).toBe(true);
+  expect(await axeViolations(container)).toEqual([]);
+
+  fireEvent.click(screen.getByRole("checkbox", { name: /^Autism/ }));
+  await waitFor(() => expect(router.push).toHaveBeenCalled());
+  expect(router.push.mock.calls[0][0]).toContain("q=washington+seattle");
+
+  fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+  expect(router.push).toHaveBeenLastCalledWith("/search?state=WA", {
+    scroll: false,
+  });
+  expect(document.activeElement?.tagName).toBe("H2");
 });

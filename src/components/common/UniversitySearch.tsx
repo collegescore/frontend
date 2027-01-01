@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   Autocomplete,
   TextField,
@@ -16,8 +16,20 @@ import { FEATURE_FLAGS } from "@/config/flag";
 import { searchColleges } from "@/lib/api";
 import debounce from "lodash/debounce";
 
+// The API sends this many at most, so a full list may not be all of them
+const MAX_OPTIONS = 10;
+const SEE_ALL: College = {
+  id: 0,
+  slug: "see-all",
+  name: "",
+  city: "",
+  state: "",
+};
+
 interface UniversitySearchProps {
   onSelect?: (college: College | null) => void;
+  // Return was pressed without choosing a college from the list
+  onSearch?: (text: string) => void;
   // width of search bar is adjustable, parent component can decide how wide the search bar should be.
   width?: string | number;
   // allow for a default value to be passed in, for example in the review form if the user has already
@@ -35,10 +47,12 @@ interface UniversitySearchProps {
   invalid?: boolean;
   // Space around the search box (default keeps the old 2rem gap)
   margin?: string | number;
+  size?: "small" | "medium";
 }
 
 export const UniversitySearch = ({
   onSelect,
+  onSearch,
   width = "100%",
   value: controlledValue = null,
   labelledBy,
@@ -46,12 +60,28 @@ export const UniversitySearch = ({
   required,
   invalid,
   margin = "2rem auto",
+  size = "medium",
 }: UniversitySearchProps) => {
   const [options, setOptions] = useState<College[]>(
     FEATURE_FLAGS.allowSearchAllSchools ? [] : V0_COLLEGES,
   );
   const [loading, setLoading] = useState(false);
   const [inputValue, setInputValue] = useState("");
+  const [open, setOpen] = useState(false);
+  // Only the arrow keys count, not a mouse that happens to be over the list
+  const choseWithKeys = useRef(false);
+
+  const handleKeyDown = (
+    event: React.KeyboardEvent & { defaultMuiPrevented?: boolean },
+  ) => {
+    const text = inputValue.trim();
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    if (!onSearch || !text || (open && choseWithKeys.current)) return;
+    event.preventDefault();
+    event.defaultMuiPrevented = true;
+    setOpen(false);
+    onSearch(text);
+  };
 
   // Memoized debounced search to avoid unnecessary re-renders and API calls
   const performDatabaseCollegeSearch = useMemo(
@@ -83,11 +113,33 @@ export const UniversitySearch = ({
     }
   }, [inputValue, performDatabaseCollegeSearch]);
 
+  const hasMore =
+    !!onSearch &&
+    FEATURE_FLAGS.allowSearchAllSchools &&
+    options.length >= MAX_OPTIONS;
+
   return (
     <Box sx={{ width: width, margin }}>
       <Autocomplete
         // Determine source based on flag
-        options={FEATURE_FLAGS.allowSearchAllSchools ? options : V0_COLLEGES}
+        options={
+          !FEATURE_FLAGS.allowSearchAllSchools
+            ? V0_COLLEGES
+            : hasMore
+              ? [SEE_ALL, ...options]
+              : options
+        }
+        size={size}
+        open={open}
+        onOpen={() => setOpen(true)}
+        onClose={() => {
+          choseWithKeys.current = false;
+          setOpen(false);
+        }}
+        onHighlightChange={(_event, option, reason) => {
+          choseWithKeys.current = !!option && reason === "keyboard";
+        }}
+        onKeyDown={handleKeyDown}
         loading={loading}
         loadingText="Searching colleges..."
         value={controlledValue}
@@ -96,11 +148,16 @@ export const UniversitySearch = ({
           setInputValue(newInputValue);
         }}
         onChange={(_event, newValue) => {
-          if (onSelect) {
+          if (newValue === SEE_ALL) {
+            onSearch?.(inputValue.trim());
+          } else if (onSelect) {
             onSelect(newValue);
           }
         }}
-        getOptionLabel={(option) => option.name || ""}
+        // Choosing "See all" leaves the typed text as it is
+        getOptionLabel={(option) =>
+          option === SEE_ALL ? inputValue : option.name || ""
+        }
         isOptionEqualToValue={(option, value) => option.slug === value?.slug}
         noOptionsText={
           FEATURE_FLAGS.allowSearchAllSchools
@@ -114,17 +171,32 @@ export const UniversitySearch = ({
           FEATURE_FLAGS.allowSearchAllSchools
             ? (x) => x
             : (options, { inputValue }) => {
-                const query = inputValue.toLowerCase().trim();
-                return options.filter(
-                  (college) =>
-                    college.name.toLowerCase().includes(query) ||
-                    college.city.toLowerCase().includes(query) ||
-                    college.state.toLowerCase().includes(query),
-                );
+                // Every word has to match, in any order
+                const words = inputValue.toLowerCase().split(/\s+/);
+                return options.filter((college) => {
+                  const text =
+                    `${college.name} ${college.city} ${college.state}`.toLowerCase();
+                  return words.every((word) => text.includes(word));
+                });
               }
         }
         renderOption={(props, option) => {
           const { key, ...optionProps } = props;
+          if (option === SEE_ALL) {
+            return (
+              <li key="see-all" {...optionProps}>
+                <Box>
+                  <Typography sx={{ fontWeight: 600, color: "primary.main" }}>
+                    See all matches for “{inputValue.trim()}”
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Only {MAX_OPTIONS} are listed here. You can also press
+                    Return.
+                  </Typography>
+                </Box>
+              </li>
+            );
+          }
           return (
             // Use slug as the key if id is null or undefined
             <li key={option.id || option.slug} {...optionProps}>
@@ -140,10 +212,15 @@ export const UniversitySearch = ({
         renderInput={(params) => (
           <TextField
             {...params}
-            placeholder="Search by school name or location"
+            placeholder={
+              size === "small"
+                ? "Find a college"
+                : "Search by school name or location"
+            }
             error={invalid}
             inputProps={{
               ...params.inputProps,
+              enterKeyHint: onSearch ? "search" : undefined,
               // ONE name for the input: the question above it (review form),
               // or this label when the search box is used on its own
               ...(labelledBy

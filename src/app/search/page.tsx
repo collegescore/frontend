@@ -15,11 +15,9 @@ import {
   Typography,
   CircularProgress,
   Grid,
-  IconButton,
   Pagination,
   Stack,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
 import NotFound from "../not-found";
 import { FEATURE_FLAGS } from "@/config/flag";
 import SearchHero from "@/components/search/Hero";
@@ -29,14 +27,21 @@ import {
   MAX_COMPARE,
   parseCompareSlugs,
 } from "@/components/search/CompareData";
+import BasicButton from "@/components/common/BasicButton";
 import CollegeCard from "@/components/common/CollegeCard";
 import { College } from "@/types/college";
 import { SearchFilters } from "@/types/search_filters";
 import ScreenReaderAnnouncement from "@/components/common/ScreenReaderAnnouncement";
 import { filterColleges, getFilteredCollegesCount } from "@/lib/api";
 import { useColleges } from "@/lib/useColleges";
+import { RESULTS_HEADING_ID } from "@/lib/useCollegeSearch";
 
 const PAGE_SIZE = 12;
+
+const NO_MATCHES = {
+  search: "No colleges match your search and filters.",
+  filters: "No colleges match your filters.",
+};
 
 const describeCount = (count: number) =>
   `${count.toLocaleString("en-US")} ${count === 1 ? "college" : "colleges"}`;
@@ -53,15 +58,12 @@ function SearchContent() {
   const latestRequest = useRef(0);
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
   const [compareAnnouncement, setCompareAnnouncement] = useState("");
-  const [searchResults, setSearchResults] = useState<College[]>([]);
   // Full college records (with accessibility info), keyed by slug
   const compareSlugs = parseCompareSlugs(searchParams?.get("compare"));
-  const details = useColleges([
-    ...compareSlugs,
-    ...searchResults.map((c) => c.slug),
-  ]);
+  const details = useColleges(compareSlugs);
 
   // Parse URL params into a stable object, so that Compare clicks don't load the results again
+  const q = searchParams?.get("q")?.trim() || "";
   const sort_by = searchParams?.get("sort_by") || "a11y_high_low";
   const state = searchParams?.get("state") || "";
   const has_detailed_info = searchParams?.get("has_detailed_info") === "true";
@@ -156,8 +158,8 @@ function SearchContent() {
     setAnnouncement("");
     try {
       const [data, count] = await Promise.all([
-        filterColleges({ ...currentFilters, page, limit: PAGE_SIZE }),
-        getFilteredCollegesCount(currentFilters),
+        filterColleges({ ...currentFilters, q, page, limit: PAGE_SIZE }),
+        getFilteredCollegesCount({ ...currentFilters, q }),
       ]);
       // Someone may have moved on to another page or filter by now
       if (request !== latestRequest.current) return;
@@ -165,7 +167,7 @@ function SearchContent() {
       setTotal(count);
       setAnnouncement(
         count === 0
-          ? "No colleges match your filters."
+          ? NO_MATCHES[q ? "search" : "filters"]
           : `${describeCount(count)}. Page ${page} of ${Math.ceil(count / PAGE_SIZE)} loaded.`,
       );
     } catch (error) {
@@ -178,7 +180,7 @@ function SearchContent() {
     } finally {
       if (request === latestRequest.current) setLoading(false);
     }
-  }, [currentFilters, page]);
+  }, [currentFilters, q, page]);
 
   useEffect(() => {
     if (!FEATURE_FLAGS.isSearchEnabled) return;
@@ -190,10 +192,19 @@ function SearchContent() {
     Object.entries(newFilters).forEach(([key, value]) => {
       if (value) params.set(key, value.toString());
     });
+    if (q) params.set("q", q);
     // The address is newer than searchParams just after a Compare click
     const compare = new URLSearchParams(window.location.search).get("compare");
     if (compare) params.set("compare", compare);
     router.push(`/search?${params.toString()}`, { scroll: false });
+  };
+
+  const clearSearch = () => {
+    const params = new URLSearchParams(window.location.search);
+    params.delete("q");
+    params.delete("page");
+    router.push(`/search?${params.toString()}`, { scroll: false });
+    resultsHeadingRef.current?.focus();
   };
 
   const handlePageChange = (_event: unknown, newPage: number) => {
@@ -204,35 +215,12 @@ function SearchContent() {
     resultsHeadingRef.current?.focus();
   };
 
-  // ---- Direct search bar selection ----
-  const handleSearchSelect = (college: College | null) => {
-    if (college) {
-      const alreadySelected = searchResults.some(
-        (c) => c.slug === college.slug,
-      );
-      if (!alreadySelected) {
-        setSearchResults((prev) => [...prev, college]);
-      }
-    }
-  };
-
-  const removeSearchResult = (slug: string) => {
-    setSearchResults((prev) => prev.filter((c) => c.slug !== slug));
-  };
-
-  const searchResultsFull = searchResults.map(
-    (c) =>
-      details[c.slug] ?? colleges.find((full) => full.slug === c.slug) ?? c,
-  );
-
   // ---- Compare feature ----
   // The picks are kept in the address, so they survive a reload and "Back"
   const picks = compareSlugs.map((slug) => ({
     slug,
     name:
-      [details[slug], ...colleges, ...searchResults].find(
-        (c) => c?.slug === slug,
-      )?.name ?? slug,
+      [details[slug], ...colleges].find((c) => c?.slug === slug)?.name ?? slug,
   }));
 
   const toggleCompare = (slug: string, name: string) => {
@@ -283,75 +271,13 @@ function SearchContent() {
         },
       }}
     >
-      <SearchHero onSearchSelect={handleSearchSelect} />
-
-      {/* Direct Search Results Section */}
-      {searchResultsFull.length > 0 && (
-        <>
-          <Typography
-            variant="h5"
-            component="h2"
-            sx={{ mt: 4, mb: 3, fontWeight: 600, color: "text.primary" }}
-          >
-            Search Results
-          </Typography>
-
-          <Grid
-            container
-            spacing={2}
-            component="ul"
-            aria-label="Search results"
-            sx={{ listStyle: "none", p: 0, mb: 4 }}
-          >
-            {searchResultsFull.map((college) => (
-              <Grid
-                key={college.slug}
-                size={{ xs: 12, sm: 6, md: 4 }}
-                component="li"
-              >
-                <Box sx={{ position: "relative", height: "100%" }}>
-                  <CollegeCard
-                    college={college}
-                    onCompareToggle={handleCompareToggle}
-                    isSelected={isCollegeSelected(college)}
-                    isCompareDisabled={isCompareLimitReached}
-                    activeFilters={currentFilters}
-                  />
-                  <IconButton
-                    onClick={() => removeSearchResult(college.slug)}
-                    aria-label={`Remove ${college.name} from search results`}
-                    size="small"
-                    sx={{
-                      position: "absolute",
-                      top: 8,
-                      right: 8,
-                      zIndex: 2,
-                      bgcolor: "rgba(0,0,0,0.7)",
-                      color: "white",
-                      "&:hover": { bgcolor: "rgba(0,0,0,0.85)" },
-                    }}
-                  >
-                    <CloseIcon fontSize="small" aria-hidden="true" />
-                  </IconButton>
-                </Box>
-              </Grid>
-            ))}
-          </Grid>
-        </>
-      )}
+      <SearchHero />
 
       {/* Main content area: Filter Sidebar + Results Grid */}
-      <Typography
-        variant="h5"
-        component="h2"
-        sx={{ mt: 4, mb: 3, fontWeight: 600, color: "text.primary" }}
-      >
-        Explore Universities
-      </Typography>
       <ScreenReaderAnnouncement message={announcement} />
       <ScreenReaderAnnouncement message={compareAnnouncement} />
 
-      <Grid container spacing={4}>
+      <Grid container spacing={4} sx={{ mt: 3 }}>
         {/* Left Side: URL-synced Filter Sidebar */}
         <Grid size={{ xs: 12, md: 3 }}>
           <CompareBox picks={picks} onRemove={handleRemovePick} />
@@ -367,9 +293,10 @@ function SearchContent() {
         <Grid size={{ xs: 12, md: 9 }}>
           <Typography
             ref={resultsHeadingRef}
+            id={RESULTS_HEADING_ID}
             tabIndex={-1}
             variant="h6"
-            component="h3"
+            component="h2"
             sx={{
               mb: 2,
               fontWeight: 600,
@@ -381,8 +308,16 @@ function SearchContent() {
               ? "Loading colleges…"
               : error
                 ? "Colleges could not be loaded"
-                : describeCount(total)}
+                : `${describeCount(total)}${q ? ` for “${q}”` : ""}`}
           </Typography>
+          {q && (
+            <BasicButton
+              text="Clear search"
+              variant="outlined"
+              onClick={clearSearch}
+              sx={{ mb: 2 }}
+            />
+          )}
           {loading ? (
             <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
               <CircularProgress color="primary" aria-label="Loading colleges" />
@@ -393,7 +328,7 @@ function SearchContent() {
             </Typography>
           ) : colleges.length === 0 ? (
             <Typography textAlign="center">
-              No colleges match your filters.
+              {NO_MATCHES[q ? "search" : "filters"]}
             </Typography>
           ) : (
             <Grid

@@ -45,7 +45,7 @@ export function CompareBox({ picks, onRemove }: CompareTrayProps) {
         tabIndex={-1}
         id="compare-box-title"
         variant="h6"
-        component="h3"
+        component="h2"
         sx={{ mb: 1, fontWeight: 700 }}
       >
         Compare ({picks.length} of {MAX_COMPARE})
