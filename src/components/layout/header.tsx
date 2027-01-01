@@ -1,7 +1,9 @@
 "use client";
 import React, { useState } from "react";
 import {
+  Alert,
   AppBar,
+  Button,
   Toolbar,
   Typography,
   Container,
@@ -12,6 +14,7 @@ import {
   List,
   ListItem,
   ListItemButton,
+  Snackbar,
   useMediaQuery,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
@@ -20,9 +23,11 @@ import Link from "next/link";
 import NextLink from "next/link";
 import AddReviewButton from "../common/AddReviewButton";
 import { FEATURE_FLAGS } from "@/config/flag";
+import { useSignOut } from "@/lib/useSignOut";
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { signedIn, signOut, message, clearMessage } = useSignOut();
   const isMobile = useMediaQuery("(max-width:768px)");
 
   // List of navigation links
@@ -126,6 +131,11 @@ const Header = () => {
               color="primary"
               ariaLabel="Add Review"
             />
+            {signedIn && (
+              <Button color="inherit" onClick={signOut}>
+                Sign out
+              </Button>
+            )}
           </Box>
 
           {/* Hamburger Menu - Mobile */}
@@ -224,8 +234,27 @@ const Header = () => {
               Add Review
             </ListItemButton>
           </ListItem>
+          {signedIn && (
+            <ListItem disablePadding>
+              <ListItemButton
+                component="button"
+                onClick={() => {
+                  handleMobileMenuClose();
+                  signOut();
+                }}
+                sx={{ color: "grayscale.main", fontWeight: 525 }}
+              >
+                Sign out
+              </ListItemButton>
+            </ListItem>
+          )}
         </List>
       </Drawer>
+      <Snackbar open={!!message} autoHideDuration={6000} onClose={clearMessage}>
+        <Alert severity="info" onClose={clearMessage}>
+          {message}
+        </Alert>
+      </Snackbar>
     </AppBar>
   );
 };

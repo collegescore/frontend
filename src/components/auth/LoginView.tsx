@@ -4,14 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { Box } from "@mui/material";
 import { useRouter } from "next/navigation";
 import SignInPanel from "@/components/auth/SignInPanel";
+import { returnedWithError } from "@/lib/returnedWithError";
 import { takeReturnPath } from "@/lib/returnPath";
 import { supabase } from "@/lib/supabaseClient";
-
-/** Whether Google or Supabase sent the person back with an error in the address. */
-const returnedWithError = () =>
-  [window.location.hash, window.location.search].some((part) =>
-    new URLSearchParams(part.slice(1)).has("error"),
-  );
 
 /** The login page. People also return here from Google, and are then sent on. */
 export default function LoginView() {
