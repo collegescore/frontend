@@ -95,6 +95,7 @@ const Header = () => {
           {/* Navigation Link Section - Desktop */}
           <Box
             component="nav"
+            aria-label="Primary"
             sx={{
               display: { xs: "none", md: "flex" },
               gap: 4,

@@ -38,7 +38,7 @@ jobs:
           pkg-manager: npm
       # run all unit tests
       - run:
-          name: Run Jest Tests
+          name: Run Vitest Tests
           command: npm test
 
 workflows:
