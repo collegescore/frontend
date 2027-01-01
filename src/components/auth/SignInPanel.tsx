@@ -28,6 +28,7 @@ const CONFIRM_FIRST =
 
 interface SignInPanelProps {
   title: string;
+  description?: string;
   initialError?: string;
 }
 
@@ -37,6 +38,7 @@ interface SignInPanelProps {
  */
 export default function SignInPanel({
   title,
+  description = "Your name and email are never shown with your review. We ask you to sign in to prevent spam and keep reviews authentic.",
   initialError = "",
 }: SignInPanelProps) {
   const router = useRouter();
@@ -151,8 +153,7 @@ export default function SignInPanel({
           color="grayscale.main"
           sx={{ mb: 4 }}
         >
-          Your name and email are never shown with your review. We ask you to
-          sign in to prevent spam and keep reviews authentic.
+          {description}
         </Typography>
 
         <Stack spacing={2.5} sx={{ maxWidth: 400, mx: "auto" }}>

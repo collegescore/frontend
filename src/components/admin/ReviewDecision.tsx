@@ -4,12 +4,22 @@ import {
   Box,
   Button,
   Checkbox,
+  FormControl,
   FormControlLabel,
+  FormLabel,
   Paper,
+  Radio,
+  RadioGroup,
+  TextField,
   Typography,
 } from "@mui/material";
 import TextLink from "@/components/common/TextLink";
-import type { ReviewToApprove, WrittenAnswer } from "@/types/admin";
+import type {
+  HiddenReason,
+  ReviewChoice,
+  ReviewToApprove,
+  WrittenAnswer,
+} from "@/types/admin";
 
 const LABELS: Record<WrittenAnswer, string> = {
   experience: "Their experience",
@@ -20,9 +30,15 @@ const LABELS: Record<WrittenAnswer, string> = {
   identity: "How they describe their identity",
 };
 
+const REASONS: { value: HiddenReason; label: string }[] = [
+  { value: "test", label: "It is a test" },
+  { value: "offensive", label: "It is offensive" },
+  { value: "other", label: "Other" },
+];
+
 interface ReviewDecisionProps {
   review: ReviewToApprove;
-  onSave: (review: ReviewToApprove, show: WrittenAnswer[]) => Promise<void>;
+  onSave: (review: ReviewToApprove, choice: ReviewChoice) => Promise<void>;
 }
 
 /** One review's written answers, each with a checkbox to publish it. */
@@ -33,6 +49,8 @@ export default function ReviewDecision({
   const [show, setShow] = useState<WrittenAnswer[]>(
     review.answers.filter((a) => a.shown).map((a) => a.answer),
   );
+  const [reason, setReason] = useState(review.reason ?? undefined);
+  const [note, setNote] = useState(review.note ?? "");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<"" | "saved" | "failed">("");
   const headingId = `review-${review.id}`;
@@ -42,11 +60,19 @@ export default function ReviewDecision({
       })
     : "";
 
-  const handleSave = async () => {
+  const hidesSomething = show.length < review.answers.length;
+
+  const handleSave = async (event: React.FormEvent) => {
+    event.preventDefault();
     setSaving(true);
     setMessage("");
     try {
-      await onSave(review, show);
+      await onSave(
+        review,
+        hidesSomething
+          ? { show, reason, ...(reason === "other" && { note }) }
+          : { show },
+      );
       setMessage("saved");
     } catch {
       setMessage("failed");
@@ -71,55 +97,101 @@ export default function ReviewDecision({
         </TextLink>
       </Typography>
 
-      {review.answers.map(({ answer, texts }) => (
-        <Box key={answer} sx={{ mb: 2 }}>
-          <Typography component="h3" sx={{ fontWeight: 700 }}>
-            {LABELS[answer]}
-          </Typography>
-          {texts.map((text, i) => (
-            <Typography
-              key={i}
-              sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
-            >
-              {text}
+      <form onSubmit={handleSave}>
+        {review.answers.map(({ answer, texts }) => (
+          <Box key={answer} sx={{ mb: 2 }}>
+            <Typography component="h3" sx={{ fontWeight: 700 }}>
+              {LABELS[answer]}
             </Typography>
-          ))}
-          <FormControlLabel
-            label={`Publish: ${LABELS[answer]}`}
-            control={
-              <Checkbox
-                checked={show.includes(answer)}
+            {texts.map((text, i) => (
+              <Typography
+                key={i}
+                sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+              >
+                {text}
+              </Typography>
+            ))}
+            <FormControlLabel
+              label={`Publish: ${LABELS[answer]}`}
+              control={
+                <Checkbox
+                  checked={show.includes(answer)}
+                  onChange={(event) => {
+                    setMessage("");
+                    setShow((all) =>
+                      event.target.checked
+                        ? [...all, answer]
+                        : all.filter((a) => a !== answer),
+                    );
+                  }}
+                />
+              }
+            />
+          </Box>
+        ))}
+
+        {hidesSomething && (
+          <FormControl required sx={{ display: "block", mb: 2 }}>
+            <FormLabel id={`${headingId}-reason`}>
+              {show.length > 0
+                ? "Why are you hiding the rest?"
+                : "Why are you rejecting this review?"}
+            </FormLabel>
+            <RadioGroup
+              row
+              aria-labelledby={`${headingId}-reason`}
+              name={`${headingId}-reason`}
+              value={reason ?? ""}
+              onChange={(event) => {
+                setMessage("");
+                setReason(event.target.value as HiddenReason);
+              }}
+            >
+              {REASONS.map(({ value, label }) => (
+                <FormControlLabel
+                  key={value}
+                  value={value}
+                  label={label}
+                  control={<Radio slotProps={{ input: { required: true } }} />}
+                />
+              ))}
+            </RadioGroup>
+            {reason === "other" && (
+              <TextField
+                id={`${headingId}-note`}
+                label="What is the reason?"
+                value={note}
                 onChange={(event) => {
                   setMessage("");
-                  setShow((all) =>
-                    event.target.checked
-                      ? [...all, answer]
-                      : all.filter((a) => a !== answer),
-                  );
+                  setNote(event.target.value);
                 }}
+                slotProps={{ htmlInput: { maxLength: 500 } }}
+                required
+                fullWidth
+                sx={{ mt: 1 }}
               />
-            }
-          />
-        </Box>
-      ))}
+            )}
+          </FormControl>
+        )}
 
-      {message === "failed" && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          This was not saved. Please try again.
-        </Alert>
-      )}
-      <Button variant="contained" disabled={saving} onClick={handleSave}>
-        {saving
-          ? "Saving..."
-          : show.length > 0
-            ? `Publish ${show.length} of ${review.answers.length}`
-            : "Keep hidden"}
-      </Button>
-      {message === "saved" && (
-        <Box component="span" sx={{ ml: 2 }}>
-          Saved
-        </Box>
-      )}
+        {message === "failed" && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            This was not saved. Please try again.
+          </Alert>
+        )}
+        <Button type="submit" variant="contained" disabled={saving}>
+          {saving
+            ? "Saving..."
+            : show.length > 0
+              ? `Publish ${show.length} of ${review.answers.length}`
+              : "Reject review"}
+        </Button>
+        {message === "saved" && (
+          <Box component="span" sx={{ ml: 2 }}>
+            Saved
+          </Box>
+        )}
+      </form>
     </Paper>
   );
 }

@@ -53,15 +53,30 @@ it("publishes only the answers that are checked", async () => {
     .mockResolvedValueOnce(reply(204, null));
   const { container } = render(<ReviewApproval />);
   expect(await screen.findByText("Ramps are good.")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Keep hidden" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Reject review" })).toBeTruthy();
   expect(await axeViolations(container)).toEqual([]);
 
   fireEvent.click(screen.getByLabelText("Publish: Their experience"));
-  fireEvent.click(screen.getByRole("button", { name: "Publish 1 of 2" }));
+  // A reason is needed for the answer that stays hidden
+  const save = screen.getByRole("button", { name: "Publish 1 of 2" });
+  fireEvent.click(save);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByLabelText("Other"));
+  fireEvent.click(save);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  fireEvent.change(screen.getByLabelText(/What is the reason/), {
+    target: { value: "Names a student" },
+  });
+  expect(await axeViolations(container)).toEqual([]);
+  fireEvent.click(save);
   expect(await screen.findByText("No reviews are waiting.")).toBeTruthy();
   const [url, options] = fetchMock.mock.calls[1];
   expect(url).toContain("/v0/admin/reviews/r1");
-  expect(JSON.parse(options.body)).toEqual({ show: ["experience"] });
+  expect(JSON.parse(options.body)).toEqual({
+    show: ["experience"],
+    reason: "other",
+    note: "Names a student",
+  });
   expect(options.headers.Authorization).toBe("Bearer token");
   expect(document.activeElement?.tagName).toBe("H1");
 });
@@ -71,7 +86,8 @@ it("keeps the review when saving fails", async () => {
     .mockResolvedValueOnce(reply(200, [review]))
     .mockResolvedValueOnce(reply(500, { detail: "no" }));
   render(<ReviewApproval />);
-  fireEvent.click(await screen.findByRole("button", { name: "Keep hidden" }));
+  fireEvent.click(await screen.findByLabelText("It is a test"));
+  fireEvent.click(screen.getByRole("button", { name: "Reject review" }));
   expect((await screen.findByRole("alert")).textContent).toContain(
     "This was not saved",
   );

@@ -16,7 +16,7 @@ import {
   AccordionDetails,
 } from "@mui/material";
 import { AccessibilityInfo, CedarSource } from "@/types/college";
-import { CedarSourceNote } from "./SourceNote";
+import { CedarSourceNote, formatMonth } from "./SourceNote";
 import PhoneIcon from "@mui/icons-material/Phone";
 import EmailIcon from "@mui/icons-material/Email";
 import LinkIcon from "@mui/icons-material/Link";
@@ -26,12 +26,14 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 interface AccessibilityInfoSectionProps {
   info?: AccessibilityInfo;
   cedarSource?: CedarSource;
+  collegeUpdatedAt?: string;
   brandColor?: string;
 }
 
 export default function AccessibilityInfoSection({
   info,
   cedarSource,
+  collegeUpdatedAt,
   brandColor,
 }: AccessibilityInfoSectionProps) {
   if (!info) {
@@ -55,6 +57,12 @@ export default function AccessibilityInfoSection({
         Accessibility & Support
       </Typography>
 
+      {collegeUpdatedAt && (
+        <Typography sx={{ mb: 3, color: "text.primary" }}>
+          This information was provided by the college and{" "}
+          <strong>last updated in {formatMonth(collegeUpdatedAt)}</strong>.
+        </Typography>
+      )}
       {cedarSource && <CedarSourceNote info={info} source={cedarSource} />}
 
       {/* Disability Services Office - Always visible */}
