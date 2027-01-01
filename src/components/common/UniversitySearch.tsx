@@ -16,6 +16,16 @@ import { FEATURE_FLAGS } from "@/config/flag";
 import { searchColleges } from "@/lib/api";
 import debounce from "lodash/debounce";
 
+// The API sends this many at most, so a full list may not be all of them
+const MAX_OPTIONS = 10;
+const SEE_ALL: College = {
+  id: 0,
+  slug: "see-all",
+  name: "",
+  city: "",
+  state: "",
+};
+
 interface UniversitySearchProps {
   onSelect?: (college: College | null) => void;
   // Return was pressed without choosing a college from the list
@@ -101,11 +111,22 @@ export const UniversitySearch = ({
     }
   }, [inputValue, performDatabaseCollegeSearch]);
 
+  const hasMore =
+    !!onSearch &&
+    FEATURE_FLAGS.allowSearchAllSchools &&
+    options.length >= MAX_OPTIONS;
+
   return (
     <Box sx={{ width: width, margin }}>
       <Autocomplete
         // Determine source based on flag
-        options={FEATURE_FLAGS.allowSearchAllSchools ? options : V0_COLLEGES}
+        options={
+          !FEATURE_FLAGS.allowSearchAllSchools
+            ? V0_COLLEGES
+            : hasMore
+              ? [SEE_ALL, ...options]
+              : options
+        }
         open={open}
         onOpen={() => setOpen(true)}
         onClose={() => {
@@ -124,11 +145,16 @@ export const UniversitySearch = ({
           setInputValue(newInputValue);
         }}
         onChange={(_event, newValue) => {
-          if (onSelect) {
+          if (newValue === SEE_ALL) {
+            onSearch?.(inputValue.trim());
+          } else if (onSelect) {
             onSelect(newValue);
           }
         }}
-        getOptionLabel={(option) => option.name || ""}
+        // Choosing "See all" leaves the typed text as it is
+        getOptionLabel={(option) =>
+          option === SEE_ALL ? inputValue : option.name || ""
+        }
         isOptionEqualToValue={(option, value) => option.slug === value?.slug}
         noOptionsText={
           FEATURE_FLAGS.allowSearchAllSchools
@@ -153,6 +179,21 @@ export const UniversitySearch = ({
         }
         renderOption={(props, option) => {
           const { key, ...optionProps } = props;
+          if (option === SEE_ALL) {
+            return (
+              <li key="see-all" {...optionProps}>
+                <Box>
+                  <Typography sx={{ fontWeight: 600, color: "primary.main" }}>
+                    See all matches for “{inputValue.trim()}”
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Only {MAX_OPTIONS} are listed here. You can also press
+                    Return.
+                  </Typography>
+                </Box>
+              </li>
+            );
+          }
           return (
             // Use slug as the key if id is null or undefined
             <li key={option.id || option.slug} {...optionProps}>

@@ -95,3 +95,33 @@ it.each([
   fireEvent.keyDown(box, { key: "Enter" });
   await waitFor(() => expect(push).toHaveBeenCalledExactlyOnceWith(path));
 });
+
+it("offers to show every match when the list is full", async () => {
+  const some = (length: number) =>
+    [...Array(length)].map((_, i) => ({
+      slug: `m${i}`,
+      name: `Madison ${i}`,
+      city: "X",
+      state: "WI",
+    }));
+  searchColleges.mockResolvedValue(some(9));
+  const { baseElement } = render(<HeroSection />);
+  const box = screen.getByRole<HTMLInputElement>("combobox");
+  act(() => box.focus());
+  fireEvent.change(box, { target: { value: "madiso" } });
+  await screen.findByRole("option", { name: /Madison 8/ });
+  expect(screen.queryByRole("option", { name: /See all/ })).toBeNull();
+
+  searchColleges.mockResolvedValue(some(10));
+  fireEvent.change(box, { target: { value: "madison" } });
+  const all = await screen.findByRole("option", {
+    name: /See all matches for “madison”/,
+  });
+  expect(screen.getAllByRole("option")).toHaveLength(11);
+  expect(await axeViolations(baseElement as HTMLElement)).toEqual([]);
+  fireEvent.click(all);
+  await waitFor(() =>
+    expect(push).toHaveBeenCalledExactlyOnceWith("/search?q=madison"),
+  );
+  expect(box.value).toBe("madison");
+});
