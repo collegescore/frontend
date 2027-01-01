@@ -460,105 +460,105 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
           Object.values(review.ratings).some(
             (v) => typeof v === "number" && v > 0,
           ) && (
-          <Box sx={{ mb: 3, pb: 2, borderBottom: "2px solid #E0E0E0" }}>
-            <Typography
-              variant="subtitle2"
-              component="h3"
-              sx={{
-                fontWeight: 700,
-                color: "text.primary",
-                mb: 1.5,
-                fontSize: "0.95rem",
-              }}
-            >
-              Overall Rating
-            </Typography>
-            <Stack spacing={1.5}>
-              {Object.entries(review.ratings)
-                .filter(
-                  (entry): entry is [string, number] =>
-                    typeof entry[1] === "number" && entry[1] > 0,
-                )
-                .map(([key, value]) => {
-                  const labels: Record<string, string> = {
-                    a11y_overall: "Accessibility",
-                    accessibility: "Accessibility",
-                    safety_overall: "Safety",
-                    safety: "Safety",
-                    inclusivity_overall: "Inclusion",
-                    inclusivity: "Inclusion",
-                  };
-                  const colors: Record<string, string> = {
-                    a11y_overall: "#2E7D32",
-                    accessibility: "#2E7D32",
-                    safety_overall: "#C62828",
-                    safety: "#C62828",
-                    inclusivity_overall: "#9C27B0",
-                    inclusivity: "#9C27B0",
-                  };
-                  const label = labels[key];
-                  if (!label) return null;
+            <Box sx={{ mb: 3, pb: 2, borderBottom: "2px solid #E0E0E0" }}>
+              <Typography
+                variant="subtitle2"
+                component="h3"
+                sx={{
+                  fontWeight: 700,
+                  color: "text.primary",
+                  mb: 1.5,
+                  fontSize: "0.95rem",
+                }}
+              >
+                Overall Rating
+              </Typography>
+              <Stack spacing={1.5}>
+                {Object.entries(review.ratings)
+                  .filter(
+                    (entry): entry is [string, number] =>
+                      typeof entry[1] === "number" && entry[1] > 0,
+                  )
+                  .map(([key, value]) => {
+                    const labels: Record<string, string> = {
+                      a11y_overall: "Accessibility",
+                      accessibility: "Accessibility",
+                      safety_overall: "Safety",
+                      safety: "Safety",
+                      inclusivity_overall: "Inclusion",
+                      inclusivity: "Inclusion",
+                    };
+                    const colors: Record<string, string> = {
+                      a11y_overall: "#2E7D32",
+                      accessibility: "#2E7D32",
+                      safety_overall: "#C62828",
+                      safety: "#C62828",
+                      inclusivity_overall: "#9C27B0",
+                      inclusivity: "#9C27B0",
+                    };
+                    const label = labels[key];
+                    if (!label) return null;
 
-                  return (
-                    <Box key={key} sx={{ position: "relative" }}>
-                      {/* Screen readers hear ONE phrase: "Accessibility, 4 out of 5 stars"
+                    return (
+                      <Box key={key} sx={{ position: "relative" }}>
+                        {/* Screen readers hear ONE phrase: "Accessibility, 4 out of 5 stars"
                           (instead of "Accessibility, 4 Stars, image, 4 slash 5") */}
-                      <Box component="span" sx={visuallyHidden}>
-                        {`${label}, ${spokenStars(value)}`}
-                      </Box>
-                      <Box
-                        aria-hidden="true"
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 1.5,
-                        }}
-                      >
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            fontWeight: 500,
-                            color: "text.primary",
-                            minWidth: "90px",
-                          }}
-                        >
-                          {label}
-                        </Typography>
+                        <Box component="span" sx={visuallyHidden}>
+                          {`${label}, ${spokenStars(value)}`}
+                        </Box>
                         <Box
+                          aria-hidden="true"
                           sx={{
                             display: "flex",
                             alignItems: "center",
-                            gap: 1,
+                            gap: 1.5,
                           }}
                         >
-                          <Rating
-                            value={value}
-                            readOnly
-                            size="small"
-                            sx={{
-                              "& .MuiRating-icon": {
-                                color: colors[key],
-                              },
-                            }}
-                          />
                           <Typography
-                            variant="caption"
+                            variant="body2"
                             sx={{
-                              fontWeight: 600,
-                              color: colors[key],
-                              minWidth: "25px",
+                              fontWeight: 500,
+                              color: "text.primary",
+                              minWidth: "90px",
                             }}
                           >
-                            {value}/5
+                            {label}
                           </Typography>
+                          <Box
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 1,
+                            }}
+                          >
+                            <Rating
+                              value={value}
+                              readOnly
+                              size="small"
+                              sx={{
+                                "& .MuiRating-icon": {
+                                  color: colors[key],
+                                },
+                              }}
+                            />
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                fontWeight: 600,
+                                color: colors[key],
+                                minWidth: "25px",
+                              }}
+                            >
+                              {value}/5
+                            </Typography>
+                          </Box>
                         </Box>
                       </Box>
-                    </Box>
-                  );
-                })}
-            </Stack>
-          </Box>
-        )}
+                    );
+                  })}
+              </Stack>
+            </Box>
+          )}
 
         {/* Experience Text */}
         {review.experience_text && (

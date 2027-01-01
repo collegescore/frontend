@@ -191,7 +191,7 @@ export default function PrivacyPage() {
           items={[
             "Read reviews without signing in.",
             "Sign in with an email address and password instead of Google.",
-            "Skip any optional question in a review, or choose \"Aggregate scores only\" so your individual review is never displayed.",
+            'Skip any optional question in a review, or choose "Aggregate scores only" so your individual review is never displayed.',
             <>
               Change a review&rsquo;s sharing preference (between public,
               aggregate scores only, or hidden/withdrawn), change identity
