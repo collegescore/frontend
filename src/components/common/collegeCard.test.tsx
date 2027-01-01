@@ -160,6 +160,10 @@ describe("CollegeCard (card variant)", () => {
 
     expect(screen.getByText("University of Washington")).toBeTruthy();
     expect(
+      screen.getByRole("link", { name: "University of Washington" }).getAttribute("href"),
+    ).toBe("/colleges/university-of-washington-seattle-wa");
+    expect(screen.queryByText("See More")).toBeNull();
+    expect(
       screen.getByText("Seattle, WA · Public · 4-yr · 52.4k · HSI"),
     ).toBeTruthy();
     expect(screen.getByText("ASL Program")).toBeTruthy();

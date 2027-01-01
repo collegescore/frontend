@@ -1,5 +1,6 @@
 import React from "react";
-import { Card, CardContent, Typography, Box } from "@mui/material";
+import NextLink from "next/link";
+import { Card, CardContent, Typography, Box, Link as MuiLink } from "@mui/material";
 import { visuallyHidden } from "@mui/utils";
 import BasicButton from "./BasicButton";
 import { College } from "@/types/college";
@@ -64,6 +65,8 @@ const CollegeCard = (props: CollegeCardProps) => {
       component={variant === "hero" ? "section" : "article"}
       sx={{
         width: "100%",
+        position: isCard ? "relative" : undefined,
+        cursor: isCard ? "pointer" : undefined,
         borderRadius: variant === "hero" ? 2 : 4,
         overflow: "hidden",
         boxShadow: isSelected ? 4 : 2,
@@ -78,6 +81,9 @@ const CollegeCard = (props: CollegeCardProps) => {
           "&:hover": {
             boxShadow: 6,
             transform: "translateY(-4px)",
+          },
+          "&:hover .college-card-title": {
+            textDecoration: "underline",
           },
         }),
       }}
@@ -115,7 +121,33 @@ const CollegeCard = (props: CollegeCardProps) => {
               lineHeight: isCard ? 1.25 : undefined,
             }}
           >
-            {college.name}
+            {isCard ? (
+              <MuiLink
+                component={NextLink}
+                href={`/colleges/${college.slug}`}
+                underline="hover"
+                color="inherit"
+                className="college-card-title"
+                sx={{
+                  "&::after": {
+                    content: '""',
+                    position: "absolute",
+                    inset: 0,
+                    zIndex: 1,
+                  },
+                  "&:focus-visible": {
+                    outline: "2px solid",
+                    outlineColor: "primary.main",
+                    outlineOffset: "2px",
+                    borderRadius: 0.5,
+                  },
+                }}
+              >
+                {college.name}
+              </MuiLink>
+            ) : (
+              college.name
+            )}
           </Typography>
           {isCard ? (
             campusMeta &&
@@ -326,6 +358,8 @@ const CollegeCard = (props: CollegeCardProps) => {
           {isCard ? (
             <Box
               sx={{
+                position: "relative",
+                zIndex: 2,
                 display: "flex",
                 flexWrap: "wrap",
                 justifyContent: "flex-end",
@@ -353,12 +387,6 @@ const CollegeCard = (props: CollegeCardProps) => {
                   }}
                 />
               )}
-              <BasicButton
-                text="See More"
-                href={`/colleges/${college.slug}`}
-                ariaLabel={`See more about ${college.name}`}
-                sx={{ fontSize: "0.875rem", px: 1.5, py: 0.4 }}
-              />
             </Box>
           ) : (
             <>

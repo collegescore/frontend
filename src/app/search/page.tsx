@@ -325,6 +325,7 @@ function SearchContent() {
                       position: "absolute",
                       top: 8,
                       right: 8,
+                      zIndex: 2,
                       bgcolor: "rgba(0,0,0,0.7)",
                       color: "white",
                       "&:hover": { bgcolor: "rgba(0,0,0,0.85)" },
