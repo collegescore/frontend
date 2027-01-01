@@ -14,6 +14,7 @@ import type { SearchFilters } from "@/types/search_filters";
 import RatingsSection from "./RatingsSection";
 import AddReviewButton from "./AddReviewButton";
 import SaveButton from "./SaveButton";
+import CampusLinks from "./CampusLinks";
 import { FEATURE_FLAGS } from "@/config/flag";
 import {
   getAccessibilityHighlights,
@@ -115,99 +116,106 @@ const CollegeCard = (props: CollegeCardProps) => {
         }}
       >
         {/* header section with the college name and location / campus facts */}
-        <header>
-          <Typography
-            variant={isCard ? "h6" : "h5"}
-            component={variant === "hero" ? "h1" : "h3"}
-            sx={{
-              fontWeight: isCard ? 700 : 800,
-              color: "text.primary",
-              mb: 0.25,
-              fontSize: isCard ? "1rem" : undefined,
-              lineHeight: isCard ? 1.25 : undefined,
-            }}
-          >
+        <Box
+          component="header"
+          sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}
+        >
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              variant={isCard ? "h6" : "h5"}
+              component={variant === "hero" ? "h1" : "h3"}
+              sx={{
+                fontWeight: isCard ? 700 : 800,
+                color: "text.primary",
+                mb: 0.25,
+                fontSize: isCard ? "1rem" : undefined,
+                lineHeight: isCard ? 1.25 : undefined,
+              }}
+            >
+              {isCard ? (
+                <MuiLink
+                  component={NextLink}
+                  href={`/colleges/${college.slug}`}
+                  underline="hover"
+                  color="inherit"
+                  className="college-card-title"
+                  sx={{
+                    "&::after": {
+                      content: '""',
+                      position: "absolute",
+                      inset: 0,
+                      zIndex: 1,
+                    },
+                    "&:focus-visible": {
+                      outline: "2px solid",
+                      outlineColor: "primary.main",
+                      outlineOffset: "2px",
+                      borderRadius: 0.5,
+                    },
+                  }}
+                >
+                  {college.name}
+                </MuiLink>
+              ) : (
+                college.name
+              )}
+            </Typography>
             {isCard ? (
-              <MuiLink
-                component={NextLink}
-                href={`/colleges/${college.slug}`}
-                underline="hover"
-                color="inherit"
-                className="college-card-title"
-                sx={{
-                  "&::after": {
-                    content: '""',
-                    position: "absolute",
-                    inset: 0,
-                    zIndex: 1,
-                  },
-                  "&:focus-visible": {
-                    outline: "2px solid",
-                    outlineColor: "primary.main",
-                    outlineOffset: "2px",
-                    borderRadius: 0.5,
-                  },
-                }}
-              >
-                {college.name}
-              </MuiLink>
-            ) : (
-              college.name
-            )}
-          </Typography>
-          {isCard ? (
-            campusMeta &&
-            campusMeta.visualParts.length > 0 && (
-              <Typography
-                variant="caption"
-                component="p"
-                color="text.secondary"
-                sx={{
-                  fontWeight: 550,
-                  fontSize: "0.8125rem",
-                  lineHeight: 1.35,
-                }}
-              >
-                {campusVisualText === campusMeta.accessibleText ? (
-                  campusVisualText
-                ) : (
-                  <>
-                    <Box component="span" sx={visuallyHidden}>
-                      {campusMeta.accessibleText}
-                    </Box>
-                    <Box component="span" aria-hidden="true">
-                      {campusVisualText}
-                    </Box>
-                  </>
-                )}
-              </Typography>
-            )
-          ) : (
-            <>
-              <Typography
-                variant="body2"
-                component="p"
-                color="text.secondary"
-                sx={{ fontWeight: 550, mb: 0.25 }}
-              >
-                {college.city}, {college.state}
-              </Typography>
-              {college.university_type && (
+              campusMeta &&
+              campusMeta.visualParts.length > 0 && (
                 <Typography
                   variant="caption"
                   component="p"
                   color="text.secondary"
                   sx={{
-                    fontStyle: "italic",
-                    fontSize: "0.875rem",
+                    fontWeight: 550,
+                    fontSize: "0.8125rem",
+                    lineHeight: 1.35,
                   }}
                 >
-                  {college.university_type}
+                  {campusVisualText === campusMeta.accessibleText ? (
+                    campusVisualText
+                  ) : (
+                    <>
+                      <Box component="span" sx={visuallyHidden}>
+                        {campusMeta.accessibleText}
+                      </Box>
+                      <Box component="span" aria-hidden="true">
+                        {campusVisualText}
+                      </Box>
+                    </>
+                  )}
                 </Typography>
-              )}
-            </>
-          )}
-        </header>
+              )
+            ) : (
+              <>
+                <Typography
+                  variant="body2"
+                  component="p"
+                  color="text.secondary"
+                  sx={{ fontWeight: 550, mb: 0.25 }}
+                >
+                  {college.city}, {college.state}
+                </Typography>
+                {college.university_type && (
+                  <Typography
+                    variant="caption"
+                    component="p"
+                    color="text.secondary"
+                    sx={{
+                      fontStyle: "italic",
+                      fontSize: "0.875rem",
+                    }}
+                  >
+                    {college.university_type}
+                  </Typography>
+                )}
+              </>
+            )}
+          </Box>
+          {isCard && <CampusLinks college={college} variant="icons" />}
+        </Box>
+        {!isCard && <CampusLinks college={college} variant="buttons" />}
 
         {/* Card-only compact details: accessibility badges, metrics, diversity bar */}
         {isCard && hasCardDetails && (
