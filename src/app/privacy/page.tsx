@@ -6,6 +6,7 @@ import {
   LegalSection,
   LegalText,
 } from "@/components/legal/LegalPage";
+import PrivacyPublicDetails from "@/components/legal/PrivacyPublicDetails";
 import { SITE } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -78,16 +79,14 @@ export default function PrivacyPage() {
       </LegalSection>
       <LegalSection id="public" heading="What other people can see">
         <LegalText>
-          Reviews are public. We never show your name, email address, or account
-          ID with them. A published review can show:
+          We never show your name, email address, or account ID with a review.
+          When you submit a review, you choose whether it is{" "}
+          <strong>public</strong> (shown on the school page and counted in
+          averages) or <strong>aggregate scores only</strong> (counted in
+          averages, never shown as an individual review). To protect reviewers
+          from being singled out:
         </LegalText>
-        <LegalList
-          items={[
-            "Your relationship to the college, the years you attended, your ratings, and your topics.",
-            "What you wrote, but only after a person on our team has approved it.",
-            "Your optional answers about yourself, such as age group, race or ethnicity, disability, or LGBTQ+ status. Descriptions in your own words appear only after approval.",
-          ]}
-        />
+        <PrivacyPublicDetails />
         <LegalText>
           A combination of details can sometimes identify someone, especially at
           a small college. Every question about your identity is optional, so
@@ -192,7 +191,13 @@ export default function PrivacyPage() {
           items={[
             "Read reviews without signing in.",
             "Sign in with an email address and password instead of Google.",
-            "Skip any optional question in a review.",
+            'Skip any optional question in a review, or choose "Aggregate scores only" so your individual review is never displayed.',
+            <>
+              Change a review&rsquo;s sharing preference (between public,
+              aggregate scores only, or hidden/withdrawn), change identity
+              display consent, or permanently delete a review at any time on
+              your <TextLink href="/my-reviews">My Reviews</TextLink> page.
+            </>,
             <>
               Ask for a copy of your information, or ask us to correct it, by
               emailing {contact}.

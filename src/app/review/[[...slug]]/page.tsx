@@ -19,6 +19,7 @@ import { Answer, Question } from "@/types/review_qa";
 import { useRouter } from "next/navigation";
 import { reviewQuestions } from "@/lib/reviewQuestions";
 import { submitReview } from "@/lib/api";
+import { usePrivacyConfig } from "@/lib/privacyConfig";
 import { scrollToTop } from "@/lib/utils";
 import { supabase } from "@/lib/supabaseClient";
 import SignInPanel from "@/components/auth/SignInPanel";
@@ -60,6 +61,7 @@ function ReviewPage({ params }: ReviewPageProps) {
   // Authentication / Supabase session state
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const privacyConfig = usePrivacyConfig();
 
   const resolvedParams = use(params);
   const schoolSlug = resolvedParams.slug?.[0];
@@ -139,12 +141,46 @@ function ReviewPage({ params }: ReviewPageProps) {
 
   const errorQuestions = reviewQuestions.filter((q) => validationErrors[q.id]);
 
-  // Visible questions for current step
-  const visibleQuestions = reviewQuestions.filter(
-    (question) =>
-      question.category === STEPS[currentStep] &&
-      isQuestionVisible(question, answers),
-  );
+  // Visible questions for current step (with live privacy thresholds interpolated)
+  const visibleQuestions = reviewQuestions
+    .filter(
+      (question) =>
+        question.category === STEPS[currentStep] &&
+        isQuestionVisible(question, answers),
+    )
+    .map((question) => {
+      if (question.id === "visibility" && question.type === "radio") {
+        return {
+          ...question,
+          options: question.options.map((opt) =>
+            opt.value === "public"
+              ? {
+                  ...opt,
+                  description: `Include my ratings in the college's overall scores and show my written review and topics on the school page once the school reaches ${privacyConfig.min_reviews_for_scores} reviews (written responses appear after human review; individual star ratings are never shown on review cards).`,
+                }
+              : opt,
+          ),
+        };
+      }
+      if (
+        (question.id === "disability_visibility" ||
+          question.id === "other_identities_visibility") &&
+        question.type === "radio"
+      ) {
+        return {
+          ...question,
+          options: question.options.map((opt) =>
+            opt.value === "aggregates_only"
+              ? {
+                  ...opt,
+                  description: `Include my answers in anonymous college-level totals once a group reaches at least ${privacyConfig.min_reviews_for_identity_group} reviewers; never show them on my individual review.`,
+                }
+              : opt,
+          ),
+        };
+      }
+      return question;
+    });
 
   const handleCancel = () => {
     router.back();
@@ -495,22 +531,35 @@ function ReviewPage({ params }: ReviewPageProps) {
               How is your information used?
             </Typography>
             <Typography sx={{ mb: 2, fontSize: "1.0625rem", lineHeight: 1.6 }}>
-              Your account email is never shown publicly. Your relationship to
-              the university, attendance or work years (if provided), star
-              ratings, selected topics, and moderator-approved written feedback
-              appear publicly on college profile pages to help other students.
-              Optional demographic answers you submit (such as age,
-              race/ethnicity, first-generation status, accessibility services
-              use, disability status, and LGBTQ+ status, plus moderator-approved
-              self-described identity text) may also appear publicly with your
-              review—you may skip or choose &ldquo;Prefer not to say&rdquo; on
-              any demographic question you do not want shared.
+              Your account email is never shown publicly. You choose whether
+              your review is <strong>public</strong> or{" "}
+              <strong>aggregate scores only</strong>, and you can change or
+              delete it later on your My Reviews page. To protect student
+              privacy, scores and public reviews only appear once a school
+              reaches {privacyConfig.min_reviews_for_scores} reviews, and new
+              reviews and score updates publish in batches of{" "}
+              {privacyConfig.aggregate_batch_size} changes or every{" "}
+              {privacyConfig.aggregate_max_age_days} days (whichever comes
+              first). Public review cards never show individual star ratings;
+              they show coarsened dates (month and year), broad attendance
+              recency buckets instead of exact years, rare roles grouped into
+              &ldquo;Campus Community Member&rdquo; (below{" "}
+              {privacyConfig.min_reviews_for_role} reviews), selected topics,
+              and moderator-approved written feedback. Optional demographic
+              answers default to private—you choose separately whether your
+              disability answers and your other identity answers (age,
+              race/ethnicity, LGBTQ+, first-gen) appear on your{" "}
+              <strong>individual public review</strong>,{" "}
+              <strong>only in aggregate</strong> college totals (for groups with
+              at least {privacyConfig.min_reviews_for_identity_group}{" "}
+              reviewers), or are not shared. Note that sharing multiple
+              identities together on a public review can make you more
+              recognizable, especially at smaller schools.
             </Typography>
             <Typography sx={{ fontSize: "1.0625rem", lineHeight: 1.6 }}>
-              We try to maintain anonymity for responses we share publicly.
-              However, we cannot fully protect privacy for personal details you
-              include in written responses or self-described fields, so please
-              avoid names or personally identifying information.
+              We work to protect your privacy, but we cannot remove identifying
+              details you write yourself—please avoid names or personally
+              identifying information in written responses.
             </Typography>
           </Alert>
         </Container>

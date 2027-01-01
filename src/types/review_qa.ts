@@ -7,6 +7,7 @@ export type QuestionType =
   | "text"
   | "multiple-choice"
   | "multi-select"
+  | "radio"
   | "school-select"
   | "select"; //possible question types that we can filter by
 
@@ -19,6 +20,7 @@ export type Question =
   | TextQ
   | MultipleChoiceQ
   | MultiSelectQ
+  | RadioQ
   | SchoolQ
   | SelectQ;
 
@@ -80,6 +82,18 @@ interface MultipleChoiceQ extends BaseQuestion {
 interface MultiSelectQ extends BaseQuestion {
   type: "multi-select";
   options: string[];
+}
+
+interface RadioOption {
+  value: string;
+  label: string;
+  description?: string;
+}
+
+/**Question should be answered with a single-choice radio group */
+interface RadioQ extends BaseQuestion {
+  type: "radio";
+  options: RadioOption[];
 }
 
 /**Question should be answered with a dropdown select */

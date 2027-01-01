@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Typography } from "@mui/material";
+import { Box, TextField, Typography } from "@mui/material";
 import { addEmail } from "@/lib/api";
 import EmailInputBar from "./EmailInputBar";
 
@@ -16,12 +16,15 @@ interface EmailSubscriptionProps {
     | "info"
     | "success"
     | "warning";
+  showTargetCollege?: boolean;
 }
 
 export default function EmailSubscription({
   buttonColor = "primary",
+  showTargetCollege = false,
 }: EmailSubscriptionProps) {
   const [email, setEmail] = useState("");
+  const [targetCollege, setTargetCollege] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string>("");
 
@@ -30,8 +33,9 @@ export default function EmailSubscription({
     setError("");
 
     try {
-      await addEmail(email);
+      await addEmail(email, showTargetCollege ? targetCollege : undefined);
       setEmail("");
+      setTargetCollege("");
       setSubmitted(true);
     } catch (error) {
       const errorMessage =
@@ -42,6 +46,19 @@ export default function EmailSubscription({
 
   return (
     <>
+      {showTargetCollege && (
+        <Box sx={{ width: "100%", maxWidth: 420 }}>
+          <TextField
+            fullWidth
+            size="small"
+            label="Which school do you want us to add next? (optional)"
+            placeholder="e.g., University of Michigan"
+            value={targetCollege}
+            onChange={(e) => setTargetCollege(e.target.value)}
+            inputProps={{ maxLength: 200 }}
+          />
+        </Box>
+      )}
       <EmailInputBar
         email={email}
         setEmail={setEmail}

@@ -69,6 +69,17 @@ const getAllTopics = (reviews: ReviewEntry[]): string[] => {
   return Array.from(topicsSet).sort();
 };
 
+// Get all unique opted-in disability categories from public reviews
+const getAllDisabilityCategories = (reviews: ReviewEntry[]): string[] => {
+  const set = new Set<string>();
+  reviews.forEach((review) => {
+    review.reviewer_context?.disability_categories?.forEach((cat) =>
+      set.add(cat),
+    );
+  });
+  return Array.from(set).sort();
+};
+
 // Format topic label
 const formatTopicLabel = (topic: string): string => {
   return topic
@@ -93,6 +104,12 @@ const normalizeReviewerType = (type: string): string => {
   }
   if (lowered === "faculty") return "faculty";
   if (lowered === "staff") return "staff";
+  if (
+    lowered === "campus community member" ||
+    lowered === "campus_community_member"
+  ) {
+    return "campus_community_member";
+  }
   return "other";
 };
 
@@ -102,6 +119,7 @@ const ALL_REVIEWER_TYPES = [
   "former_student_alumni",
   "faculty",
   "staff",
+  "campus_community_member",
   "other",
 ];
 
@@ -112,6 +130,7 @@ const formatReviewerType = (type: string): string => {
     former_student_alumni: "Former Student / Alumni",
     faculty: "Faculty",
     staff: "Staff",
+    campus_community_member: "Campus Community Member",
     other: "Other",
   };
   return map[type] || type;
@@ -123,16 +142,17 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
     [],
   );
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
+  const [selectedDisabilityCategories, setSelectedDisabilityCategories] =
+    useState<string[]>([]);
 
   // Apply filters whenever any filter changes
   React.useEffect(() => {
     let filtered = [...reviews];
 
-    // Sort by date
+    // Sort by date (works for both YYYY-MM-DD and coarsened YYYY-MM)
     filtered.sort((a, b) => {
-      const dateA = new Date(a.review_date).getTime();
-      const dateB = new Date(b.review_date).getTime();
-      return sortBy === "recent" ? dateB - dateA : dateA - dateB;
+      const cmp = (a.review_date || "").localeCompare(b.review_date || "");
+      return sortBy === "recent" ? -cmp : cmp;
     });
 
     // Filter by reviewer type
@@ -153,13 +173,31 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
       });
     }
 
+    // Filter by opted-in disability / access perspective
+    if (selectedDisabilityCategories.length > 0) {
+      filtered = filtered.filter((review) => {
+        const cats = review.reviewer_context?.disability_categories;
+        if (!cats || cats.length === 0) return false;
+        return selectedDisabilityCategories.some((cat) => cats.includes(cat));
+      });
+    }
+
     onFiltersChange(filtered);
-  }, [sortBy, selectedReviewerTypes, selectedTopics, reviews, onFiltersChange]);
+  }, [
+    sortBy,
+    selectedReviewerTypes,
+    selectedTopics,
+    selectedDisabilityCategories,
+    reviews,
+    onFiltersChange,
+  ]);
 
   const allTopics = getAllTopics(reviews);
+  const allDisabilityCategories = getAllDisabilityCategories(reviews);
   const activeFilterCount =
     (selectedReviewerTypes.length > 0 ? 1 : 0) +
-    (selectedTopics.length > 0 ? 1 : 0);
+    (selectedTopics.length > 0 ? 1 : 0) +
+    (selectedDisabilityCategories.length > 0 ? 1 : 0);
 
   const handleClearTopicFilters = () => {
     setSelectedTopics([]);
@@ -169,6 +207,7 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
     setSortBy("recent");
     setSelectedReviewerTypes([]);
     setSelectedTopics([]);
+    setSelectedDisabilityCategories([]);
   };
 
   return (
@@ -377,6 +416,76 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
                         backgroundColor: isSelected ? colors.bg : "#F5F5F5",
                       },
                     }}
+                  />
+                );
+              })}
+            </Box>
+          </Box>
+        )}
+
+        {/* Disability / Access Perspective Filter (from reviewers who opted in) */}
+        {allDisabilityCategories.length > 0 && (
+          <Box>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                mb: 1.5,
+              }}
+            >
+              <FormLabel
+                id="disability-filter-label"
+                component="span"
+                sx={{
+                  fontWeight: 600,
+                  fontSize: "0.875rem",
+                  color: "text.primary",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.5px",
+                }}
+              >
+                Disability / Access Perspective
+              </FormLabel>
+              {selectedDisabilityCategories.length > 0 && (
+                <Button
+                  size="small"
+                  startIcon={<ClearIcon />}
+                  onClick={() => setSelectedDisabilityCategories([])}
+                  aria-label="Clear disability perspective filters"
+                  sx={{
+                    textTransform: "none",
+                    fontSize: "0.875rem",
+                    color: "error.main",
+                  }}
+                >
+                  Clear
+                </Button>
+              )}
+            </Box>
+            <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+              {allDisabilityCategories.map((cat) => {
+                const isSelected = selectedDisabilityCategories.includes(cat);
+                return (
+                  <Chip
+                    key={cat}
+                    label={cat}
+                    onClick={() => {
+                      if (isSelected) {
+                        setSelectedDisabilityCategories(
+                          selectedDisabilityCategories.filter((c) => c !== cat),
+                        );
+                      } else {
+                        setSelectedDisabilityCategories([
+                          ...selectedDisabilityCategories,
+                          cat,
+                        ]);
+                      }
+                    }}
+                    aria-pressed={isSelected}
+                    color={isSelected ? "primary" : "default"}
+                    variant={isSelected ? "filled" : "outlined"}
+                    sx={{ fontWeight: 600, cursor: "pointer" }}
                   />
                 );
               })}

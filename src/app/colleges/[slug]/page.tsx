@@ -18,7 +18,9 @@ import { ReviewEntry } from "@/types/review_entry";
 import { College } from "@/types/college";
 import CollegeCard from "@/components/common/CollegeCard";
 import TextLink from "@/components/common/TextLink";
+import AddReviewButton from "@/components/common/AddReviewButton";
 import AccessibilityInfoSection from "@/components/college/AccessibilityInfoSection";
+import IdentitySummarySection from "@/components/college/IdentitySummarySection";
 import UniversitySummarySection from "@/components/college/UniversitySummarySection";
 import CityOverviewSection from "@/components/college/CityOverviewSection";
 import { FEATURE_FLAGS } from "@/config/flag";
@@ -162,119 +164,184 @@ export default function CollegeSlugPage({
             />
           )}
 
+          {/**College-level anonymous identity totals (shown only when groups meet minimum threshold) */}
+          {college.scores_unlocked && college.identity_summary && (
+            <IdentitySummarySection
+              summary={college.identity_summary}
+              minGroupSize={college.min_reviews_for_identity_group}
+            />
+          )}
+
           <Grid container spacing={3} py={3} alignItems="start">
             <Grid size={12}>
-              <Box
-                sx={{
-                  mb: 4,
-                }}
-              >
-                <Typography
-                  id="reviews-header"
-                  variant="h4"
-                  component="h2"
-                  sx={{ fontWeight: 800, mb: 3 }}
-                >
-                  Reviews ({filteredReviews.length})
-                </Typography>
-                {FEATURE_FLAGS.isReviewSortEnabled && ( //show filter component
-                  <ReviewFilters
-                    reviews={allReviews}
-                    onFiltersChange={handleFiltersChange}
-                  />
-                )}
-              </Box>
-              <Box
-                aria-labelledby="reviews-header"
-                component="ul"
-                sx={{
-                  listStyle: "none",
-                  padding: 0,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 2,
-                  minHeight: "400px", // Prevent layout shift when pagination changes
-                }}
-              >
-                {/*Get reviews from backend as list items */}
-                {displayedReviews.length > 0 ? (
-                  displayedReviews.map((review) => (
-                    <Box component="li" key={review.id}>
-                      <ReviewCard review={review} />
+              {(() => {
+                const minRequired = college.min_reviews_required ?? 10;
+                const collected = college.num_reviews ?? 0;
+                const isBelowThreshold =
+                  college.scores_unlocked === false ||
+                  (collected < minRequired && allReviews.length === 0);
+
+                if (isBelowThreshold) {
+                  return (
+                    <Box
+                      sx={{
+                        p: 4,
+                        borderRadius: 2,
+                        bgcolor: "#F8F9FA",
+                        border: "1px solid #E0E0E0",
+                        textAlign: "center",
+                      }}
+                    >
+                      <Typography
+                        id="reviews-header"
+                        variant="h5"
+                        component="h2"
+                        sx={{ fontWeight: 700, mb: 1.5 }}
+                      >
+                        Protecting Student Privacy ({collected} of {minRequired}{" "}
+                        reviews collected)
+                      </Typography>
+                      <Typography
+                        variant="body1"
+                        color="text.secondary"
+                        sx={{ maxWidth: 640, mx: "auto", mb: 3 }}
+                      >
+                        {collected === 0
+                          ? `No student reviews have been collected for ${college.name} yet. Ratings and individual reviews unlock once ${minRequired} reviews are submitted so no individual reviewer can be singled out.`
+                          : `${collected} of ${minRequired} reviews collected for ${college.name}. Scores and individual reviews unlock at ${minRequired} reviews to protect student privacy.`}
+                      </Typography>
+                      <AddReviewButton
+                        text="Help Unlock Reviews for This School"
+                        schoolSlug={college.slug}
+                      />
                     </Box>
-                  ))
-                ) : (
-                  <Typography
-                    variant="body2"
-                    sx={{ color: "text.secondary", py: 3, textAlign: "center" }}
-                  >
-                    No reviews match your current filters.
-                  </Typography>
-                )}
-              </Box>
+                  );
+                }
 
-              {/* Pagination Controls */}
-              {totalPages > 1 && displayedReviews.length > 0 && (
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    gap: 2,
-                    mt: 4,
-                    pt: 3,
-                    borderTop: "1px solid #E0E0E0",
-                  }}
-                >
-                  <IconButton
-                    onClick={handlePreviousPage}
-                    disabled={currentPage === 1}
-                    aria-label="Previous page"
-                    sx={{
-                      color:
-                        currentPage === 1 ? "action.disabled" : "primary.main",
-                      "&:hover": {
-                        bgcolor:
-                          currentPage === 1 ? "transparent" : "action.hover",
-                      },
-                    }}
-                  >
-                    <ArrowBackIcon />
-                  </IconButton>
+                return (
+                  <>
+                    <Box
+                      sx={{
+                        mb: 4,
+                      }}
+                    >
+                      <Typography
+                        id="reviews-header"
+                        variant="h4"
+                        component="h2"
+                        sx={{ fontWeight: 800, mb: 3 }}
+                      >
+                        Reviews ({filteredReviews.length})
+                      </Typography>
+                      {FEATURE_FLAGS.isReviewSortEnabled && ( //show filter component
+                        <ReviewFilters
+                          reviews={allReviews}
+                          onFiltersChange={handleFiltersChange}
+                        />
+                      )}
+                    </Box>
+                    <Box
+                      aria-labelledby="reviews-header"
+                      component="ul"
+                      sx={{
+                        listStyle: "none",
+                        padding: 0,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 2,
+                        minHeight: "400px", // Prevent layout shift when pagination changes
+                      }}
+                    >
+                      {/*Get reviews from backend as list items */}
+                      {displayedReviews.length > 0 ? (
+                        displayedReviews.map((review) => (
+                          <Box component="li" key={review.id}>
+                            <ReviewCard review={review} />
+                          </Box>
+                        ))
+                      ) : (
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            color: "text.secondary",
+                            py: 3,
+                            textAlign: "center",
+                          }}
+                        >
+                          No reviews match your current filters.
+                        </Typography>
+                      )}
+                    </Box>
 
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      fontWeight: 600,
-                      color: "text.primary",
-                      minWidth: "100px",
-                      textAlign: "center",
-                    }}
-                  >
-                    Page {currentPage} of {totalPages}
-                  </Typography>
+                    {/* Pagination Controls */}
+                    {totalPages > 1 && displayedReviews.length > 0 && (
+                      <Box
+                        sx={{
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          gap: 2,
+                          mt: 4,
+                          pt: 3,
+                          borderTop: "1px solid #E0E0E0",
+                        }}
+                      >
+                        <IconButton
+                          onClick={handlePreviousPage}
+                          disabled={currentPage === 1}
+                          aria-label="Previous page"
+                          sx={{
+                            color:
+                              currentPage === 1
+                                ? "action.disabled"
+                                : "primary.main",
+                            "&:hover": {
+                              bgcolor:
+                                currentPage === 1
+                                  ? "transparent"
+                                  : "action.hover",
+                            },
+                          }}
+                        >
+                          <ArrowBackIcon />
+                        </IconButton>
 
-                  <IconButton
-                    onClick={handleNextPage}
-                    disabled={currentPage === totalPages}
-                    aria-label="Next page"
-                    sx={{
-                      color:
-                        currentPage === totalPages
-                          ? "action.disabled"
-                          : "primary.main",
-                      "&:hover": {
-                        bgcolor:
-                          currentPage === totalPages
-                            ? "transparent"
-                            : "action.hover",
-                      },
-                    }}
-                  >
-                    <ArrowForwardIcon />
-                  </IconButton>
-                </Box>
-              )}
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            fontWeight: 600,
+                            color: "text.primary",
+                            minWidth: "100px",
+                            textAlign: "center",
+                          }}
+                        >
+                          Page {currentPage} of {totalPages}
+                        </Typography>
+
+                        <IconButton
+                          onClick={handleNextPage}
+                          disabled={currentPage === totalPages}
+                          aria-label="Next page"
+                          sx={{
+                            color:
+                              currentPage === totalPages
+                                ? "action.disabled"
+                                : "primary.main",
+                            "&:hover": {
+                              bgcolor:
+                                currentPage === totalPages
+                                  ? "transparent"
+                                  : "action.hover",
+                            },
+                          }}
+                        >
+                          <ArrowForwardIcon />
+                        </IconButton>
+                      </Box>
+                    )}
+                  </>
+                );
+              })()}
             </Grid>
           </Grid>
         </Container>

@@ -111,6 +111,16 @@ export interface CategoryRatingAverage {
   count: number; // Number of reviews that rated this category
 }
 
+export interface IdentitySummary {
+  disabled?: number;
+  used_a11y_services?: number;
+  lgbtq?: number;
+  first_generation?: number;
+  disability_categories?: Record<string, number>;
+  age_categories?: Record<string, number>;
+  race_ethnicity?: Record<string, number>;
+}
+
 export interface College {
   id: number;
   slug: string;
@@ -122,8 +132,12 @@ export interface College {
   brand_color?: string; // Hex color for university branding
   ratings?: Ratings;
   num_reviews?: number;
+  scores_unlocked?: boolean;
+  min_reviews_required?: number;
+  min_reviews_for_identity_group?: number;
   accessibility_info?: AccessibilityInfo; // Accessibility info from CeDaR and other sources
   sources?: CollegeSources;
   university_summary?: UniversitySummary; // Campus overview info from College Scorecard
   category_rating_averages?: Record<string, CategoryRatingAverage>; // Per-category rating averages with contributor counts
+  identity_summary?: IdentitySummary | null; // College-level reviewer identity totals (min group threshold enforced server-side)
 }

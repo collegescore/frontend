@@ -133,9 +133,31 @@ const Header = () => {
               ariaLabel="Add Review"
             />
             {signedIn && (
-              <Button color="inherit" onClick={signOut}>
-                Sign out
-              </Button>
+              <>
+                <MuiLink
+                  component={NextLink}
+                  href="/my-reviews"
+                  underline="none"
+                  sx={{
+                    color: "grayscale.main",
+                    fontWeight: 525,
+                    transition: "color 0.2s ease-in-out",
+                    "&:hover": {
+                      color: "grayscale.dark",
+                    },
+                    "&:focus-visible": {
+                      outline: "2px solid",
+                      outlineColor: "primary.main",
+                      outlineOffset: "4px",
+                    },
+                  }}
+                >
+                  My Reviews
+                </MuiLink>
+                <Button color="inherit" onClick={signOut}>
+                  Sign out
+                </Button>
+              </>
             )}
           </Box>
 
@@ -236,18 +258,30 @@ const Header = () => {
             </ListItemButton>
           </ListItem>
           {signedIn && (
-            <ListItem disablePadding>
-              <ListItemButton
-                component="button"
-                onClick={() => {
-                  handleMobileMenuClose();
-                  signOut();
-                }}
-                sx={{ color: "grayscale.main", fontWeight: 525 }}
-              >
-                Sign out
-              </ListItemButton>
-            </ListItem>
+            <>
+              <ListItem disablePadding>
+                <ListItemButton
+                  component={NextLink}
+                  href="/my-reviews"
+                  onClick={handleMobileMenuClose}
+                  sx={{ color: "grayscale.main", fontWeight: 525 }}
+                >
+                  My Reviews
+                </ListItemButton>
+              </ListItem>
+              <ListItem disablePadding>
+                <ListItemButton
+                  component="button"
+                  onClick={() => {
+                    handleMobileMenuClose();
+                    signOut();
+                  }}
+                  sx={{ color: "grayscale.main", fontWeight: 525 }}
+                >
+                  Sign out
+                </ListItemButton>
+              </ListItem>
+            </>
           )}
         </List>
       </Drawer>

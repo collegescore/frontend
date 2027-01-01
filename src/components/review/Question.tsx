@@ -349,6 +349,47 @@ function ReviewQuestion({
             ))}
           </Select>
         );
+      case "radio":
+        return (
+          <RadioGroup
+            name={question.id}
+            value={typeof value === "string" ? value : ""}
+            onChange={(e) => onChange?.(question.id, e.target.value)}
+            aria-labelledby={`${question.id}-label`}
+            aria-describedby={hasError ? errorId : undefined}
+          >
+            {question.options.map((option) => (
+              <Box key={option.value} sx={{ mb: 1.5 }}>
+                <FormControlLabel
+                  value={option.value}
+                  sx={{
+                    ...optionLabelSx,
+                    alignItems: "flex-start",
+                  }}
+                  control={<Radio sx={{ mt: -0.5 }} />}
+                  label={
+                    <Box>
+                      <Typography
+                        variant="body1"
+                        sx={{ fontWeight: 600, color: TEXT_COLOR }}
+                      >
+                        {option.label}
+                      </Typography>
+                      {option.description && (
+                        <Typography
+                          variant="body2"
+                          sx={{ color: "text.secondary", mt: 0.25 }}
+                        >
+                          {option.description}
+                        </Typography>
+                      )}
+                    </Box>
+                  }
+                />
+              </Box>
+            ))}
+          </RadioGroup>
+        );
       case "multiple-choice":
         const selectedOptions = Array.isArray(value) ? value : [];
         return (

@@ -8,6 +8,11 @@ import type {
   ReviewToApprove,
 } from "@/types/admin";
 import type { Answer } from "@/types/review_qa";
+import type {
+  IdentityVisibility,
+  MyReviewItem,
+  ReviewVisibility,
+} from "@/types/review_entry";
 import { supabase } from "./supabaseClient";
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
@@ -72,11 +77,15 @@ export const submitReview = async (answers: Answer) => {
   return response.json();
 };
 
-export const addEmail = async (email: string) => {
+export const addEmail = async (email: string, targetCollege?: string) => {
+  const payload: { email: string; target_college?: string } = { email };
+  if (targetCollege && targetCollege.trim()) {
+    payload.target_college = targetCollege.trim();
+  }
   const response = await fetch(`${API_BASE_URL}/v0/emails`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email }),
+    body: JSON.stringify(payload),
   });
 
   if (!response.ok) {
@@ -293,5 +302,33 @@ export const getCollegeUpdates = async (): Promise<CollegeUpdate[]> =>
 export const undoCollegeUpdate = async (id: number) => {
   await signedInRequest(`/admin/college-updates/${id}/undo`, {
     method: "POST",
+  });
+};
+
+/** Fetch all reviews submitted by the signed-in user */
+export const getMyReviews = async (): Promise<MyReviewItem[]> =>
+  (await signedInRequest("/me/reviews")).json();
+
+/** Update visibility or identity-sharing settings on one of the user's reviews */
+export const updateMyReview = async (
+  reviewId: string,
+  changes: {
+    visibility?: ReviewVisibility;
+    share_identities?: boolean;
+    disability_visibility?: IdentityVisibility;
+    other_identities_visibility?: IdentityVisibility;
+  },
+): Promise<MyReviewItem> =>
+  (
+    await signedInRequest(`/me/reviews/${encodeURIComponent(reviewId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(changes),
+    })
+  ).json();
+
+/** Permanently delete one of the user's reviews */
+export const deleteMyReview = async (reviewId: string): Promise<void> => {
+  await signedInRequest(`/me/reviews/${encodeURIComponent(reviewId)}`, {
+    method: "DELETE",
   });
 };
