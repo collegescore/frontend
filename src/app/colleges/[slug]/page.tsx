@@ -4,6 +4,7 @@ import { use, useState, useEffect, useCallback } from "react";
 import ReviewCard from "@/components/college/ReviewCard";
 import ReviewFilters from "@/components/college/ReviewFilters";
 import {
+  Alert,
   Box,
   Container,
   Grid,
@@ -128,6 +129,98 @@ export default function CollegeSlugPage({
         <Container id="{slug}-page" sx={{ mt: 4, mb: 6 }}>
           {/**Hero version of the college card from the search page */}
           <CollegeCard variant="hero" college={college} />
+
+          {college.parent_college && (
+            <Alert severity="info" sx={{ my: 2 }}>
+              {college.university_type === "Department / Graduate School" ? (
+                <>
+                  <strong>Department / Graduate School listing:</strong> The
+                  accessibility information and reviews on this page apply only
+                  to <strong>{college.name}</strong>, part of{" "}
+                  <TextLink
+                    href={`/colleges/${encodeURIComponent(college.parent_college.slug)}`}
+                  >
+                    {college.parent_college.name}
+                  </TextLink>
+                  .
+                </>
+              ) : (
+                <>
+                  <strong>Branch campus:</strong> {college.name} is a campus of{" "}
+                  <TextLink
+                    href={`/colleges/${encodeURIComponent(college.parent_college.slug)}`}
+                  >
+                    {college.parent_college.name}
+                  </TextLink>
+                  .
+                </>
+              )}
+            </Alert>
+          )}
+
+          {!college.parent_college &&
+            college.university_type === "Department / Graduate School" && (
+              <Alert severity="info" sx={{ my: 2 }}>
+                <strong>Department / Graduate School listing:</strong> The
+                accessibility information and reviews on this page apply only to{" "}
+                <strong>{college.name}</strong>, not necessarily to the entire
+                university.
+              </Alert>
+            )}
+
+          {college.child_colleges && college.child_colleges.length > 0 && (
+            <Box
+              component="section"
+              aria-labelledby="affiliated-campuses-heading"
+              sx={{
+                my: 3,
+                p: 2.5,
+                borderRadius: 2,
+                bgcolor: "#F8F9FA",
+                border: "1px solid #E0E0E0",
+              }}
+            >
+              <Typography
+                id="affiliated-campuses-heading"
+                variant="h6"
+                component="h2"
+                sx={{ fontWeight: 700, mb: 1.5 }}
+              >
+                Campuses &amp; Affiliated Schools
+              </Typography>
+              <Box
+                component="ul"
+                sx={{
+                  listStyle: "none",
+                  p: 0,
+                  m: 0,
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 2,
+                }}
+              >
+                {college.child_colleges.map((child) => (
+                  <Box component="li" key={child.slug}>
+                    <TextLink
+                      href={`/colleges/${encodeURIComponent(child.slug)}`}
+                    >
+                      {child.name}
+                    </TextLink>
+                    {(child.city || child.state) && (
+                      <Typography
+                        component="span"
+                        variant="body2"
+                        color="text.secondary"
+                      >
+                        {" "}
+                        ({[child.city, child.state].filter(Boolean).join(", ")})
+                      </Typography>
+                    )}
+                  </Box>
+                ))}
+              </Box>
+            </Box>
+          )}
 
           {/**University Summary Section (Campus Overview) */}
           <UniversitySummarySection

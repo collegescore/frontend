@@ -149,11 +149,8 @@ const CollegeCard = (props: CollegeCardProps) => {
                   text={isSelected ? "✓ Compare" : "+ Compare"}
                   onClick={() => onCompareToggle(college)}
                   disabled={!isSelected && isCompareDisabled}
-                  ariaLabel={
-                    isSelected
-                      ? `Remove ${college.name} from comparison`
-                      : `Compare ${college.name}`
-                  }
+                  // aria-pressed says whether it is selected
+                  ariaLabel={`Compare ${college.name}`}
                   aria-pressed={isSelected}
                   sx={{
                     fontSize: "0.875rem",

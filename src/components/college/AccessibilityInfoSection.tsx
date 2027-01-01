@@ -16,7 +16,12 @@ import {
   AccordionDetails,
 } from "@mui/material";
 import { AccessibilityInfo, CedarSource } from "@/types/college";
-import { CedarSourceNote, formatMonth } from "./SourceNote";
+import {
+  CedarSourceNote,
+  formatMonth,
+  oldContactFields,
+  OldContactWarning,
+} from "./SourceNote";
 import PhoneIcon from "@mui/icons-material/Phone";
 import EmailIcon from "@mui/icons-material/Email";
 import LinkIcon from "@mui/icons-material/Link";
@@ -41,6 +46,10 @@ export default function AccessibilityInfoSection({
   }
 
   const accentColor = brandColor || "#1976D2";
+  const oldContacts = oldContactFields(info, cedarSource);
+  // Read with each old link, for people who move from link to link
+  const warningFor = (field: (typeof oldContacts)[number]) =>
+    oldContacts.includes(field) ? "old-contact-warning" : undefined;
 
   return (
     <Box component="section" sx={{ py: 4 }}>
@@ -89,6 +98,13 @@ export default function AccessibilityInfoSection({
           >
             Contact Disability Services
           </Typography>
+          {cedarSource && oldContacts.length > 0 && (
+            <OldContactWarning
+              id="old-contact-warning"
+              fields={oldContacts}
+              checkedAt={cedarSource.checked_at}
+            />
+          )}
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
             {info.dso_phone && (
               <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
@@ -117,6 +133,7 @@ export default function AccessibilityInfoSection({
                   </Typography>
                   <Link
                     href={`tel:${info.dso_phone}`}
+                    aria-describedby={warningFor("dso_phone")}
                     sx={{
                       textDecoration: "none",
                       fontWeight: 500,
@@ -158,6 +175,7 @@ export default function AccessibilityInfoSection({
                   </Typography>
                   <Link
                     href={`mailto:${info.dso_email}`}
+                    aria-describedby={warningFor("dso_email")}
                     sx={{
                       textDecoration: "none",
                       fontWeight: 500,
@@ -199,6 +217,7 @@ export default function AccessibilityInfoSection({
                   </Typography>
                   <Link
                     href={info.dso_url}
+                    aria-describedby={warningFor("dso_url")}
                     target="_blank"
                     rel="noopener noreferrer"
                     sx={{

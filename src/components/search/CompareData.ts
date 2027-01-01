@@ -1,6 +1,14 @@
-import { College } from "@/types/college";
+import { College, CollegeSources } from "@/types/college";
 
 export const MAX_COMPARE = 3;
+
+/** Reads the colleges to compare from a web address, such as "uw,stanford" */
+export const parseCompareSlugs = (value?: string | null): string[] =>
+  [...new Set((value ?? "").split(",").filter(Boolean))].slice(0, MAX_COMPARE);
+
+/** The address of the page that compares these colleges */
+export const compareHref = (slugs: string[]) =>
+  `/compare?colleges=${slugs.map(encodeURIComponent).join(",")}`;
 
 // Race/ethnicity groups shown in the Diversity section, in a fixed order.
 export type DemoKey =
@@ -74,6 +82,9 @@ export interface CompareCollege {
   first_generation_pct: number | null;
   international_pct: number | null;
   completion_rate: number | null;
+
+  // Where the information came from, and when
+  sources?: CollegeSources;
 }
 
 function text(value: unknown): string {
@@ -377,5 +388,7 @@ export function toCompareCollege(college: College): CompareCollege {
     completion_rate:
       percentOrNull(pick("completion_rate", "graduation_rate")) ??
       findStat(campusSource, "completion", "graduation"),
+
+    sources: college.sources,
   };
 }
