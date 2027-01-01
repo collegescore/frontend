@@ -551,10 +551,10 @@ function ReviewPage({ params }: ReviewPageProps) {
               race/ethnicity, LGBTQ+, first-gen) appear on your{" "}
               <strong>individual public review</strong>,{" "}
               <strong>only in aggregate</strong> college totals (for groups with
-              at least {privacyConfig.min_reviews_for_identity_group} reviewers),
-              or are not shared. Note that sharing multiple identities together
-              on a public review can make you more recognizable, especially at
-              smaller schools.
+              at least {privacyConfig.min_reviews_for_identity_group}{" "}
+              reviewers), or are not shared. Note that sharing multiple
+              identities together on a public review can make you more
+              recognizable, especially at smaller schools.
             </Typography>
             <Typography sx={{ fontSize: "1.0625rem", lineHeight: 1.6 }}>
               We work to protect your privacy, but we cannot remove identifying

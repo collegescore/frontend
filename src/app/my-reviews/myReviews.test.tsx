@@ -1,7 +1,14 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { axeViolations } from "@/test/axe";
+import type { MyReviewItem } from "@/types/review_entry";
 import MyReviewsPage from "./page";
 
 const mockGetSession = vi.fn();
@@ -29,15 +36,17 @@ vi.mock("@/components/auth/SignInPanel", () => ({
   default: ({ title }: { title: string }) => <div>{title}</div>,
 }));
 
-const makeSampleReview = (overrides: Record<string, unknown> = {}) => ({
+const makeSampleReview = (
+  overrides: Partial<MyReviewItem> = {},
+): MyReviewItem => ({
   id: "11111111-1111-1111-1111-111111111111",
   college_slug: "uw-seattle",
   college_name: "University of Washington-Seattle Campus",
   review_date: "2026-04-15",
-  visibility: "public" as const,
+  visibility: "public",
   share_identities: false,
-  disability_visibility: "private" as const,
-  other_identities_visibility: "private" as const,
+  disability_visibility: "private",
+  other_identities_visibility: "private",
   disability_categories: ["Visual Impairment"],
   rejected: false,
   reviewed_by_mod: false,
@@ -204,7 +213,7 @@ describe("MyReviewsPage", () => {
     const sampleReview = makeSampleReview();
     mockGetMyReviews.mockResolvedValue([sampleReview]);
 
-    let resolveUpdate!: (value: ReturnType<typeof makeSampleReview>) => void;
+    let resolveUpdate!: (value: MyReviewItem) => void;
     mockUpdateMyReview.mockImplementation(
       () =>
         new Promise((resolve) => {

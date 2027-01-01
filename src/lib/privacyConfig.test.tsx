@@ -15,7 +15,9 @@ describe("usePrivacyConfig", () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
-      .mockResolvedValueOnce(new Response("Service Unavailable", { status: 503 }))
+      .mockResolvedValueOnce(
+        new Response("Service Unavailable", { status: 503 }),
+      )
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({

@@ -94,12 +94,20 @@ function moderationChip(review: MyReviewItem) {
     return <Chip label="Ratings only" size="small" variant="outlined" />;
   }
   if (review.show_experience) {
-    return <Chip label="Written review approved" color="success" size="small" />;
+    return (
+      <Chip label="Written review approved" color="success" size="small" />
+    );
   }
   if (review.reviewed_by_mod) {
     return <Chip label="Written text not published" size="small" />;
   }
-  return <Chip label="Written review pending approval" color="warning" size="small" />;
+  return (
+    <Chip
+      label="Written review pending approval"
+      color="warning"
+      size="small"
+    />
+  );
 }
 
 export default function MyReviewsPage() {
@@ -176,9 +184,7 @@ export default function MyReviewsPage() {
       );
       setStatusMessage("Sharing preference updated.");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to update review.",
-      );
+      setError(err instanceof Error ? err.message : "Failed to update review.");
     } finally {
       setBusyId(null);
     }
@@ -195,9 +201,7 @@ export default function MyReviewsPage() {
       setReviews((prev) => prev.filter((item) => item.id !== id));
       setStatusMessage("Review permanently deleted.");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to delete review.",
-      );
+      setError(err instanceof Error ? err.message : "Failed to delete review.");
     } finally {
       setBusyId(null);
       setDeleteTarget(null);
@@ -220,7 +224,11 @@ export default function MyReviewsPage() {
     <Container maxWidth="md" sx={{ py: 6 }}>
       <Stack spacing={3}>
         <Box>
-          <Typography variant="h4" component="h1" sx={{ fontWeight: 800, mb: 1 }}>
+          <Typography
+            variant="h4"
+            component="h1"
+            sx={{ fontWeight: 800, mb: 1 }}
+          >
             My Reviews
           </Typography>
           <Typography variant="body1" color="text.secondary">
@@ -234,7 +242,11 @@ export default function MyReviewsPage() {
         </Box>
 
         {statusMessage && (
-          <Alert severity="success" role="status" onClose={() => setStatusMessage("")}>
+          <Alert
+            severity="success"
+            role="status"
+            onClose={() => setStatusMessage("")}
+          >
             {statusMessage}
           </Alert>
         )}
@@ -259,11 +271,7 @@ export default function MyReviewsPage() {
                 Share your experience to help future students learn about campus
                 accessibility, safety, and inclusion.
               </Typography>
-              <Button
-                variant="contained"
-                component={NextLink}
-                href="/review"
-              >
+              <Button variant="contained" component={NextLink} href="/review">
                 Write a Review
               </Button>
             </CardContent>
@@ -286,7 +294,11 @@ export default function MyReviewsPage() {
                         }}
                       >
                         <Box>
-                          <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
+                          <Typography
+                            variant="h6"
+                            component="h2"
+                            sx={{ fontWeight: 700 }}
+                          >
                             {review.college_name || review.college_slug}
                           </Typography>
                           <Typography variant="caption" color="text.secondary">
@@ -311,7 +323,10 @@ export default function MyReviewsPage() {
                       )}
 
                       <FormControl component="fieldset" disabled={isBusy}>
-                        <FormLabel component="legend" sx={{ fontWeight: 600, mb: 1 }}>
+                        <FormLabel
+                          component="legend"
+                          sx={{ fontWeight: 600, mb: 1 }}
+                        >
                           Sharing preference
                         </FormLabel>
                         <RadioGroup
@@ -331,10 +346,16 @@ export default function MyReviewsPage() {
                               control={<Radio sx={{ mt: -0.5 }} />}
                               label={
                                 <Box>
-                                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                                  <Typography
+                                    variant="body2"
+                                    sx={{ fontWeight: 600 }}
+                                  >
                                     {opt.label}
                                   </Typography>
-                                  <Typography variant="caption" color="text.secondary">
+                                  <Typography
+                                    variant="caption"
+                                    color="text.secondary"
+                                  >
                                     {opt.description}
                                   </Typography>
                                 </Box>
@@ -491,7 +512,10 @@ export default function MyReviewsPage() {
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button disabled={Boolean(busyId)} onClick={() => setDeleteTarget(null)}>
+          <Button
+            disabled={Boolean(busyId)}
+            onClick={() => setDeleteTarget(null)}
+          >
             Cancel
           </Button>
           <Button
