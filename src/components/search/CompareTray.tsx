@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Box, Button, Paper, Typography } from "@mui/material";
+import { Box, IconButton, Paper, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import BasicButton from "@/components/common/BasicButton";
 import { compareHref, MAX_COMPARE } from "./CompareData";
@@ -16,6 +16,7 @@ function CompareAction({ picks }: Pick<CompareTrayProps, "picks">) {
     <BasicButton
       text={`Compare ${picks.length} colleges`}
       href={compareHref(picks.map((pick) => pick.slug))}
+      sx={{ px: 2 }}
     />
   ) : (
     <Typography>Pick at least one more to compare.</Typography>
@@ -71,19 +72,16 @@ export function CompareBox({ picks, onRemove }: CompareTrayProps) {
                 <Typography sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
                   {name}
                 </Typography>
-                <Button
-                  size="small"
+                <IconButton
                   onClick={() => {
                     onRemove(slug);
                     // This button is about to disappear
                     headingRef.current?.focus();
                   }}
                   aria-label={`Remove ${name} from comparison`}
-                  startIcon={<CloseIcon aria-hidden="true" />}
-                  sx={{ textTransform: "none", flexShrink: 0 }}
                 >
-                  Remove
-                </Button>
+                  <CloseIcon fontSize="small" aria-hidden="true" />
+                </IconButton>
               </Box>
             ))}
           </Box>
@@ -94,7 +92,7 @@ export function CompareBox({ picks, onRemove }: CompareTrayProps) {
   );
 }
 
-/** On small screens, keeps the comparison in reach below the results. */
+/** Keeps the comparison in reach at the bottom of the screen. */
 export function CompareBar({ picks }: Pick<CompareTrayProps, "picks">) {
   if (picks.length === 0) return null;
   return (
@@ -103,7 +101,7 @@ export function CompareBar({ picks }: Pick<CompareTrayProps, "picks">) {
       aria-label="Your comparison"
       elevation={8}
       sx={{
-        display: { xs: "flex", md: "none" },
+        display: "flex",
         position: "sticky",
         bottom: 0,
         zIndex: "appBar",

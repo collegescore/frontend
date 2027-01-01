@@ -272,12 +272,9 @@ function SearchContent() {
       sx={{
         mt: 4,
         mb: 8,
-        // Keeps the focused control clear of the sticky header, box and bar
+        // Keeps the focused control clear of the sticky header and bar
         "& a, & button, & input, & [role='combobox']": {
           scrollMarginBlock: "96px",
-        },
-        "& [role='search'] :is(button, input, [role='combobox'])": {
-          scrollMarginTop: { md: "400px" },
         },
       }}
     >
@@ -358,18 +355,7 @@ function SearchContent() {
       <Grid container spacing={4}>
         {/* Left Side: URL-synced Filter Sidebar */}
         <Grid size={{ xs: 12, md: 3 }}>
-          <Box
-            sx={{
-              // Stays below the header while scrolling, if there is room
-              "@media (min-width: 900px) and (min-height: 700px)": {
-                position: "sticky",
-                top: 80,
-                zIndex: 2,
-              },
-            }}
-          >
-            <CompareBox picks={picks} onRemove={handleRemovePick} />
-          </Box>
+          <CompareBox picks={picks} onRemove={handleRemovePick} />
           <FilterSidebar
             currentFilters={currentFilters}
             onApply={handleApplyFilters}

@@ -88,7 +88,10 @@ export default function CompareSources({
       >
         Sources and dates
       </Typography>
-      <Box component="ul" sx={{ m: 0, pl: 3, color: "text.primary" }}>
+      <Box
+        component="ul"
+        sx={{ m: 0, pl: 3, listStyle: "disc", color: "text.primary" }}
+      >
         {used.map(({ key, text, note, colleges: from }) => (
           <Typography key={key} component="li" sx={{ mb: 0.5 }}>
             {text} <strong>{describeDates(from, key)}</strong>.
