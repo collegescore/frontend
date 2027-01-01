@@ -42,7 +42,7 @@ const GenericPopup = ({
           color: (theme) => theme.palette.grey[700],
         }}
       >
-        <CloseIcon />
+        <CloseIcon aria-hidden="true" />
       </IconButton>
 
       <DialogTitle

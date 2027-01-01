@@ -135,7 +135,7 @@ export default function CityOverviewSection({
               borderRadius: 1,
               borderLeft: `4px solid ${accentColor}`,
             }}
-            role="complementary"
+            role="region"
             aria-label="Scoring scale reference for transit metrics"
           >
             {/* Real heading (fixes WAVE "Possible heading") */}

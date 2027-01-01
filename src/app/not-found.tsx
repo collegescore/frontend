@@ -27,6 +27,7 @@ export default function NotFound() {
               Sorry, we couldn&apos;t find the page you&apos;re looking for. The
               page may have been moved, deleted, or the URL may be incorrect.
             </Paragraph>
+            <BasicButton text="Go to Home" href="/" />
           </Stack>
         </Container>
       </Section>

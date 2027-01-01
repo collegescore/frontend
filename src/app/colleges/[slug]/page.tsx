@@ -28,7 +28,7 @@ import CityOverviewSection from "@/components/college/CityOverviewSection";
 import { FEATURE_FLAGS } from "@/config/flag";
 import NotFound from "@/app/not-found";
 import { getCollegeReviews, getCollege } from "@/lib/api";
-import { loadData } from "@/lib/utils";
+import { loadData, preferredScrollBehavior } from "@/lib/utils";
 
 const REVIEWS_PER_PAGE = 10;
 
@@ -88,23 +88,24 @@ export default function CollegeSlugPage({
   const endIndex = startIndex + REVIEWS_PER_PAGE;
   const displayedReviews = filteredReviews.slice(startIndex, endIndex);
 
+  const focusReviewsHeader = () => {
+    const header = document.getElementById("reviews-header");
+    if (!header) return;
+    header.scrollIntoView({ behavior: preferredScrollBehavior() });
+    header.focus({ preventScroll: true });
+  };
+
   const handleNextPage = () => {
     if (currentPage < totalPages) {
       setCurrentPage(currentPage + 1);
-      // Scroll to reviews section
-      document
-        .getElementById("reviews-header")
-        ?.scrollIntoView({ behavior: "smooth" });
+      focusReviewsHeader();
     }
   };
 
   const handlePreviousPage = () => {
     if (currentPage > 1) {
       setCurrentPage(currentPage - 1);
-      // Scroll to reviews section
-      document
-        .getElementById("reviews-header")
-        ?.scrollIntoView({ behavior: "smooth" });
+      focusReviewsHeader();
     }
   };
 
@@ -118,16 +119,19 @@ export default function CollegeSlugPage({
       {loading ? (
         //While data is loading show loading symbol
         <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-          <CircularProgress color="primary" />
+          <CircularProgress
+            color="primary"
+            aria-label="Loading college information"
+          />
         </Box>
       ) : error || !college ? (
         //Error or college not found
-        <Typography color="error" textAlign="center">
+        <Typography role="alert" color="error" textAlign="center">
           {error || "College not found."}
         </Typography>
       ) : (
         //Data loaded successfully
-        <Container id="{slug}-page" sx={{ mt: 4, mb: 6 }}>
+        <Container id={`${slug}-page`} sx={{ mt: 4, mb: 6 }}>
           {/**Hero version of the college card from the search page */}
           <CollegeCard variant="hero" college={college} />
 
@@ -330,9 +334,10 @@ export default function CollegeSlugPage({
                     >
                       <Typography
                         id="reviews-header"
+                        tabIndex={-1}
                         variant="h4"
                         component="h2"
-                        sx={{ fontWeight: 800, mb: 3 }}
+                        sx={{ fontWeight: 800, mb: 3, scrollMarginTop: 96 }}
                       >
                         Reviews ({filteredReviews.length})
                       </Typography>
@@ -343,42 +348,44 @@ export default function CollegeSlugPage({
                         />
                       )}
                     </Box>
-                    <Box
-                      aria-labelledby="reviews-header"
-                      component="ul"
-                      sx={{
-                        listStyle: "none",
-                        padding: 0,
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 2,
-                        minHeight: "400px", // Prevent layout shift when pagination changes
-                      }}
-                    >
-                      {/*Get reviews from backend as list items */}
-                      {displayedReviews.length > 0 ? (
-                        displayedReviews.map((review) => (
+                    {displayedReviews.length > 0 ? (
+                      <Box
+                        aria-labelledby="reviews-header"
+                        component="ul"
+                        sx={{
+                          listStyle: "none",
+                          padding: 0,
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 2,
+                          minHeight: "400px", // Prevent layout shift when pagination changes
+                        }}
+                      >
+                        {/*Get reviews from backend as list items */}
+                        {displayedReviews.map((review) => (
                           <Box component="li" key={review.id}>
                             <ReviewCard review={review} />
                           </Box>
-                        ))
-                      ) : (
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            color: "text.secondary",
-                            py: 3,
-                            textAlign: "center",
-                          }}
-                        >
-                          No reviews match your current filters.
-                        </Typography>
-                      )}
-                    </Box>
+                        ))}
+                      </Box>
+                    ) : (
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          color: "text.secondary",
+                          py: 3,
+                          textAlign: "center",
+                        }}
+                      >
+                        No reviews match your current filters.
+                      </Typography>
+                    )}
 
                     {/* Pagination Controls */}
                     {totalPages > 1 && displayedReviews.length > 0 && (
                       <Box
+                        component="nav"
+                        aria-label="Review pages"
                         sx={{
                           display: "flex",
                           justifyContent: "center",
@@ -406,7 +413,7 @@ export default function CollegeSlugPage({
                             },
                           }}
                         >
-                          <ArrowBackIcon />
+                          <ArrowBackIcon aria-hidden="true" />
                         </IconButton>
 
                         <Typography
@@ -438,7 +445,7 @@ export default function CollegeSlugPage({
                             },
                           }}
                         >
-                          <ArrowForwardIcon />
+                          <ArrowForwardIcon aria-hidden="true" />
                         </IconButton>
                       </Box>
                     )}

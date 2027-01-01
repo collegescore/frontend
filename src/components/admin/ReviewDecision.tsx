@@ -131,8 +131,12 @@ export default function ReviewDecision({
         ))}
 
         {hidesSomething && (
-          <FormControl required sx={{ display: "block", mb: 2 }}>
-            <FormLabel id={`${headingId}-reason`}>
+          <FormControl
+            component="fieldset"
+            required
+            sx={{ display: "block", mb: 2, border: 0, p: 0 }}
+          >
+            <FormLabel component="legend" id={`${headingId}-reason`}>
               {show.length > 0
                 ? "Why are you hiding the rest?"
                 : "Why are you rejecting this review?"}
@@ -187,7 +191,7 @@ export default function ReviewDecision({
               : "Reject review"}
         </Button>
         {message === "saved" && (
-          <Box component="span" sx={{ ml: 2 }}>
+          <Box component="span" role="status" sx={{ ml: 2 }}>
             Saved
           </Box>
         )}

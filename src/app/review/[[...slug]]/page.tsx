@@ -20,7 +20,7 @@ import { useRouter } from "next/navigation";
 import { reviewQuestions } from "@/lib/reviewQuestions";
 import { submitReview } from "@/lib/api";
 import { usePrivacyConfig } from "@/lib/privacyConfig";
-import { scrollToTop } from "@/lib/utils";
+import { preferredScrollBehavior, scrollToTop } from "@/lib/utils";
 import { supabase } from "@/lib/supabaseClient";
 import SignInPanel from "@/components/auth/SignInPanel";
 import { Session } from "@supabase/supabase-js";
@@ -133,9 +133,12 @@ function ReviewPage({ params }: ReviewPageProps) {
     const container = document.getElementById(`${questionId}-question`);
     if (!container) return;
     const target = container.querySelector<HTMLElement>(
-      'input:not([type="hidden"]):not([aria-hidden="true"]):not([tabindex="-1"]), textarea, [role="combobox"], [role="radio"]',
+      'input:not([type="hidden"]):not([aria-hidden="true"]):not([tabindex="-1"]), select, textarea, [role="combobox"], [role="radio"]',
     );
-    container.scrollIntoView({ behavior: "smooth", block: "center" });
+    container.scrollIntoView({
+      behavior: preferredScrollBehavior(),
+      block: "center",
+    });
     (target ?? container).focus({ preventScroll: true });
   };
 
@@ -326,7 +329,10 @@ function ReviewPage({ params }: ReviewPageProps) {
   // 1. Show loader while checking Supabase session
   if (loading) {
     return (
-      <Box sx={{ p: 5, color: "text.primary", textAlign: "center" }}>
+      <Box
+        role="status"
+        sx={{ p: 5, color: "text.primary", textAlign: "center" }}
+      >
         Loading...
       </Box>
     );
@@ -474,6 +480,8 @@ function ReviewPage({ params }: ReviewPageProps) {
         <Container maxWidth="lg" disableGutters>
           <Alert
             severity="info"
+            role="region"
+            aria-labelledby="before-you-begin-title"
             sx={{
               bgcolor: "white",
               borderRadius: 4,
@@ -482,6 +490,7 @@ function ReviewPage({ params }: ReviewPageProps) {
             }}
           >
             <Typography
+              id="before-you-begin-title"
               variant="h6"
               component="h3"
               sx={{ fontWeight: 700, mb: 2 }}

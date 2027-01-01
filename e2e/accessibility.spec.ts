@@ -12,12 +12,19 @@ const WCAG_22_AA_TAGS = [
 const PUBLIC_ROUTES = [
   { name: "Home", path: "/" },
   { name: "About", path: "/about" },
+  { name: "Search", path: "/search" },
+  { name: "Compare", path: "/compare" },
   { name: "Login", path: "/login" },
+  { name: "Forgot Password", path: "/forgot-password" },
+  { name: "Reset Password", path: "/reset-password" },
   { name: "Resources", path: "/resources" },
   { name: "Saved Colleges", path: "/saved" },
+  { name: "My Reviews", path: "/my-reviews" },
+  { name: "Thank You", path: "/thank-you" },
   { name: "Accessibility Statement", path: "/accessibility" },
   { name: "Privacy Policy", path: "/privacy" },
   { name: "Terms of Use", path: "/terms" },
+  { name: "Not Found (404)", path: "/this-page-does-not-exist" },
 ];
 
 test.describe("WCAG 2.2 AA full-browser accessibility scans", () => {
@@ -27,7 +34,7 @@ test.describe("WCAG 2.2 AA full-browser accessibility scans", () => {
     }) => {
       // Dismiss any first-visit welcome popup so we scan the main page content cleanly
       await page.addInitScript(() => {
-        window.localStorage.setItem("hasSeenDataCollectionPopup", "true");
+        window.localStorage.setItem("hasSeenDataCollectionNotice", "true");
       });
 
       await page.goto(route.path, { waitUntil: "networkidle" });
@@ -54,7 +61,7 @@ test.describe("Keyboard and landmark smoke tests", () => {
     page,
   }) => {
     await page.addInitScript(() => {
-      window.localStorage.setItem("hasSeenDataCollectionPopup", "true");
+      window.localStorage.setItem("hasSeenDataCollectionNotice", "true");
     });
 
     await page.goto("/accessibility", { waitUntil: "networkidle" });
@@ -76,7 +83,7 @@ test.describe("Keyboard and landmark smoke tests", () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript(() => {
-      window.localStorage.setItem("hasSeenDataCollectionPopup", "true");
+      window.localStorage.setItem("hasSeenDataCollectionNotice", "true");
     });
 
     await page.goto("/accessibility", { waitUntil: "networkidle" });
