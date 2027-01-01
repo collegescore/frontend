@@ -4,8 +4,8 @@ import type {
   AccessRequest,
   CollegeAccessStatus,
   CollegeUpdate,
+  ReviewChoice,
   ReviewToApprove,
-  WrittenAnswer,
 } from "@/types/admin";
 import type { Answer } from "@/types/review_qa";
 import { supabase } from "./supabaseClient";
@@ -223,11 +223,11 @@ export const getReviewsToApprove = async (
 ): Promise<ReviewToApprove[]> =>
   (await signedInRequest(`/admin/reviews?decided=${decided}`)).json();
 
-/** Publish the answers in `show`, and hide the review's other written answers */
-export const decideReview = async (id: string, show: WrittenAnswer[]) => {
+/** Publish the chosen answers, and hide the review's other written answers */
+export const decideReview = async (id: string, choice: ReviewChoice) => {
   await signedInRequest(`/admin/reviews/${encodeURIComponent(id)}`, {
     method: "POST",
-    body: JSON.stringify({ show }),
+    body: JSON.stringify(choice),
   });
 };
 

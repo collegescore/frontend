@@ -29,7 +29,13 @@ const formatDate = (date: string) =>
   });
 
 const describe = (value: unknown) =>
-  Array.isArray(value) ? value.join("; ") : value === true ? "Yes" : `${value}`;
+  Array.isArray(value)
+    ? value.join("; ")
+    : typeof value === "boolean"
+      ? value
+        ? "Yes"
+        : "No"
+      : `${value}`;
 
 /** Administrators decide who can update a college, and can undo an update. */
 export default function CollegeUpdates() {
@@ -161,7 +167,9 @@ export default function CollegeUpdates() {
       )}
       <Stack component="ul" spacing={2} sx={{ p: 0, listStyle: "none" }}>
         {data?.updates.map((update) => {
-          const filled = DETAILS.filter(({ key }) => update.data[key]);
+          const filled = DETAILS.filter(
+            ({ key }) => (update.data[key] ?? null) !== null,
+          );
           return (
             <Paper
               key={update.id}
@@ -178,6 +186,11 @@ export default function CollegeUpdates() {
                 , {formatDate(update.created_at)}
                 {update.is_latest && " (shown now)"}
               </Typography>
+              <Typography color="text.secondary">
+                {update.undoes
+                  ? "An administrator undid the update before this one"
+                  : `By ${update.updated_by ?? "someone whose account is gone"}`}
+              </Typography>
               {filled.map(({ key, label }) => (
                 <Typography key={key}>
                   {label}: {describe(update.data[key])}
@@ -186,7 +199,7 @@ export default function CollegeUpdates() {
               {filled.length === 0 && (
                 <Typography>
                   {Object.keys(update.data).length === 0
-                    ? "Undone. Our other sources are shown."
+                    ? "Our other sources are shown."
                     : "Every detail was cleared."}
                 </Typography>
               )}

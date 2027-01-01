@@ -134,14 +134,23 @@ it("lets administrators approve people and undo updates", async () => {
       id,
       college_slug: "example",
       created_at: "2027-01-01T00:00:00Z",
-      data: { dso_phone: `555-010${id}`, dso_email: null },
+      data: {
+        dso_phone: `555-010${id}`,
+        dso_email: null,
+        has_asl_program: false,
+      },
       is_latest: id === 2,
+      updated_by: "staff@example.edu",
+      undoes: id === 2 ? 1 : null,
     })),
     "POST /v0/admin/college-access/r1": 204,
     "POST /v0/admin/college-updates/2/undo": 204,
   };
   const { container } = render(<CollegeUpdates />);
   expect(await screen.findByText(/555-0102/)).toBeTruthy();
+  expect(screen.getByText(/An administrator undid/)).toBeTruthy();
+  expect(screen.getByText("By staff@example.edu")).toBeTruthy();
+  expect(screen.getAllByText(/ASL\) program: No/)).toHaveLength(2);
   expect(await axeViolations(container)).toEqual([]);
   fireEvent.click(screen.getByRole("button", { name: /^Approve staff@/ }));
   await waitFor(() => expect(sent()).toHaveLength(1));

@@ -7,7 +7,7 @@ import ReviewDecision from "@/components/admin/ReviewDecision";
 import WaitingToggle from "@/components/admin/WaitingToggle";
 import { decideReview, getReviewsToApprove } from "@/lib/api";
 import { useSignedInData } from "@/lib/useSignedInData";
-import type { ReviewToApprove, WrittenAnswer } from "@/types/admin";
+import type { ReviewChoice, ReviewToApprove } from "@/types/admin";
 
 /** Administrators choose which written answers are published. */
 export default function ReviewApproval() {
@@ -20,10 +20,13 @@ export default function ReviewApproval() {
   );
   const reviews = data ?? [];
 
-  const save = async (review: ReviewToApprove, show: WrittenAnswer[]) => {
-    await decideReview(review.id, show);
+  const save = async (review: ReviewToApprove, choice: ReviewChoice) => {
+    const { show } = choice;
+    await decideReview(review.id, choice);
     const withDecision = {
       ...review,
+      reason: choice.reason,
+      note: choice.note,
       answers: review.answers.map((a) => ({
         ...a,
         shown: show.includes(a.answer),
@@ -37,7 +40,7 @@ export default function ReviewApproval() {
     setAnnouncement(
       show.length > 0
         ? `Saved. ${show.length} published.`
-        : "Saved. Nothing from this review is published.",
+        : "Saved. This review is rejected.",
     );
     // The saved review leaves the list, and would take keyboard focus with it
     if (!decided) headingRef.current?.focus();
@@ -54,7 +57,9 @@ export default function ReviewApproval() {
     >
       <Typography sx={{ mb: 3 }}>
         Check the answers that are safe to publish. Leave out anything that
-        names or identifies a person, attacks someone, or is spam.
+        names or identifies a person, attacks someone, or is spam. If you check
+        nothing, the whole review is rejected: it is taken off the site and its
+        ratings no longer count.
       </Typography>
       <WaitingToggle
         decided={decided}
