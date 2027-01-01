@@ -1,4 +1,4 @@
-import { College, CollegeSources } from "@/types/college";
+import { College, CollegeSources, IdProgram } from "@/types/college";
 
 export const MAX_COMPARE = 3;
 
@@ -54,6 +54,8 @@ export interface CompareCollege {
   // Accommodations the school reports to CeDaR, e.g. ["Extended test time", ...]
   // (comes from accessibility_info.accommodations_provided in the backend)
   accommodations: string[] | null;
+  // Programs for students with intellectual disabilities, from Think College
+  id_programs: IdProgram[] | null;
   ratings: {
     ally_overall: number | null; // read from college.ratings.a11y_overall
     safety_overall: number | null;
@@ -347,6 +349,7 @@ export function toCompareCollege(college: College): CompareCollege {
     disability_services_url: websiteUrl,
     // CeDaR accommodations, stored as "Extended test time, Note-taking services, ..."
     accommodations: listOrNull(info.accommodations_provided),
+    id_programs: college.sources?.thinkcollege?.programs ?? null,
     ratings: {
       ally_overall: numberOrNull(ratings.a11y_overall),
       safety_overall: numberOrNull(ratings.safety_overall),

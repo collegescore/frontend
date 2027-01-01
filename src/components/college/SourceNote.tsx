@@ -106,6 +106,12 @@ export function OldContactWarning({
   );
 }
 
+// Each of these has its own section, with its own source
+const SHOWN_ELSEWHERE = new Set([
+  "city_overview",
+  "has_intellectual_disability_program",
+]);
+
 interface CedarSourceNoteProps {
   info: AccessibilityInfo;
   source: CedarSource;
@@ -114,7 +120,7 @@ interface CedarSourceNoteProps {
 /** Names the details that are from CeDaR, if other details are shown too. */
 export function CedarSourceNote({ info, source }: CedarSourceNoteProps) {
   const shown = Object.entries(info)
-    .filter(([key, value]) => key !== "city_overview" && value)
+    .filter(([key, value]) => !SHOWN_ELSEWHERE.has(key) && value)
     .map(([key]) => key);
   const fromCedar = shown.filter((key) => source.fields.includes(key));
   if (fromCedar.length === 0) return null;

@@ -1,4 +1,5 @@
 "use client";
+import { programOffers } from "@/components/college/CollegeResources";
 import React from "react";
 import {
   Box,
@@ -466,6 +467,24 @@ const SECTIONS: SectionDef[] = [
         key: "accommodations",
         label: "Available accommodations",
         render: (c) => <ListValue items={c.accommodations} />,
+      },
+      {
+        // From Think College. The sources under the table link to it.
+        key: "id_programs",
+        label: "Programs for students with intellectual disabilities",
+        render: (c) => (
+          <ListValue
+            items={
+              c.id_programs?.map((program) =>
+                [
+                  program.name,
+                  ...program.campuses.map((campus) => `At ${campus.name}`),
+                  ...programOffers(program),
+                ].join(". "),
+              ) ?? null
+            }
+          />
+        ),
       },
       ratingRow("disability_services", "Disability Services"),
       ratingRow("physical_accessibility", "Physical Accessibility"),

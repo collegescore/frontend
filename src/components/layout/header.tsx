@@ -98,7 +98,8 @@ const Header = () => {
             aria-label="Primary"
             sx={{
               display: { xs: "none", md: "flex" },
-              gap: 4,
+              gap: { md: 2, lg: 4 },
+              whiteSpace: "nowrap",
               alignItems: "center",
             }}
           >
@@ -134,6 +135,26 @@ const Header = () => {
             />
             {signedIn && (
               <>
+                <MuiLink
+                  component={NextLink}
+                  href="/saved"
+                  underline="none"
+                  sx={{
+                    color: "grayscale.main",
+                    fontWeight: 525,
+                    transition: "color 0.2s ease-in-out",
+                    "&:hover": {
+                      color: "grayscale.dark",
+                    },
+                    "&:focus-visible": {
+                      outline: "2px solid",
+                      outlineColor: "primary.main",
+                      outlineOffset: "4px",
+                    },
+                  }}
+                >
+                  Saved
+                </MuiLink>
                 <MuiLink
                   component={NextLink}
                   href="/my-reviews"
@@ -259,6 +280,16 @@ const Header = () => {
           </ListItem>
           {signedIn && (
             <>
+              <ListItem disablePadding>
+                <ListItemButton
+                  component={NextLink}
+                  href="/saved"
+                  onClick={handleMobileMenuClose}
+                  sx={{ color: "grayscale.main", fontWeight: 525 }}
+                >
+                  Saved
+                </ListItemButton>
+              </ListItem>
               <ListItem disablePadding>
                 <ListItemButton
                   component={NextLink}

@@ -21,6 +21,7 @@ import CollegeCard from "@/components/common/CollegeCard";
 import TextLink from "@/components/common/TextLink";
 import AddReviewButton from "@/components/common/AddReviewButton";
 import AccessibilityInfoSection from "@/components/college/AccessibilityInfoSection";
+import { IdProgramSection } from "@/components/college/CollegeResources";
 import IdentitySummarySection from "@/components/college/IdentitySummarySection";
 import UniversitySummarySection from "@/components/college/UniversitySummarySection";
 import CityOverviewSection from "@/components/college/CityOverviewSection";
@@ -237,12 +238,21 @@ export default function CollegeSlugPage({
             brandColor={college.brand_color}
           />
 
+          <IdProgramSection sources={college.sources} />
+
           <Typography sx={{ mb: 2 }}>
             Work here?{" "}
             <TextLink
               href={`/colleges/${encodeURIComponent(college.slug)}/edit`}
             >
               Update this college&rsquo;s information
+            </TextLink>
+          </Typography>
+
+          <Typography sx={{ mb: 2 }}>
+            Looking for more?{" "}
+            <TextLink href="/resources">
+              See other sites that can help you choose a college
             </TextLink>
           </Typography>
 

@@ -13,6 +13,7 @@ import type {
   MyReviewItem,
   ReviewVisibility,
 } from "@/types/review_entry";
+import type { SavedCollege } from "@/types/college";
 import { supabase } from "./supabaseClient";
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
@@ -308,6 +309,16 @@ export const undoCollegeUpdate = async (id: number) => {
 /** Fetch all reviews submitted by the signed-in user */
 export const getMyReviews = async (): Promise<MyReviewItem[]> =>
   (await signedInRequest("/me/reviews")).json();
+
+/** The colleges the signed-in person has saved, newest first */
+export const getSavedColleges = async (): Promise<SavedCollege[]> =>
+  (await signedInRequest("/me/saved-colleges")).json();
+
+export const setCollegeSaved = async (slug: string, saved: boolean) => {
+  await signedInRequest(`/me/saved-colleges/${encodeURIComponent(slug)}`, {
+    method: saved ? "PUT" : "DELETE",
+  });
+};
 
 /** Update visibility or identity-sharing settings on one of the user's reviews */
 export const updateMyReview = async (
