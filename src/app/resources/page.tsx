@@ -67,6 +67,42 @@ export default function ResourcesPage() {
           accommodations, and campus access. Many answers are from 2019.
         </LegalText>
       </LegalSection>
+
+      <LegalSection
+        id="community"
+        heading="Disability culture, student groups, and studies"
+      >
+        <LegalText>
+          <TextLink href="https://dcc.uic.edu/resources/list-of-dccs/">
+            UIC&rsquo;s National List of Disability Cultural Centers
+          </TextLink>{" "}
+          tracks colleges with dedicated Disability Cultural Centers.
+        </LegalText>
+        <LegalText>
+          <TextLink href="https://www.dreamcollegedisability.org/chapters-and-affiliates.html">
+            DREAM&rsquo;s chapters and campus groups directory
+          </TextLink>{" "}
+          lists disabled student organizations, neurodiversity alliances, and
+          advocacy clubs across U.S. campuses.
+        </LegalText>
+        <LegalText>
+          <TextLink href="https://disstudies.org/">
+            Society for Disability Studies
+          </TextLink>{" "}
+          maintains a directory of undergraduate and graduate Disability Studies
+          programs.
+        </LegalText>
+      </LegalSection>
+
+      <LegalSection id="legal" heading="Accessibility legal records">
+        <LegalText>
+          <TextLink href="https://nfb.org/">
+            National Federation of the Blind
+          </TextLink>{" "}
+          publishes rulings, filings, and settlement agreements involving
+          higher-education digital and material accessibility.
+        </LegalText>
+      </LegalSection>
     </Container>
   );
 }

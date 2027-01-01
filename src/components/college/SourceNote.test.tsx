@@ -113,6 +113,30 @@ describe.each([
       />
     ),
   ],
+  [
+    "U.S. Environmental Protection Agency",
+    (checkedAt?: string) => (
+      <CityOverviewSection
+        data={{
+          air_quality: {
+            year: 2025,
+            median_aqi: 34,
+            percentile_90_aqi: 64,
+            good_days: 310,
+            unhealthy_total_days: 7,
+            days_with_aqi: 365,
+            max_aqi: 162,
+            primary_pollutant: "PM2.5",
+            geographic_scope: "county",
+            geographic_name: "King, Washington",
+          },
+        }}
+        airQualityCheckedAt={checkedAt}
+        city="Seattle"
+        state="WA"
+      />
+    ),
+  ],
 ])("the age of data from the %s", (name, section) => {
   it("is shown only when it is known", () => {
     const { container, rerender } = render(section("2026-12-31T20:00:00Z"));
@@ -121,5 +145,64 @@ describe.each([
     );
     rerender(section());
     expect(container.textContent).not.toContain("last checked");
+  });
+});
+
+describe("CityOverviewSection DHH community and air quality tabs", () => {
+  it("renders DHH community stats and passes axe checks", async () => {
+    const { container } = render(
+      <CityOverviewSection
+        data={{
+          dhh_community: {
+            total_population: 10000,
+            dhh_count: 600,
+            dhh_percentage: 6.0,
+            young_adult_dhh_count: 75,
+            young_adult_dhh_percentage: 2.5,
+            under_65_dhh_count: 250,
+            under_65_dhh_percentage: 3.1,
+            geographic_scope: "place",
+            geographic_name: "Seattle city, Washington",
+          },
+        }}
+        diversityCheckedAt="2026-12-31T20:00:00Z"
+        city="Seattle"
+        state="WA"
+      />,
+    );
+    expect(container.textContent).toContain("Deaf & HoH Community");
+    expect(container.textContent).toContain("Young Adults (Ages 18–34)");
+    expect(container.textContent).toContain(
+      "2.5% of local residents ages 18–34",
+    );
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("renders air quality stats and passes axe checks", async () => {
+    const { container } = render(
+      <CityOverviewSection
+        data={{
+          air_quality: {
+            year: 2025,
+            median_aqi: 34,
+            percentile_90_aqi: 64,
+            good_days: 310,
+            unhealthy_total_days: 7,
+            days_with_aqi: 365,
+            max_aqi: 162,
+            primary_pollutant: "PM2.5",
+            geographic_scope: "county",
+            geographic_name: "King, Washington",
+          },
+        }}
+        airQualityCheckedAt="2026-12-31T20:00:00Z"
+        city="Seattle"
+        state="WA"
+      />,
+    );
+    expect(container.textContent).toContain("Air Quality");
+    expect(container.textContent).toContain("Median Daily AQI");
+    expect(container.textContent).toContain("Main pollutant: PM2.5");
+    expect(await axeViolations(container)).toEqual([]);
   });
 });
