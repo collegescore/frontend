@@ -3,7 +3,11 @@ import { expect, it, vi } from "vitest";
 import CollegeCard from "@/components/common/CollegeCard";
 import { axeViolations } from "@/test/axe";
 import type { College } from "@/types/college";
-import { IdProgramSection } from "./CollegeResources";
+import {
+  DisabilityCommunitySection,
+  IdProgramSection,
+  LegalCasesSection,
+} from "./CollegeResources";
 
 vi.mock("@/lib/supabaseClient", () => ({
   supabase: {
@@ -133,4 +137,84 @@ it("uses the saved CeDaR address on the college's card", () => {
   expect(href(/CeDaR/)).toBe(cedar_url);
   rerender(<CollegeCard variant="hero" college={college} />);
   expect(screen.queryByRole("link", { name: /CeDaR/ })).toBeNull();
+});
+
+it("renders DCC, DREAM, and SDS community details with no axe violations", async () => {
+  const { container } = render(
+    <DisabilityCommunitySection
+      sources={{
+        dcc: {
+          checked_at: "2027-01-01T12:00:00+00:00",
+          url: "https://dcc.uic.edu/resources/list-of-dccs/",
+          name: "D Center",
+          website: "https://example.edu/dcenter",
+          established_year: 2013,
+        },
+        dream: {
+          checked_at: "2027-01-01T12:00:00+00:00",
+          url: "https://www.dreamcollegedisability.org/chapters-and-affiliates.html",
+          groups: [
+            {
+              name: "Disabled Student Union",
+              kind: "chapter",
+              url: "https://example.edu/dsu",
+            },
+          ],
+        },
+        sds: {
+          checked_at: "2027-01-01T12:00:00+00:00",
+          url: "https://disstudies.org/",
+          programs: [
+            {
+              name: "Disability Studies BA",
+              level: "undergraduate",
+              focus: "critical",
+              url: "https://example.edu/ds",
+            },
+          ],
+        },
+      }}
+    />,
+  );
+  expect(container.textContent).toContain("Disability Cultural Center");
+  expect(container.textContent).toContain(
+    "D Center (opens in a new tab) (established 2013)",
+  );
+  expect(container.textContent).toContain(
+    "Disabled Student Union (opens in a new tab) — DREAM chapter",
+  );
+  expect(container.textContent).toContain(
+    "Disability Studies BA (opens in a new tab) — Undergraduate, Critical Disability Studies",
+  );
+  expect(await axeViolations(container)).toEqual([]);
+});
+
+it("renders NFB legal cases with balanced context and no axe violations", async () => {
+  const { container } = render(
+    <LegalCasesSection
+      sources={{
+        nfb_cases: {
+          checked_at: "2027-01-01T12:00:00+00:00",
+          url: "https://nfb.org/",
+          cases: [
+            {
+              year: 2020,
+              status: "settled",
+              topic: "Accessible course materials",
+              summary: "Settlement to overhaul alternative format policies.",
+              url: "https://nfb.org/case-example",
+            },
+          ],
+        },
+      }}
+    />,
+  );
+  expect(container.textContent).toContain(
+    "Accessibility Legal Cases & Settlements",
+  );
+  expect(container.textContent).toContain(
+    "2020 — Accessible course materials (Settled):",
+  );
+  expect(href(/Read NFB case details/)).toBe("https://nfb.org/case-example");
+  expect(await axeViolations(container)).toEqual([]);
 });
