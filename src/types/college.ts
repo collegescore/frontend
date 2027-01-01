@@ -132,6 +132,14 @@ export interface IdentitySummary {
   race_ethnicity?: Record<string, number>;
 }
 
+export interface CollegeReference {
+  slug: string;
+  name: string;
+  city?: string;
+  state?: string;
+  university_type?: string;
+}
+
 export interface College {
   id: number;
   slug: string;
@@ -139,6 +147,9 @@ export interface College {
   city: string;
   state: string; //note that this is the state abbreviation, e.g. "CA" for California
   // below are optional fields that may not be present in all contexts
+  parent_slug?: string | null;
+  parent_college?: CollegeReference | null;
+  child_colleges?: CollegeReference[];
   university_type?: string; // e.g., "Public Research University"
   brand_color?: string; // Hex color for university branding
   ratings?: Ratings;
