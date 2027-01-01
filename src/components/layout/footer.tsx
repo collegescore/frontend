@@ -177,7 +177,10 @@ const Footer = () => {
             borderTop: "1px solid rgba(255, 255, 255, 0.2)",
           }}
         >
-          <Typography variant="body2" sx={{ color: "rgba(255, 255, 255, 0.9)" }}>
+          <Typography
+            variant="body2"
+            sx={{ color: "rgba(255, 255, 255, 0.9)" }}
+          >
             <strong>Data sources:</strong> Campus facts and student demographics
             are from the U.S. Department of Education&apos;s College Scorecard;
             city data is from the U.S. Census Bureau; disability services and

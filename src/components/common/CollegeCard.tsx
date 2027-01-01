@@ -1,6 +1,12 @@
 import React from "react";
 import NextLink from "next/link";
-import { Card, CardContent, Typography, Box, Link as MuiLink } from "@mui/material";
+import {
+  Card,
+  CardContent,
+  Typography,
+  Box,
+  Link as MuiLink,
+} from "@mui/material";
 import { visuallyHidden } from "@mui/utils";
 import BasicButton from "./BasicButton";
 import { College } from "@/types/college";
@@ -43,8 +49,8 @@ const CollegeCard = (props: CollegeCardProps) => {
     typeof college.num_reviews === "number" ? college.num_reviews : null;
   const hasRatings = Boolean(
     college.ratings?.a11y_overall ||
-      college.ratings?.safety_overall ||
-      college.ratings?.inclusivity_overall,
+    college.ratings?.safety_overall ||
+    college.ratings?.inclusivity_overall,
   );
 
   const campusMeta = isCard ? getCampusMeta(college) : null;
@@ -55,8 +61,8 @@ const CollegeCard = (props: CollegeCardProps) => {
   const diversity = isCard ? getDiversitySummary(college) : null;
   const hasCardDetails = Boolean(
     (highlights && highlights.visible.length > 0) ||
-      quickMetrics.length > 0 ||
-      diversity,
+    quickMetrics.length > 0 ||
+    diversity,
   );
   const campusVisualText = campusMeta ? campusMeta.visualParts.join(" · ") : "";
 
@@ -156,7 +162,11 @@ const CollegeCard = (props: CollegeCardProps) => {
                 variant="caption"
                 component="p"
                 color="text.secondary"
-                sx={{ fontWeight: 550, fontSize: "0.8125rem", lineHeight: 1.35 }}
+                sx={{
+                  fontWeight: 550,
+                  fontSize: "0.8125rem",
+                  lineHeight: 1.35,
+                }}
               >
                 {campusVisualText === campusMeta.accessibleText ? (
                   campusVisualText
@@ -201,7 +211,9 @@ const CollegeCard = (props: CollegeCardProps) => {
 
         {/* Card-only compact details: accessibility badges, metrics, diversity bar */}
         {isCard && hasCardDetails && (
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75, mt: 1 }}>
+          <Box
+            sx={{ display: "flex", flexDirection: "column", gap: 0.75, mt: 1 }}
+          >
             {highlights && highlights.visible.length > 0 && (
               <Box>
                 <Box component="span" sx={visuallyHidden}>

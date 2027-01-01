@@ -160,7 +160,9 @@ describe("CollegeCard (card variant)", () => {
 
     expect(screen.getByText("University of Washington")).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "University of Washington" }).getAttribute("href"),
+      screen
+        .getByRole("link", { name: "University of Washington" })
+        .getAttribute("href"),
     ).toBe("/colleges/university-of-washington-seattle-wa");
     expect(screen.queryByText("See More")).toBeNull();
     expect(
@@ -191,7 +193,9 @@ describe("CollegeCard (card variant)", () => {
     };
     const { container } = render(<CollegeCard college={rated} />);
 
-    expect(screen.getByText("4.3 out of 5 stars for Accessibility")).toBeTruthy();
+    expect(
+      screen.getByText("4.3 out of 5 stars for Accessibility"),
+    ).toBeTruthy();
     expect(screen.getByText("12 reviews")).toBeTruthy();
     expect(screen.queryByText("Based on community reviews")).toBeNull();
     expect(await axeViolations(container)).toEqual([]);

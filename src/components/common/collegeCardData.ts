@@ -1,4 +1,8 @@
-import type { AccessibilityInfo, College, UniversitySummary } from "@/types/college";
+import type {
+  AccessibilityInfo,
+  College,
+  UniversitySummary,
+} from "@/types/college";
 import type { SearchFilters } from "@/types/search_filters";
 
 export interface HighlightBadge {
@@ -65,18 +69,42 @@ const SCHOOL_TYPE_SHORT: Record<string, string> = {
 const DESIGNATIONS: {
   key: keyof Pick<
     College,
-    "hbcu" | "his" | "aanapii" | "pbi" | "tribal" | "annhi" | "nanti" | "women_only" | "men_only"
+    | "hbcu"
+    | "his"
+    | "aanapii"
+    | "pbi"
+    | "tribal"
+    | "annhi"
+    | "nanti"
+    | "women_only"
+    | "men_only"
   >;
   short: string;
   full: string;
 }[] = [
-  { key: "hbcu", short: "HBCU", full: "Historically Black College or University" },
+  {
+    key: "hbcu",
+    short: "HBCU",
+    full: "Historically Black College or University",
+  },
   { key: "his", short: "HSI", full: "Hispanic-Serving Institution" },
   { key: "tribal", short: "Tribal", full: "Tribal College or University" },
-  { key: "aanapii", short: "AANAPII", full: "Asian American and Native American Pacific Islander-Serving Institution" },
+  {
+    key: "aanapii",
+    short: "AANAPII",
+    full: "Asian American and Native American Pacific Islander-Serving Institution",
+  },
   { key: "pbi", short: "PBI", full: "Predominantly Black Institution" },
-  { key: "annhi", short: "ANNHI", full: "Alaska Native and Native Hawaiian-Serving Institution" },
-  { key: "nanti", short: "NANTI", full: "Native American-Serving Nontribal Institution" },
+  {
+    key: "annhi",
+    short: "ANNHI",
+    full: "Alaska Native and Native Hawaiian-Serving Institution",
+  },
+  {
+    key: "nanti",
+    short: "NANTI",
+    full: "Native American-Serving Nontribal Institution",
+  },
   { key: "women_only", short: "Women's", full: "Women's college" },
   { key: "men_only", short: "Men's", full: "Men's college" },
 ];
@@ -333,8 +361,18 @@ const ETHNICITY_GROUPS: {
   accessibleLabel: string;
   color: string;
 }[] = [
-  { key: "white_percentage", label: "White", accessibleLabel: "White", color: "#257de0" },
-  { key: "asian_percentage", label: "Asian", accessibleLabel: "Asian", color: "#f47230" },
+  {
+    key: "white_percentage",
+    label: "White",
+    accessibleLabel: "White",
+    color: "#257de0",
+  },
+  {
+    key: "asian_percentage",
+    label: "Asian",
+    accessibleLabel: "Asian",
+    color: "#f47230",
+  },
   {
     key: "hispanic_percentage",
     label: "Hispanic",
@@ -353,7 +391,12 @@ const ETHNICITY_GROUPS: {
     accessibleLabel: "Black or African American",
     color: "#ee7fac",
   },
-  { key: "other_percentage", label: "Other", accessibleLabel: "Other", color: "#6a4ce2" },
+  {
+    key: "other_percentage",
+    label: "Other",
+    accessibleLabel: "Other",
+    color: "#6a4ce2",
+  },
   {
     key: "american_indian_percentage",
     label: "Native",
