@@ -15,11 +15,9 @@ import {
   Typography,
   CircularProgress,
   Grid,
-  IconButton,
   Pagination,
   Stack,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
 import NotFound from "../not-found";
 import { FEATURE_FLAGS } from "@/config/flag";
 import SearchHero from "@/components/search/Hero";
@@ -36,7 +34,7 @@ import { SearchFilters } from "@/types/search_filters";
 import ScreenReaderAnnouncement from "@/components/common/ScreenReaderAnnouncement";
 import { filterColleges, getFilteredCollegesCount } from "@/lib/api";
 import { useColleges } from "@/lib/useColleges";
-import { useCollegeSearch } from "@/lib/useCollegeSearch";
+import { RESULTS_HEADING_ID } from "@/lib/useCollegeSearch";
 
 const PAGE_SIZE = 12;
 
@@ -60,13 +58,9 @@ function SearchContent() {
   const latestRequest = useRef(0);
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
   const [compareAnnouncement, setCompareAnnouncement] = useState("");
-  const [searchResults, setSearchResults] = useState<College[]>([]);
   // Full college records (with accessibility info), keyed by slug
   const compareSlugs = parseCompareSlugs(searchParams?.get("compare"));
-  const details = useColleges([
-    ...compareSlugs,
-    ...searchResults.map((c) => c.slug),
-  ]);
+  const details = useColleges(compareSlugs);
 
   // Parse URL params into a stable object, so that Compare clicks don't load the results again
   const q = searchParams?.get("q")?.trim() || "";
@@ -205,17 +199,13 @@ function SearchContent() {
     router.push(`/search?${params.toString()}`, { scroll: false });
   };
 
-  // Looks for the words in every college, and keeps the filters. Empty clears it.
-  const handleSearch = (text: string) => {
+  const clearSearch = () => {
     const params = new URLSearchParams(window.location.search);
-    if (text) params.set("q", text);
-    else params.delete("q");
+    params.delete("q");
     params.delete("page");
     router.push(`/search?${params.toString()}`, { scroll: false });
     resultsHeadingRef.current?.focus();
   };
-
-  const openOrShowAll = useCollegeSearch(handleSearch, currentFilters);
 
   const handlePageChange = (_event: unknown, newPage: number) => {
     const params = new URLSearchParams(searchParams?.toString());
@@ -225,35 +215,12 @@ function SearchContent() {
     resultsHeadingRef.current?.focus();
   };
 
-  // ---- Direct search bar selection ----
-  const handleSearchSelect = (college: College | null) => {
-    if (college) {
-      const alreadySelected = searchResults.some(
-        (c) => c.slug === college.slug,
-      );
-      if (!alreadySelected) {
-        setSearchResults((prev) => [...prev, college]);
-      }
-    }
-  };
-
-  const removeSearchResult = (slug: string) => {
-    setSearchResults((prev) => prev.filter((c) => c.slug !== slug));
-  };
-
-  const searchResultsFull = searchResults.map(
-    (c) =>
-      details[c.slug] ?? colleges.find((full) => full.slug === c.slug) ?? c,
-  );
-
   // ---- Compare feature ----
   // The picks are kept in the address, so they survive a reload and "Back"
   const picks = compareSlugs.map((slug) => ({
     slug,
     name:
-      [details[slug], ...colleges, ...searchResults].find(
-        (c) => c?.slug === slug,
-      )?.name ?? slug,
+      [details[slug], ...colleges].find((c) => c?.slug === slug)?.name ?? slug,
   }));
 
   const toggleCompare = (slug: string, name: string) => {
@@ -304,65 +271,7 @@ function SearchContent() {
         },
       }}
     >
-      <SearchHero
-        onSearchSelect={handleSearchSelect}
-        onSearch={openOrShowAll}
-      />
-
-      {/* Direct Search Results Section */}
-      {searchResultsFull.length > 0 && (
-        <>
-          <Typography
-            variant="h5"
-            component="h2"
-            sx={{ mt: 4, mb: 3, fontWeight: 600, color: "text.primary" }}
-          >
-            Search Results
-          </Typography>
-
-          <Grid
-            container
-            spacing={2}
-            component="ul"
-            aria-label="Search results"
-            sx={{ listStyle: "none", p: 0, mb: 4 }}
-          >
-            {searchResultsFull.map((college) => (
-              <Grid
-                key={college.slug}
-                size={{ xs: 12, sm: 6, md: 4 }}
-                component="li"
-              >
-                <Box sx={{ position: "relative", height: "100%" }}>
-                  <CollegeCard
-                    college={college}
-                    onCompareToggle={handleCompareToggle}
-                    isSelected={isCollegeSelected(college)}
-                    isCompareDisabled={isCompareLimitReached}
-                    activeFilters={currentFilters}
-                  />
-                  <IconButton
-                    onClick={() => removeSearchResult(college.slug)}
-                    aria-label={`Remove ${college.name} from search results`}
-                    size="small"
-                    sx={{
-                      position: "absolute",
-                      top: 8,
-                      right: 8,
-                      zIndex: 2,
-                      bgcolor: "rgba(0,0,0,0.7)",
-                      color: "white",
-                      "&:hover": { bgcolor: "rgba(0,0,0,0.85)" },
-                    }}
-                  >
-                    <CloseIcon fontSize="small" aria-hidden="true" />
-                  </IconButton>
-                </Box>
-              </Grid>
-            ))}
-          </Grid>
-        </>
-      )}
+      <SearchHero />
 
       {/* Main content area: Filter Sidebar + Results Grid */}
       <ScreenReaderAnnouncement message={announcement} />
@@ -384,6 +293,7 @@ function SearchContent() {
         <Grid size={{ xs: 12, md: 9 }}>
           <Typography
             ref={resultsHeadingRef}
+            id={RESULTS_HEADING_ID}
             tabIndex={-1}
             variant="h6"
             component="h2"
@@ -404,7 +314,7 @@ function SearchContent() {
             <BasicButton
               text="Clear search"
               variant="outlined"
-              onClick={() => handleSearch("")}
+              onClick={clearSearch}
               sx={{ mb: 2 }}
             />
           )}

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
   AppBar,
@@ -18,9 +18,11 @@ import {
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
+import SearchIcon from "@mui/icons-material/Search";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import AddReviewButton from "../common/AddReviewButton";
+import SiteSearch from "../common/SiteSearch";
 import { FEATURE_FLAGS } from "@/config/flag";
 import { useSignOut } from "@/lib/useSignOut";
 
@@ -28,6 +30,14 @@ const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { signedIn, signOut, message, clearMessage } = useSignOut();
   const pathname = usePathname();
+  // The home page has its own large search box
+  const hasSearch = FEATURE_FLAGS.isSearchEnabled && pathname !== "/";
+  // On small screens the box opens under the header, and /search has its own
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const smallSearchRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (isSearchOpen) smallSearchRef.current?.querySelector("input")?.focus();
+  }, [isSearchOpen]);
 
   // List of navigation links
   const navLinks = [
@@ -94,6 +104,21 @@ const Header = () => {
               </Typography>
             </Box>
           </NextLink>
+
+          {hasSearch && (
+            <Box
+              role="search"
+              aria-label="Colleges"
+              sx={{
+                display: { xs: "none", lg: "block" },
+                flex: "1 1 0",
+                maxWidth: 440,
+                mx: 4,
+              }}
+            >
+              <SiteSearch size="small" margin={0} />
+            </Box>
+          )}
 
           {/* Navigation Link Section - Desktop */}
           <Box
@@ -197,6 +222,32 @@ const Header = () => {
             )}
           </Box>
 
+          {hasSearch && pathname !== "/search" && (
+            <IconButton
+              onClick={() => setIsSearchOpen(!isSearchOpen)}
+              aria-label="Search for a college"
+              aria-expanded={isSearchOpen}
+              aria-controls="small-screen-search"
+              sx={{
+                display: { lg: "none" },
+                order: { md: 1 },
+                ml: { xs: "auto", md: 1 },
+                color: "grayscale.dark",
+                "&:focus-visible": {
+                  outline: "2px solid",
+                  outlineColor: "primary.main",
+                  outlineOffset: "4px",
+                },
+              }}
+            >
+              {isSearchOpen ? (
+                <CloseIcon aria-hidden="true" />
+              ) : (
+                <SearchIcon aria-hidden="true" />
+              )}
+            </IconButton>
+          )}
+
           {/* Hamburger Menu - Mobile */}
           <Box sx={{ display: { xs: "flex", md: "none" } }}>
             <IconButton
@@ -217,6 +268,26 @@ const Header = () => {
             </IconButton>
           </Box>
         </Toolbar>
+        {hasSearch && pathname !== "/search" && (
+          <Box
+            id="small-screen-search"
+            ref={smallSearchRef}
+            role="search"
+            aria-label="Colleges"
+            sx={{
+              display: { xs: isSearchOpen ? "block" : "none", lg: "none" },
+              pb: 1.5,
+            }}
+          >
+            {isSearchOpen && (
+              <SiteSearch
+                size="small"
+                margin={0}
+                onDone={() => setIsSearchOpen(false)}
+              />
+            )}
+          </Box>
+        )}
       </Container>
 
       {/* Mobile Navigation Drawer */}

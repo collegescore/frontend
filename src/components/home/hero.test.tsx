@@ -59,6 +59,7 @@ it("shows every match when Return is pressed", async () => {
   await waitFor(() =>
     expect(push).toHaveBeenCalledExactlyOnceWith(
       "/search?q=washington+seattle",
+      { scroll: true },
     ),
   );
   expect(screen.queryByRole("option")).toBeNull();
@@ -93,7 +94,8 @@ it.each([
   act(() => box.focus());
   fireEvent.change(box, { target: { value: "Test" } });
   fireEvent.keyDown(box, { key: "Enter" });
-  await waitFor(() => expect(push).toHaveBeenCalledExactlyOnceWith(path));
+  await waitFor(() => expect(push).toHaveBeenCalledOnce());
+  expect(push.mock.calls[0][0]).toBe(path);
 });
 
 it("offers to show every match when the list is full", async () => {
@@ -121,7 +123,9 @@ it("offers to show every match when the list is full", async () => {
   expect(await axeViolations(baseElement as HTMLElement)).toEqual([]);
   fireEvent.click(all);
   await waitFor(() =>
-    expect(push).toHaveBeenCalledExactlyOnceWith("/search?q=madison"),
+    expect(push).toHaveBeenCalledExactlyOnceWith("/search?q=madison", {
+      scroll: true,
+    }),
   );
   expect(box.value).toBe("madison");
 });

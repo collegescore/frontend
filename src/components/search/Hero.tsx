@@ -1,15 +1,9 @@
 import Section from "../common/Section";
-import { Container, Typography, Box } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import Subtitle from "../common/Subtitle";
-import { UniversitySearch } from "../common/UniversitySearch";
-import { College } from "@/types/college";
+import SiteSearch from "../common/SiteSearch";
 
-interface SearchHeroProps {
-  onSearchSelect?: (college: College | null) => void;
-  onSearch?: (text: string) => void;
-}
-
-const SearchHero = ({ onSearchSelect, onSearch }: SearchHeroProps) => {
+const SearchHero = () => {
   return (
     <Section id="title-section" sx={{ py: 0 }}>
       <Typography variant="h2" component="h1" sx={{ mb: 1 }}>
@@ -17,14 +11,13 @@ const SearchHero = ({ onSearchSelect, onSearch }: SearchHeroProps) => {
       </Typography>
 
       {/* Left align subtitle */}
-      <Subtitle sx={{ mx: 0, mb: 2 }}>
+      <Subtitle sx={{ mx: 0, mb: { xs: 2, lg: 0 } }}>
         Find universities that support your unique identity and needs.
       </Subtitle>
-      <UniversitySearch
-        onSelect={onSearchSelect}
-        onSearch={onSearch}
-        margin={0}
-      />
+      {/* Wide screens have the search box in the header */}
+      <Box sx={{ display: { lg: "none" } }}>
+        <SiteSearch margin={0} />
+      </Box>
     </Section>
   );
 };

@@ -21,15 +21,7 @@ vi.mock("@/lib/supabaseClient", () => ({
   },
 }));
 vi.mock("@/config/flag", () => ({ FEATURE_FLAGS: { isSearchEnabled: true } }));
-const hero = vi.hoisted(() => ({
-  search: undefined as ((text: string) => void) | undefined,
-}));
-vi.mock("@/components/search/Hero", () => ({
-  default: ({ onSearch }: { onSearch: (text: string) => void }) => {
-    hero.search = onSearch;
-    return null;
-  },
-}));
+vi.mock("@/components/search/Hero", () => ({ default: () => null }));
 
 const fetchMock = vi.fn();
 let count: number;
@@ -233,24 +225,4 @@ it("shows the matches for a search, keeps it with filters, and clears it", async
     scroll: false,
   });
   expect(document.activeElement?.tagName).toBe("H2");
-});
-
-it.each([
-  ["opens the only match within the filters", 1, "/colleges/m0"],
-  ["lists the matches within the filters", 2, "/search?state=WA&q=seattle"],
-  ["says so when none fit the filters", 0, "/search?state=WA&q=seattle"],
-])("%s", async (_name, matches, path) => {
-  address.query = "state=WA";
-  window.history.replaceState(null, "", "/search?state=WA&page=2");
-  render(<SearchPage />);
-  await screen.findByText("College 1");
-  fetchMock.mockClear();
-  fetchMock.mockResolvedValue(
-    Response.json([...Array(matches)].map((_, i) => ({ slug: `m${i}` }))),
-  );
-  hero.search?.("seattle");
-  await waitFor(() => expect(router.push).toHaveBeenCalledTimes(1));
-  expect(router.push.mock.calls[0][0]).toBe(path);
-  const asked = new URL(fetchMock.mock.calls[0][0]).searchParams;
-  expect([asked.get("state"), asked.get("q")]).toEqual(["WA", "seattle"]);
 });

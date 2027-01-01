@@ -47,6 +47,7 @@ interface UniversitySearchProps {
   invalid?: boolean;
   // Space around the search box (default keeps the old 2rem gap)
   margin?: string | number;
+  size?: "small" | "medium";
 }
 
 export const UniversitySearch = ({
@@ -59,6 +60,7 @@ export const UniversitySearch = ({
   required,
   invalid,
   margin = "2rem auto",
+  size = "medium",
 }: UniversitySearchProps) => {
   const [options, setOptions] = useState<College[]>(
     FEATURE_FLAGS.allowSearchAllSchools ? [] : V0_COLLEGES,
@@ -127,6 +129,7 @@ export const UniversitySearch = ({
               ? [SEE_ALL, ...options]
               : options
         }
+        size={size}
         open={open}
         onOpen={() => setOpen(true)}
         onClose={() => {
@@ -209,7 +212,11 @@ export const UniversitySearch = ({
         renderInput={(params) => (
           <TextField
             {...params}
-            placeholder="Search by school name or location"
+            placeholder={
+              size === "small"
+                ? "Find a college"
+                : "Search by school name or location"
+            }
             error={invalid}
             inputProps={{
               ...params.inputProps,
