@@ -7,7 +7,7 @@ import CategoryRatingsOverview from "../college/CategoryRatingsOverview";
 interface RatingsSectionProps {
   ratings: Ratings;
   categoryRatings?: Record<string, CategoryRatingAverage>;
-  variant?: "compact" | "full";
+  variant?: "compact" | "full" | "card";
 }
 
 const RatingsSection = (props: RatingsSectionProps) => {
@@ -20,6 +20,7 @@ const RatingsSection = (props: RatingsSectionProps) => {
 
   // Ratings start at 1, so an empty one means that nobody has rated it
   if (!overall.some(({ rating }) => rating)) {
+    if (variant === "card") return null;
     return (
       <Box sx={{ bgcolor: "grayscale.light", borderRadius: 3, p: 2, my: 2 }}>
         <Typography sx={{ color: "text.secondary", textAlign: "center" }}>
@@ -29,14 +30,16 @@ const RatingsSection = (props: RatingsSectionProps) => {
     );
   }
 
+  const isCard = variant === "card";
+
   return (
     <Box>
       <Box
         sx={{
           bgcolor: "grayscale.light", // Light gray background for the ratings section
-          borderRadius: 3, // Rounded corners for the gray box
-          p: 2, // Padding inside the gray box
-          my: 2, // Margin top/bottom to separate from header/footer
+          borderRadius: isCard ? 2 : 3, // Rounded corners for the gray box
+          p: isCard ? 1 : 2, // Padding inside the gray box
+          my: isCard ? 0 : 2, // Margin top/bottom to separate from header/footer
         }}
       >
         {/* Plain layout box (no list or group), so screen readers just read
@@ -45,7 +48,7 @@ const RatingsSection = (props: RatingsSectionProps) => {
           sx={{
             display: "grid",
             gridTemplateColumns: "repeat(3, 1fr)",
-            gap: 1,
+            gap: isCard ? 0.5 : 1,
           }}
         >
           {overall.map(({ label, rating }) => (
@@ -60,17 +63,19 @@ const RatingsSection = (props: RatingsSectionProps) => {
           </Box>
         )}
       </Box>
-      <Typography
-        variant="caption"
-        sx={{
-          color: "text.secondary",
-          display: "block",
-          mt: 1,
-          fontStyle: "italic",
-        }}
-      >
-        Based on community reviews
-      </Typography>
+      {!isCard && (
+        <Typography
+          variant="caption"
+          sx={{
+            color: "text.secondary",
+            display: "block",
+            mt: 1,
+            fontStyle: "italic",
+          }}
+        >
+          Based on community reviews
+        </Typography>
+      )}
     </Box>
   );
 };

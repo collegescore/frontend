@@ -174,6 +174,17 @@ export interface College {
   child_colleges?: CollegeReference[];
   university_type?: string; // e.g., "Public Research University"
   brand_color?: string; // Hex color for university branding
+  dcc?: boolean | null; // Top-level Disability Cultural Center flag
+  // Institutional designations from College Scorecard
+  hbcu?: boolean | null;
+  his?: boolean | null;
+  aanapii?: boolean | null;
+  annhi?: boolean | null;
+  nanti?: boolean | null;
+  pbi?: boolean | null;
+  tribal?: boolean | null;
+  men_only?: boolean | null;
+  women_only?: boolean | null;
   ratings?: Ratings;
   num_reviews?: number;
   scores_unlocked?: boolean;

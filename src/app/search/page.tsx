@@ -315,6 +315,7 @@ function SearchContent() {
                     onCompareToggle={handleCompareToggle}
                     isSelected={isCollegeSelected(college)}
                     isCompareDisabled={isCompareLimitReached}
+                    activeFilters={currentFilters}
                   />
                   <IconButton
                     onClick={() => removeSearchResult(college.slug)}
@@ -412,6 +413,7 @@ function SearchContent() {
                     onCompareToggle={handleCompareToggle}
                     isSelected={isCollegeSelected(college)}
                     isCompareDisabled={isCompareLimitReached}
+                    activeFilters={currentFilters}
                   />
                 </Grid>
               ))}

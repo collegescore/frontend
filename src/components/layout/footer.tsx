@@ -169,6 +169,34 @@ const Footer = () => {
             </Typography>
           </Grid>
         </Grid>
+
+        <Box
+          sx={{
+            mt: 5,
+            pt: 3,
+            borderTop: "1px solid rgba(255, 255, 255, 0.2)",
+          }}
+        >
+          <Typography variant="body2" sx={{ color: "rgba(255, 255, 255, 0.9)" }}>
+            <strong>Data sources:</strong> Campus facts and student demographics
+            are from the U.S. Department of Education&apos;s College Scorecard;
+            city data is from the U.S. Census Bureau; disability services and
+            programs are from CeDaR, Think College, Federal Student Aid, and
+            college updates; ratings come from community reviews. Exact dates
+            appear on each college&apos;s page.{" "}
+            <MuiLink
+              component={NextLink}
+              href="/resources"
+              sx={{
+                color: "common.white",
+                textDecoration: "underline",
+                textUnderlineOffset: "2px",
+              }}
+            >
+              More about our sources
+            </MuiLink>
+          </Typography>
+        </Box>
       </Container>
     </Box>
   );
