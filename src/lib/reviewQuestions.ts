@@ -242,6 +242,26 @@ export const reviewQuestions: Question[] = [
     allowPreferNotToSay: true,
   },
   {
+    id: "disability_categories",
+    category: "Step 4",
+    type: "multiple-choice",
+    question:
+      "Which of the following disabilities or access needs do you identify with? (optional)",
+    subtext:
+      "Select all that apply. Choosing categories helps prospective students with similar access needs filter reviews if you opt to show them.",
+    options: [
+      "Visual Impairment",
+      "Hearing Impairment",
+      "Mobility Impairment",
+      "Chronic Health Condition",
+      "Learning Disability",
+      "Mental Health Condition",
+      "Neurodivergent Condition (e.g., Autism, ADHD)",
+      "Other",
+    ],
+    conditionalOnAny: ["is_disabled", "use_a11y_services"],
+  },
+  {
     id: "disability_identity",
     category: "Step 4",
     type: "text",
@@ -265,5 +285,88 @@ export const reviewQuestions: Question[] = [
       "If you'd like to share more about your LGBTQ+ identity, feel free to describe here (optional)",
     placeholder: "e.g., She/her, bisexual; He/him, gay; etc.",
     conditionalOnAny: ["is_lgbtq"],
+  },
+  {
+    id: "visibility",
+    category: "Step 4",
+    type: "radio",
+    question: "How would you like your review to be shared?",
+    subtext:
+      "You can change this setting or delete your review at any time from your My Reviews page.",
+    required: true,
+    options: [
+      {
+        value: "public",
+        label: "Public review + aggregate scores",
+        description:
+          "Include my ratings in the college's overall scores and show my written review and topics on the school page once the school reaches the minimum review threshold (written responses appear after human review; individual star ratings are never shown on review cards).",
+      },
+      {
+        value: "aggregates_only",
+        label: "Aggregate scores only",
+        description:
+          "Include my ratings in the college's overall and category averages, but never display an individual review card on the site.",
+      },
+    ],
+  },
+  {
+    id: "disability_visibility",
+    category: "Step 4",
+    type: "radio",
+    question:
+      "If you answered any disability questions above, how would you like them shared? (optional)",
+    subtext:
+      "Defaults to Do not share. You can change this anytime in My Reviews.",
+    required: false,
+    options: [
+      {
+        value: "public",
+        label: "My individual public review (and aggregate totals)",
+        description:
+          "Show my disability answers on my public review card so peers with similar access needs can find it. For less common disabilities or smaller schools, this may make your review more recognizable.",
+      },
+      {
+        value: "aggregates_only",
+        label: "Only in aggregate",
+        description:
+          "Include my disability answers in anonymous college-level totals once a group reaches the minimum threshold; never show them on my individual review.",
+      },
+      {
+        value: "private",
+        label: "Do not share",
+        description:
+          "Keep my disability answers private (not shown on my review or in public totals).",
+      },
+    ],
+  },
+  {
+    id: "other_identities_visibility",
+    category: "Step 4",
+    type: "radio",
+    question:
+      "If you answered any other identity questions above (age, race/ethnicity, LGBTQ+, first-gen), how would you like them shared? (optional)",
+    subtext:
+      "Defaults to Do not share. You can change this anytime in My Reviews.",
+    required: false,
+    options: [
+      {
+        value: "public",
+        label: "My individual public review (and aggregate totals)",
+        description:
+          "Show my other identity answers on my public review card. Note that combining multiple identities together on a review can make you more recognizable, especially at smaller schools.",
+      },
+      {
+        value: "aggregates_only",
+        label: "Only in aggregate",
+        description:
+          "Include my other identity answers in anonymous college-level totals once a group reaches the minimum threshold; never show them on my individual review.",
+      },
+      {
+        value: "private",
+        label: "Do not share",
+        description:
+          "Keep my other identity answers private (not shown on my review or in public totals).",
+      },
+    ],
   },
 ];

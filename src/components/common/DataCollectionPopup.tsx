@@ -45,7 +45,7 @@ export default function DataCollectionPopup() {
           when we&apos;re ready to expand to other schools.
         </Paragraph>
 
-        <EmailSubscription buttonColor="grayscale" />
+        <EmailSubscription buttonColor="grayscale" showTargetCollege />
       </Stack>
     </GenericPopup>
   );

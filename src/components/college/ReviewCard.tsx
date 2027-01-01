@@ -12,8 +12,8 @@ interface ReviewCardProps {
  * e.g., "2020-2024" or "2022-present"
  */
 const formatAttendanceYears = (
-  startYear?: number,
-  endYear?: number,
+  startYear?: number | null,
+  endYear?: number | null,
 ): string => {
   if (!startYear && !endYear) return "";
   if (startYear && !endYear) return `${startYear}-present`;
@@ -29,18 +29,28 @@ const spokenAttendanceYears = (text: string): string =>
   text.replace("-", " to ");
 
 /**
- * Turns "2025-01-15" into "January 15, 2025" for screen readers.
+ * Turns "2025-01-15" into "January 15, 2025" or "2025-01" into "January 2025" for screen readers.
  * Builds the date from its parts so it isn't shifted a day by time zones.
  */
 const spokenDate = (date?: string): string => {
   if (!date) return "";
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
-  if (!match) return date;
-  const [, y, m, d] = match;
-  return new Date(Number(y), Number(m) - 1, Number(d)).toLocaleDateString(
-    "en-US",
-    { year: "numeric", month: "long", day: "numeric" },
-  );
+  const fullMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
+  if (fullMatch) {
+    const [, y, m, d] = fullMatch;
+    return new Date(Number(y), Number(m) - 1, Number(d)).toLocaleDateString(
+      "en-US",
+      { year: "numeric", month: "long", day: "numeric" },
+    );
+  }
+  const monthMatch = /^(\d{4})-(\d{2})$/.exec(date);
+  if (monthMatch) {
+    const [, y, m] = monthMatch;
+    return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+    });
+  }
+  return date;
 };
 
 /**
@@ -61,6 +71,7 @@ const formatRelationship = (rel?: string): string => {
     faculty: "Faculty",
     staff: "Staff",
     other: "Other",
+    campus_community_member: "Campus Community Member",
   };
   return map[rel] || rel;
 };
@@ -141,11 +152,17 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
     review.attendance_start_year,
     review.attendance_end_year,
   );
+  const attendanceDisplay = review.attendance_recency || attendanceYears;
+  const isCoarsenedAttendance = Boolean(review.attendance_recency);
 
-  // Filter out null/undefined reviewer context fields
+  // Filter out null/undefined/empty reviewer context fields
   const reviewerContextItems = review.reviewer_context
     ? Object.entries(review.reviewer_context).filter(
-        ([, value]) => value !== null && value !== undefined && value !== "",
+        ([, value]) =>
+          value !== null &&
+          value !== undefined &&
+          value !== "" &&
+          (!Array.isArray(value) || value.length > 0),
       )
     : [];
 
@@ -202,7 +219,7 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
             >
               {formatRelationship(review.relationship_to_university)}
             </Typography>
-            {attendanceYears && (
+            {attendanceDisplay && (
               <Box>
                 <Typography
                   variant="caption"
@@ -216,7 +233,7 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
                     fontSize: "0.875rem",
                   }}
                 >
-                  Years Attended
+                  {isCoarsenedAttendance ? "Attendance" : "Years Attended"}
                 </Typography>
                 <Typography
                   variant="caption"
@@ -225,10 +242,16 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
                     fontWeight: 600,
                   }}
                 >
-                  <span aria-hidden="true">{attendanceYears}</span>
-                  <Box component="span" sx={visuallyHidden}>
-                    {spokenAttendanceYears(attendanceYears)}
-                  </Box>
+                  {isCoarsenedAttendance ? (
+                    attendanceDisplay
+                  ) : (
+                    <>
+                      <span aria-hidden="true">{attendanceDisplay}</span>
+                      <Box component="span" sx={visuallyHidden}>
+                        {spokenAttendanceYears(attendanceDisplay)}
+                      </Box>
+                    </>
+                  )}
                 </Typography>
               </Box>
             )}
@@ -293,6 +316,9 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
                         ? "Yes"
                         : "No";
                     break;
+                  case "disability_categories":
+                    displayLabel = "Disability / Access Perspective";
+                    break;
                   case "disability_identity":
                     displayLabel = "Disability Identity";
                     break;
@@ -328,16 +354,37 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
                     >
                       {displayLabel}
                     </Typography>
-                    <Typography
-                      variant="caption"
-                      sx={{
-                        color: "text.primary",
-                        fontWeight: 600,
-                        display: "block",
-                      }}
-                    >
-                      {displayValue}
-                    </Typography>
+                    {Array.isArray(displayValue) ? (
+                      <Box
+                        sx={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: 0.5,
+                          mt: 0.5,
+                        }}
+                      >
+                        {displayValue.map((item) => (
+                          <Chip
+                            key={String(item)}
+                            label={String(item)}
+                            size="small"
+                            variant="outlined"
+                            sx={{ fontSize: "0.75rem" }}
+                          />
+                        ))}
+                      </Box>
+                    ) : (
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: "text.primary",
+                          fontWeight: 600,
+                          display: "block",
+                        }}
+                      >
+                        {displayValue}
+                      </Typography>
+                    )}
                   </Box>
                 );
               })}
@@ -387,10 +434,13 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
               color: "text.secondary",
             }}
           >
-            {/* Looks the same; screen readers hear "Reviewed on January 15, 2025" */}
-            <span aria-hidden="true">{review.review_date}</span>
+            <span aria-hidden="true">
+              {/^\d{4}-\d{2}$/.test(review.review_date)
+                ? spokenDate(review.review_date)
+                : review.review_date}
+            </span>
             <Box component="span" sx={visuallyHidden}>
-              {`Reviewed on ${spokenDate(review.review_date)}`}
+              {`Reviewed in ${spokenDate(review.review_date)}`}
             </Box>
           </Typography>
         </Box>
@@ -405,8 +455,11 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
           flexDirection: "column",
         }}
       >
-        {/* Overall Ratings */}
-        {review.ratings && Object.keys(review.ratings).length > 0 && (
+        {/* Overall Ratings (omitted on public review cards to protect aggregates-only reviewers) */}
+        {review.ratings &&
+          Object.values(review.ratings).some(
+            (v) => typeof v === "number" && v > 0,
+          ) && (
           <Box sx={{ mb: 3, pb: 2, borderBottom: "2px solid #E0E0E0" }}>
             <Typography
               variant="subtitle2"
