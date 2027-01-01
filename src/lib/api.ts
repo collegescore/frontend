@@ -1,4 +1,5 @@
 /* All functions that call the FastAPI backend */
+import type { ReviewToApprove, WrittenAnswer } from "@/types/admin";
 import type { Answer } from "@/types/review_qa";
 import { supabase } from "./supabaseClient";
 export const API_BASE_URL =
@@ -33,8 +34,8 @@ const getErrorMessage = async (
   return errorText || fallbackMessage;
 };
 
-export const submitReview = async (answers: Answer) => {
-  // Require authenticated Supabase session for review submission
+/** Headers for requests that need a signed-in person */
+const signedInHeaders = async () => {
   const {
     data: { session },
     error: sessionError,
@@ -43,15 +44,16 @@ export const submitReview = async (answers: Answer) => {
   if (sessionError || !session) {
     throw new Error("User session not found. Please sign in again.");
   }
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${session.access_token}`,
+  };
+};
 
-  const token = session.access_token;
-
+export const submitReview = async (answers: Answer) => {
   const response = await fetch(`${API_BASE_URL}/v0/reviews`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+    headers: await signedInHeaders(),
     body: JSON.stringify({ answers: normalizeAnswers(answers) }),
   });
 
@@ -180,4 +182,43 @@ export const searchColleges = async (q: string) => {
   }
 
   return response.json();
+};
+
+/** A failed request, with its HTTP status */
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+const adminRequest = async (path: string, options: RequestInit = {}) => {
+  const response = await fetch(`${API_BASE_URL}/v0/admin${path}`, {
+    ...options,
+    headers: await signedInHeaders(),
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      await getErrorMessage(response, "The request failed"),
+    );
+  }
+  return response;
+};
+
+/** Reviews with written answers: those waiting, or those already decided */
+export const getReviewsToApprove = async (
+  decided: boolean,
+): Promise<ReviewToApprove[]> =>
+  (await adminRequest(`/reviews?decided=${decided}`)).json();
+
+/** Publish the answers in `show`, and hide the review's other written answers */
+export const decideReview = async (id: string, show: WrittenAnswer[]) => {
+  await adminRequest(`/reviews/${encodeURIComponent(id)}`, {
+    method: "POST",
+    body: JSON.stringify({ show }),
+  });
 };

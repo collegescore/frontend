@@ -69,6 +69,20 @@ export interface AccessibilityInfo {
   city_overview?: CityOverview;
 }
 
+/** Which accessibility details came from CeDaR, and how old they are */
+export interface CedarSource {
+  fields: string[]; // Keys of AccessibilityInfo
+  checked_at: string; // ISO date
+  url?: string; // The college's page on CeDaR
+}
+
+/** When each source was last checked. A source with no date is left out. */
+export interface CollegeSources {
+  scorecard?: { checked_at: string };
+  census?: { checked_at: string };
+  cedar?: CedarSource;
+}
+
 export interface UniversitySummary {
   website_url?: string;
   school_type?: string; // e.g., "4-year", "2-year"
@@ -108,6 +122,7 @@ export interface College {
   ratings?: Ratings;
   num_reviews?: number;
   accessibility_info?: AccessibilityInfo; // Accessibility info from CeDaR and other sources
+  sources?: CollegeSources;
   university_summary?: UniversitySummary; // Campus overview info from College Scorecard
   category_rating_averages?: Record<string, CategoryRatingAverage>; // Per-category rating averages with contributor counts
 }
