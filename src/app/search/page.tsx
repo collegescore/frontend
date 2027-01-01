@@ -315,6 +315,7 @@ function SearchContent() {
                     onCompareToggle={handleCompareToggle}
                     isSelected={isCollegeSelected(college)}
                     isCompareDisabled={isCompareLimitReached}
+                    activeFilters={currentFilters}
                   />
                   <IconButton
                     onClick={() => removeSearchResult(college.slug)}
@@ -324,6 +325,7 @@ function SearchContent() {
                       position: "absolute",
                       top: 8,
                       right: 8,
+                      zIndex: 2,
                       bgcolor: "rgba(0,0,0,0.7)",
                       color: "white",
                       "&:hover": { bgcolor: "rgba(0,0,0,0.85)" },
@@ -412,6 +414,7 @@ function SearchContent() {
                     onCompareToggle={handleCompareToggle}
                     isSelected={isCollegeSelected(college)}
                     isCompareDisabled={isCompareLimitReached}
+                    activeFilters={currentFilters}
                   />
                 </Grid>
               ))}

@@ -90,5 +90,6 @@ it("links to accessibility and legal pages from the footer", async () => {
   expect(href("Accessibility")).toBe("/accessibility");
   expect(href("Privacy")).toBe("/privacy");
   expect(href("Terms")).toBe("/terms");
+  expect(href("More about our sources")).toBe("/resources");
   expect(await axeViolations(container)).toEqual([]);
 });

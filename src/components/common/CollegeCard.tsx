@@ -1,11 +1,26 @@
 import React from "react";
-import { Card, CardContent, Typography, Box } from "@mui/material";
+import NextLink from "next/link";
+import {
+  Card,
+  CardContent,
+  Typography,
+  Box,
+  Link as MuiLink,
+} from "@mui/material";
+import { visuallyHidden } from "@mui/utils";
 import BasicButton from "./BasicButton";
 import { College } from "@/types/college";
+import type { SearchFilters } from "@/types/search_filters";
 import RatingsSection from "./RatingsSection";
 import AddReviewButton from "./AddReviewButton";
 import SaveButton from "./SaveButton";
 import { FEATURE_FLAGS } from "@/config/flag";
+import {
+  getAccessibilityHighlights,
+  getCampusMeta,
+  getDiversitySummary,
+  getQuickMetrics,
+} from "./collegeCardData";
 
 type CollegeCardProps = {
   college: College;
@@ -14,6 +29,7 @@ type CollegeCardProps = {
   onCompareToggle?: (college: College) => void;
   isSelected?: boolean;
   isCompareDisabled?: boolean;
+  activeFilters?: Partial<SearchFilters>;
 };
 
 /**College Card component can have varients for cards or make the card into a hero for the college page */
@@ -25,31 +41,55 @@ const CollegeCard = (props: CollegeCardProps) => {
     onCompareToggle,
     isSelected = false,
     isCompareDisabled = false,
+    activeFilters,
   } = props;
 
+  const isCard = variant === "card";
   const reviewCount =
     typeof college.num_reviews === "number" ? college.num_reviews : null;
+  const hasRatings = Boolean(
+    college.ratings?.a11y_overall ||
+    college.ratings?.safety_overall ||
+    college.ratings?.inclusivity_overall,
+  );
+
+  const campusMeta = isCard ? getCampusMeta(college) : null;
+  const highlights = isCard
+    ? getAccessibilityHighlights(college, activeFilters, 3)
+    : null;
+  const quickMetrics = isCard ? getQuickMetrics(college) : [];
+  const diversity = isCard ? getDiversitySummary(college) : null;
+  const hasCardDetails = Boolean(
+    (highlights && highlights.visible.length > 0) ||
+    quickMetrics.length > 0 ||
+    diversity,
+  );
+  const campusVisualText = campusMeta ? campusMeta.visualParts.join(" · ") : "";
 
   return (
     <Card
       component={variant === "hero" ? "section" : "article"}
       sx={{
         width: "100%",
+        position: isCard ? "relative" : undefined,
+        cursor: isCard ? "pointer" : undefined,
         borderRadius: variant === "hero" ? 2 : 4,
         overflow: "hidden",
         boxShadow: isSelected ? 4 : 2,
-        height: variant === "card" ? "100%" : "auto",
+        height: isCard ? "100%" : "auto",
         display: "flex",
         flexDirection: "column",
-        borderLeft:
-          variant === "card"
-            ? `6px solid ${college.brand_color || "#9C27B0"}`
-            : "none",
+        borderLeft: isCard
+          ? `6px solid ${college.brand_color || "#9C27B0"}`
+          : "none",
         ...(showHover && {
           transition: "transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out",
           "&:hover": {
             boxShadow: 6,
             transform: "translateY(-4px)",
+          },
+          "&:hover .college-card-title": {
+            textDecoration: "underline",
           },
         }),
       }}
@@ -67,66 +107,246 @@ const CollegeCard = (props: CollegeCardProps) => {
 
       <CardContent
         sx={{
-          p: variant === "card" ? 2 : 3,
+          p: isCard ? 2 : 3,
+          "&:last-child": { pb: isCard ? 2 : 3 },
           flexGrow: 1,
           display: "flex",
           flexDirection: "column",
         }}
       >
-        {/* header section with the college name and location */}
+        {/* header section with the college name and location / campus facts */}
         <header>
           <Typography
-            variant={variant === "card" ? "h6" : "h5"}
-            component={
-              variant === "hero" ? "h1" : variant === "card" ? "h3" : "h3"
-            }
+            variant={isCard ? "h6" : "h5"}
+            component={variant === "hero" ? "h1" : "h3"}
             sx={{
-              fontWeight: variant === "card" ? 700 : 800,
+              fontWeight: isCard ? 700 : 800,
               color: "text.primary",
               mb: 0.25,
-              fontSize: variant === "card" ? "1rem" : undefined,
+              fontSize: isCard ? "1rem" : undefined,
+              lineHeight: isCard ? 1.25 : undefined,
             }}
           >
-            {college.name}
+            {isCard ? (
+              <MuiLink
+                component={NextLink}
+                href={`/colleges/${college.slug}`}
+                underline="hover"
+                color="inherit"
+                className="college-card-title"
+                sx={{
+                  "&::after": {
+                    content: '""',
+                    position: "absolute",
+                    inset: 0,
+                    zIndex: 1,
+                  },
+                  "&:focus-visible": {
+                    outline: "2px solid",
+                    outlineColor: "primary.main",
+                    outlineOffset: "2px",
+                    borderRadius: 0.5,
+                  },
+                }}
+              >
+                {college.name}
+              </MuiLink>
+            ) : (
+              college.name
+            )}
           </Typography>
-          <Typography
-            variant={variant === "card" ? "caption" : "body2"}
-            component="p"
-            color="text.secondary"
-            sx={{ fontWeight: 550, mb: 0.25 }}
-          >
-            {college.city}, {college.state}
-          </Typography>
-          {college.university_type && (
-            <Typography
-              variant="caption"
-              component="p"
-              color="text.secondary"
-              sx={{
-                fontStyle: "italic",
-                fontSize: variant === "card" ? "0.875rem" : "0.875rem",
-              }}
-            >
-              {college.university_type}
-            </Typography>
+          {isCard ? (
+            campusMeta &&
+            campusMeta.visualParts.length > 0 && (
+              <Typography
+                variant="caption"
+                component="p"
+                color="text.secondary"
+                sx={{
+                  fontWeight: 550,
+                  fontSize: "0.8125rem",
+                  lineHeight: 1.35,
+                }}
+              >
+                {campusVisualText === campusMeta.accessibleText ? (
+                  campusVisualText
+                ) : (
+                  <>
+                    <Box component="span" sx={visuallyHidden}>
+                      {campusMeta.accessibleText}
+                    </Box>
+                    <Box component="span" aria-hidden="true">
+                      {campusVisualText}
+                    </Box>
+                  </>
+                )}
+              </Typography>
+            )
+          ) : (
+            <>
+              <Typography
+                variant="body2"
+                component="p"
+                color="text.secondary"
+                sx={{ fontWeight: 550, mb: 0.25 }}
+              >
+                {college.city}, {college.state}
+              </Typography>
+              {college.university_type && (
+                <Typography
+                  variant="caption"
+                  component="p"
+                  color="text.secondary"
+                  sx={{
+                    fontStyle: "italic",
+                    fontSize: "0.875rem",
+                  }}
+                >
+                  {college.university_type}
+                </Typography>
+              )}
+            </>
           )}
         </header>
 
-        {/* Ratings Section */}
-        <Box sx={{ my: variant === "card" ? 1 : 2 }}>
-          <RatingsSection
-            ratings={college.ratings || {}}
-            categoryRatings={college.category_rating_averages}
-            variant={variant === "hero" ? "full" : "compact"}
-          />
-        </Box>
+        {/* Card-only compact details: accessibility badges, metrics, diversity bar */}
+        {isCard && hasCardDetails && (
+          <Box
+            sx={{ display: "flex", flexDirection: "column", gap: 0.75, mt: 1 }}
+          >
+            {highlights && highlights.visible.length > 0 && (
+              <Box>
+                <Box component="span" sx={visuallyHidden}>
+                  Accessibility features:{" "}
+                  {highlights.allAccessibleLabels.join(", ")}
+                </Box>
+                <Box
+                  aria-hidden="true"
+                  sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}
+                >
+                  {highlights.visible.map((badge) => (
+                    <Box
+                      key={badge.key}
+                      component="span"
+                      sx={{
+                        fontSize: "0.75rem",
+                        lineHeight: 1.3,
+                        px: 0.85,
+                        py: 0.2,
+                        borderRadius: 1.5,
+                        fontWeight: badge.matched ? 600 : 500,
+                        bgcolor: badge.matched ? "primary.main" : "#EDF2F7",
+                        color: badge.matched ? "common.white" : "text.primary",
+                        border: "1px solid",
+                        borderColor: badge.matched ? "primary.main" : "#CBD5E1",
+                      }}
+                    >
+                      {badge.label}
+                    </Box>
+                  ))}
+                  {highlights.overflowCount > 0 && (
+                    <Box
+                      component="span"
+                      sx={{
+                        fontSize: "0.75rem",
+                        lineHeight: 1.3,
+                        px: 0.75,
+                        py: 0.2,
+                        borderRadius: 1.5,
+                        color: "text.secondary",
+                        bgcolor: "grayscale.light",
+                      }}
+                    >
+                      +{highlights.overflowCount}
+                    </Box>
+                  )}
+                </Box>
+              </Box>
+            )}
 
-        {/* Footer with reviews count and actions */}
+            {quickMetrics.length > 0 && (
+              <Typography
+                variant="caption"
+                component="p"
+                color="text.secondary"
+                sx={{ fontSize: "0.8125rem", lineHeight: 1.3 }}
+              >
+                <Box component="span" sx={visuallyHidden}>
+                  {quickMetrics.map((m) => m.accessible).join(". ")}
+                </Box>
+                <Box component="span" aria-hidden="true">
+                  {quickMetrics.map((m) => m.visual).join(" · ")}
+                </Box>
+              </Typography>
+            )}
+
+            {diversity && (
+              <Box>
+                <Box component="span" sx={visuallyHidden}>
+                  {diversity.accessibleSummary}
+                </Box>
+                <Box
+                  aria-hidden="true"
+                  sx={{
+                    display: "flex",
+                    height: 6,
+                    width: "100%",
+                    borderRadius: 3,
+                    overflow: "hidden",
+                    bgcolor: "#EEEEEE",
+                  }}
+                >
+                  {diversity.segments.map((seg) => (
+                    <Box
+                      key={seg.key}
+                      sx={{
+                        width: `${seg.value}%`,
+                        bgcolor: seg.color,
+                        height: "100%",
+                      }}
+                    />
+                  ))}
+                  {diversity.notReported >= 0.5 && (
+                    <Box
+                      sx={{
+                        width: `${diversity.notReported}%`,
+                        bgcolor: "#D6D6D6",
+                        height: "100%",
+                      }}
+                    />
+                  )}
+                </Box>
+                <Typography
+                  variant="caption"
+                  component="p"
+                  aria-hidden="true"
+                  color="text.secondary"
+                  sx={{ fontSize: "0.75rem", lineHeight: 1.3, mt: 0.35 }}
+                >
+                  {diversity.visualSummary}
+                </Typography>
+              </Box>
+            )}
+          </Box>
+        )}
+
+        {/* Ratings Section */}
+        {(!isCard || hasRatings) && (
+          <Box sx={{ mt: isCard ? 1 : 2, mb: isCard ? 0 : 2 }}>
+            <RatingsSection
+              ratings={college.ratings || {}}
+              categoryRatings={college.category_rating_averages}
+              variant={variant === "hero" ? "full" : "card"}
+            />
+          </Box>
+        )}
+
+        {/* Footer with reviews count / empty rating status and actions */}
         <Box
           component={variant === "hero" ? "div" : "footer"}
           sx={{
-            mt: variant === "card" ? "auto" : 0,
-            pt: variant === "card" ? 1.5 : 3,
+            mt: isCard ? "auto" : 0,
+            pt: isCard ? 1.25 : 3,
             display: "flex",
             justifyContent: variant === "hero" ? "flex-start" : "space-between",
             alignItems: "center",
@@ -134,18 +354,24 @@ const CollegeCard = (props: CollegeCardProps) => {
             flexWrap: "wrap",
           }}
         >
-          {variant === "card" && reviewCount !== null && (
+          {isCard && (
             <Typography
               variant="caption"
-              sx={{ color: "text.secondary", fontSize: "0.875rem" }}
+              sx={{ color: "text.secondary", fontSize: "0.8125rem" }}
             >
-              {reviewCount} {reviewCount === 1 ? "review" : "reviews"}
+              {reviewCount !== null && reviewCount > 0
+                ? `${reviewCount} ${reviewCount === 1 ? "review" : "reviews"}`
+                : hasRatings
+                  ? "Rated"
+                  : "No ratings yet"}
             </Typography>
           )}
 
-          {variant === "card" ? (
+          {isCard ? (
             <Box
               sx={{
+                position: "relative",
+                zIndex: 2,
                 display: "flex",
                 flexWrap: "wrap",
                 justifyContent: "flex-end",
@@ -173,12 +399,6 @@ const CollegeCard = (props: CollegeCardProps) => {
                   }}
                 />
               )}
-              <BasicButton
-                text="See More"
-                href={`/colleges/${college.slug}`}
-                ariaLabel={`See more about ${college.name}`}
-                sx={{ fontSize: "0.875rem", px: 1.5, py: 0.4 }}
-              />
             </Box>
           ) : (
             <>

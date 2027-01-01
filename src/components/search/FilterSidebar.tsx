@@ -1,6 +1,5 @@
 "use client";
 
-import TextLink from "@/components/common/TextLink";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Box,
@@ -385,14 +384,6 @@ export default function FilterSidebar({
               }
               label="Intellectual disability programs"
             />
-            <Typography variant="body2" sx={{ pl: 4, mb: 1 }}>
-              Sources:{" "}
-              <TextLink href="https://thinkcollege.net/college-search">
-                Think College
-              </TextLink>
-              , Federal Student Aid, and CeDaR.{" "}
-              <TextLink href="/resources">More about these sites</TextLink>
-            </Typography>
             <FormControlLabel
               control={
                 <Checkbox
