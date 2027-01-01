@@ -138,7 +138,7 @@ describe("collegeCardData helpers", () => {
     expect(getQuickMetrics(richCollege).map((m) => m.visual)).toEqual([
       "Transit 82/100",
       "34% 1st-gen",
-      "84% grad",
+      "84% grad in 8 yrs",
     ]);
 
     const div = getDiversitySummary(richCollege);
@@ -171,7 +171,7 @@ describe("CollegeCard (card variant)", () => {
     expect(screen.getByText("ASL Program")).toBeTruthy();
     expect(screen.getByText("+1")).toBeTruthy();
     expect(
-      screen.getByText("Transit 82/100 · 34% 1st-gen · 84% grad"),
+      screen.getByText("Transit 82/100 · 34% 1st-gen · 84% grad in 8 yrs"),
     ).toBeTruthy();
     expect(screen.getByText("33% White · 27% Asian")).toBeTruthy();
     // Collapsed into footer once, without duplicate "0 reviews"
@@ -220,9 +220,9 @@ describe("CollegeCard (card variant)", () => {
 it("links each card to the review form for that college", async () => {
   const { container } = render(<CollegeCard college={richCollege} />);
   const link = screen.getByRole("link", {
-    name: "Add rating for University of Washington",
+    name: "Rate University of Washington",
   });
-  expect(link.textContent).toBe("Add rating");
+  expect(link.textContent).toBe("Rate");
   expect(link.getAttribute("href")).toBe(
     "/review/university-of-washington-seattle-wa",
   );

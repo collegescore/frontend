@@ -14,7 +14,9 @@ import type { SearchFilters } from "@/types/search_filters";
 import RatingsSection from "./RatingsSection";
 import AddReviewButton from "./AddReviewButton";
 import SaveButton from "./SaveButton";
+import { cardButton, WideOnly } from "./cardButton";
 import CampusLinks from "./CampusLinks";
+import StarBorderIcon from "@mui/icons-material/StarBorder";
 import { FEATURE_FLAGS } from "@/config/flag";
 import {
   getAccessibilityHighlights,
@@ -384,30 +386,34 @@ const CollegeCard = (props: CollegeCardProps) => {
                 display: "flex",
                 flexWrap: "wrap",
                 justifyContent: "flex-end",
-                gap: 1,
+                gap: 0.75,
                 ml: "auto",
               }}
             >
               <AddReviewButton
-                text="Add rating"
-                ariaLabel={`Add rating for ${college.name}`}
+                text={<WideOnly>Rate</WideOnly>}
+                ariaLabel={`Rate ${college.name}`}
+                startIcon={<StarBorderIcon aria-hidden="true" />}
                 variant="outlined"
                 schoolSlug={college.slug}
-                sx={{ fontSize: "0.875rem", px: 1, py: 0.4 }}
+                sx={cardButton}
               />
               <SaveButton college={college} size="small" />
               {onCompareToggle && (
                 <BasicButton
-                  text={isSelected ? "✓ Compare" : "+ Compare"}
+                  text={
+                    <>
+                      {isSelected ? "✓" : "+"}
+                      <WideOnly>&nbsp;Compare</WideOnly>
+                    </>
+                  }
                   onClick={() => onCompareToggle(college)}
                   disabled={!isSelected && isCompareDisabled}
                   // aria-pressed says whether it is selected
                   ariaLabel={`Compare ${college.name}`}
                   aria-pressed={isSelected}
                   sx={{
-                    fontSize: "0.875rem",
-                    px: 1,
-                    py: 0.4,
+                    ...cardButton,
                     bgcolor: isSelected ? "primary.main" : "inherit",
                     color: isSelected ? "white" : "primary.main",
                     border: "1px solid",

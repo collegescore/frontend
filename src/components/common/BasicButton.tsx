@@ -9,7 +9,7 @@ import Link from "next/link";
  * Extends MUI's ButtonProps while adding custom props
  */
 export interface BasicButtonProps extends Omit<ButtonProps, "href"> {
-  text: string;
+  text: React.ReactNode;
   href?: string;
   ariaLabel?: string;
 }
