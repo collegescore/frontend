@@ -31,12 +31,11 @@ const Header = () => {
 
   // List of navigation links
   const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "Search", href: "/search" },
+    { name: "Browse", href: "/search" },
     { name: "About", href: "/about" },
   ].filter((link) => {
-    // If the link is 'Search' and search is NOT enabled, hide it
-    if (link.name === "Search" && !FEATURE_FLAGS.isSearchEnabled) {
+    // If the link is 'Browse' and search is NOT enabled, hide it
+    if (link.name === "Browse" && !FEATURE_FLAGS.isSearchEnabled) {
       return false;
     }
     return true;
@@ -63,9 +62,11 @@ const Header = () => {
     >
       <Container maxWidth="xl">
         <Toolbar disableGutters sx={{ justifyContent: "space-between" }}>
-          {/* Logo which also functions as Home Link */}
+          {/* The logo is the only link to the home page here */}
           <NextLink
             href="/"
+            aria-label="College Score home"
+            aria-current={pathname === "/" ? "page" : undefined}
             style={{ textDecoration: "none", color: "inherit" }}
           >
             <Box

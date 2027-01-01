@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   Box,
   Typography,
@@ -65,6 +66,10 @@ export default function FilterSidebar({
 }: FilterSidebarProps) {
   // What the controls show. The address catches up a moment later.
   const [pendingFilters, setPendingFilters] = useState(currentFilters);
+  const [isOpen, setIsOpen] = useState(false);
+  const activeCount = (
+    Object.keys(DEFAULT_FILTERS) as (keyof SearchFilters)[]
+  ).filter((key) => key !== "sort_by" && pendingFilters[key]).length;
   const latest = useRef(currentFilters);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // The filters last applied, until the address has them too
@@ -135,16 +140,34 @@ export default function FilterSidebar({
       <Typography
         id="filter-title"
         variant="h6"
-        component="h3"
+        component="h2"
         sx={{ mb: 1, fontWeight: 700 }}
       >
         Filters
       </Typography>
-      <Typography variant="body2" sx={{ mb: 2 }}>
-        Results update as you choose.
-      </Typography>
+      {/* On small screens the filters start closed, so the schools are in reach */}
+      <BasicButton
+        text={`${isOpen ? "Hide" : "Show"} filters${activeCount ? ` (${activeCount} on)` : ""}`}
+        variant="outlined"
+        aria-expanded={isOpen}
+        aria-controls="filter-panel"
+        onClick={() => setIsOpen(!isOpen)}
+        fullWidth
+        sx={{ display: { md: "none" } }}
+      />
 
-      <Box component="form" noValidate>
+      <Box
+        id="filter-panel"
+        component="form"
+        noValidate
+        sx={{
+          display: { xs: isOpen ? "block" : "none", md: "block" },
+          mt: { xs: 2, md: 0 },
+        }}
+      >
+        <Typography variant="body2" sx={{ mb: 2 }}>
+          Results update as you choose.
+        </Typography>
         <FormControl fullWidth sx={{ mb: 2.5 }}>
           <InputLabel htmlFor="sort-by-select" shrink>
             Sort By
@@ -533,7 +556,11 @@ export default function FilterSidebar({
                 ? `Show ${resultCount.toLocaleString("en-US")} ${resultCount === 1 ? "college" : "colleges"}`
                 : "Show results"
             }
-            onClick={onShowResults}
+            onClick={() => {
+              // Close first, so that the page doesn't move after the jump
+              flushSync(() => setIsOpen(false));
+              onShowResults();
+            }}
             fullWidth
           />
           <BasicButton

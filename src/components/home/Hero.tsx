@@ -1,14 +1,11 @@
 import Section from "../common/Section";
 import { Container, Typography, Box } from "@mui/material";
 import { UniversitySearch } from "../common/UniversitySearch";
-import AddReviewButton from "../common/AddReviewButton";
 import Subtitle from "../common/Subtitle";
-import { useState } from "react";
-import { College } from "@/types/college";
+import { useRouter } from "next/navigation";
 
 const HeroSection = () => {
-  //track if user has selected a college from the search bar
-  const [selectedCollege, setSelectedCollege] = useState<College | null>(null);
+  const router = useRouter();
 
   return (
     <Section id="hero-section">
@@ -40,13 +37,10 @@ const HeroSection = () => {
           change that.
         </Subtitle>
         <UniversitySearch
-          onSelect={(college) => setSelectedCollege(college)}
+          onSelect={(college) => {
+            if (college) router.push(`/colleges/${college.slug}`);
+          }}
           width="80%"
-        />
-        <AddReviewButton
-          text="Add Your Review"
-          color="primary"
-          schoolSlug={selectedCollege?.slug || undefined}
         />
       </Container>
     </Section>

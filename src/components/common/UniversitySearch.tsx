@@ -114,13 +114,13 @@ export const UniversitySearch = ({
           FEATURE_FLAGS.allowSearchAllSchools
             ? (x) => x
             : (options, { inputValue }) => {
-                const query = inputValue.toLowerCase().trim();
-                return options.filter(
-                  (college) =>
-                    college.name.toLowerCase().includes(query) ||
-                    college.city.toLowerCase().includes(query) ||
-                    college.state.toLowerCase().includes(query),
-                );
+                // Every word has to match, in any order
+                const words = inputValue.toLowerCase().split(/\s+/);
+                return options.filter((college) => {
+                  const text =
+                    `${college.name} ${college.city} ${college.state}`.toLowerCase();
+                  return words.every((word) => text.includes(word));
+                });
               }
         }
         renderOption={(props, option) => {

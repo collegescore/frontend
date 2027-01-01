@@ -54,7 +54,7 @@ it("moves between pages and keeps the filters", async () => {
   expect(router.push).toHaveBeenCalledWith("/search?state=WA&page=3", {
     scroll: false,
   });
-  expect(document.activeElement?.tagName).toBe("H3");
+  expect(document.activeElement?.tagName).toBe("H2");
   address.query = "state=WA&page=3";
   rerender(<SearchPage />);
   expect(await screen.findByText("College 3")).toBeTruthy();
@@ -80,7 +80,7 @@ it("applies a filter at once, and goes back to the first page", async () => {
   expect(options).toEqual({ scroll: false });
 
   fireEvent.click(screen.getByRole("button", { name: "Show 30 colleges" }));
-  expect(document.activeElement?.tagName).toBe("H3");
+  expect(document.activeElement?.tagName).toBe("H2");
 });
 
 it("keeps a newer choice when an older address arrives, but follows Back", async () => {
@@ -184,4 +184,20 @@ it("keeps the colleges picked to compare in the address", async () => {
   follow();
   expect(new URLSearchParams(address.query).get("compare")).toBe("c2");
   expect(document.activeElement?.textContent).toBe("Compare (1 of 3)");
+});
+
+it("opens and closes the filters, and says how many are on", async () => {
+  address.query = "sort_by=alphabetical&state=WA&has_autism_program=true";
+  const { container } = render(<SearchPage />);
+  await screen.findByText("College 1");
+  const toggle = screen.getByRole("button", { name: "Show filters (2 on)" });
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(toggle);
+  expect(toggle.textContent).toBe("Hide filters (2 on)");
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  expect(await axeViolations(container)).toEqual([]);
+
+  fireEvent.click(screen.getByRole("button", { name: "Show 30 colleges" }));
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement?.textContent).toBe("30 colleges");
 });

@@ -341,17 +341,10 @@ function SearchContent() {
       )}
 
       {/* Main content area: Filter Sidebar + Results Grid */}
-      <Typography
-        variant="h5"
-        component="h2"
-        sx={{ mt: 4, mb: 3, fontWeight: 600, color: "text.primary" }}
-      >
-        Explore Universities
-      </Typography>
       <ScreenReaderAnnouncement message={announcement} />
       <ScreenReaderAnnouncement message={compareAnnouncement} />
 
-      <Grid container spacing={4}>
+      <Grid container spacing={4} sx={{ mt: 3 }}>
         {/* Left Side: URL-synced Filter Sidebar */}
         <Grid size={{ xs: 12, md: 3 }}>
           <CompareBox picks={picks} onRemove={handleRemovePick} />
@@ -369,7 +362,7 @@ function SearchContent() {
             ref={resultsHeadingRef}
             tabIndex={-1}
             variant="h6"
-            component="h3"
+            component="h2"
             sx={{
               mb: 2,
               fontWeight: 600,

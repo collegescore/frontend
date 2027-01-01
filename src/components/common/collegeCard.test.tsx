@@ -216,3 +216,15 @@ describe("CollegeCard (card variant)", () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 });
+
+it("links each card to the review form for that college", async () => {
+  const { container } = render(<CollegeCard college={richCollege} />);
+  const link = screen.getByRole("link", {
+    name: "Add rating for University of Washington",
+  });
+  expect(link.textContent).toBe("Add rating");
+  expect(link.getAttribute("href")).toBe(
+    "/review/university-of-washington-seattle-wa",
+  );
+  expect(await axeViolations(container)).toEqual([]);
+});

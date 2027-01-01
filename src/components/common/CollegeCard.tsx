@@ -337,6 +337,7 @@ const CollegeCard = (props: CollegeCardProps) => {
               ratings={college.ratings || {}}
               categoryRatings={college.category_rating_averages}
               variant={variant === "hero" ? "full" : "card"}
+              college={college}
             />
           </Box>
         )}
@@ -379,6 +380,13 @@ const CollegeCard = (props: CollegeCardProps) => {
                 ml: "auto",
               }}
             >
+              <AddReviewButton
+                text="Add rating"
+                ariaLabel={`Add rating for ${college.name}`}
+                variant="outlined"
+                schoolSlug={college.slug}
+                sx={{ fontSize: "0.875rem", px: 1, py: 0.4 }}
+              />
               <SaveButton college={college} size="small" />
               {onCompareToggle && (
                 <BasicButton

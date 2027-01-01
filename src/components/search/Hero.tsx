@@ -10,16 +10,16 @@ interface SearchHeroProps {
 
 const SearchHero = ({ onSearchSelect }: SearchHeroProps) => {
   return (
-    <Section id="title-section">
-      <Typography variant="h2" component="h1" sx={{ mb: 2 }}>
+    <Section id="title-section" sx={{ py: 0 }}>
+      <Typography variant="h2" component="h1" sx={{ mb: 1 }}>
         Search Colleges
       </Typography>
 
       {/* Left align subtitle */}
-      <Subtitle sx={{ mx: 0, mb: 1 }}>
+      <Subtitle sx={{ mx: 0, mb: 2 }}>
         Find universities that support your unique identity and needs.
       </Subtitle>
-      <UniversitySearch onSelect={onSearchSelect} />
+      <UniversitySearch onSelect={onSearchSelect} margin={0} />
     </Section>
   );
 };
