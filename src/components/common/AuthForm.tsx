@@ -58,6 +58,7 @@ export default function AuthForm({
         <TextField
           type="password"
           label="Password"
+          autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required

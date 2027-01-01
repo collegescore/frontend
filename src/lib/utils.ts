@@ -1,11 +1,18 @@
 /* Utility functions for the frontend */
 
-/** Scrolls the window to the top smoothly */
+/** Respects prefers-reduced-motion when scrolling programmatically */
+const preferredScrollBehavior = (): ScrollBehavior =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
+
+/** Scrolls the window to the top, respecting reduced-motion preferences */
 const scrollToTop = () => {
   window.scrollTo({
     top: 0,
     left: 0,
-    behavior: "smooth", // Use 'auto' for an instant jump
+    behavior: preferredScrollBehavior(),
   });
 };
 
@@ -36,4 +43,4 @@ const loadData = <T>(
   };
 };
 
-export { scrollToTop, loadData };
+export { preferredScrollBehavior, scrollToTop, loadData };

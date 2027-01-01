@@ -69,6 +69,7 @@ export default function SaveButton({
         ariaLabel={
           isSaved ? `Saved ${name}. Select to remove it.` : `Save ${name}`
         }
+        aria-pressed={isSaved}
         disabled={status === "loading"}
         startIcon={
           isSaved ? (

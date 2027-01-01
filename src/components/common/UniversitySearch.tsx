@@ -164,7 +164,11 @@ export const UniversitySearch = ({
               endAdornment: (
                 <React.Fragment>
                   {loading ? (
-                    <CircularProgress color="inherit" size={20} />
+                    <CircularProgress
+                      color="inherit"
+                      size={20}
+                      aria-hidden="true"
+                    />
                   ) : null}
                   {params.InputProps.endAdornment}
                 </React.Fragment>

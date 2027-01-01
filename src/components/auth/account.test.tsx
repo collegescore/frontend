@@ -15,7 +15,10 @@ const { auth } = vi.hoisted(() => ({
   },
 }));
 vi.mock("@/lib/supabaseClient", () => ({ supabase: { auth } }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => "/",
+}));
 
 let tellPage: (event: string, session: unknown) => void;
 

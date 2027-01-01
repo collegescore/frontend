@@ -383,10 +383,10 @@ function SearchContent() {
           </Typography>
           {loading ? (
             <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-              <CircularProgress color="primary" />
+              <CircularProgress color="primary" aria-label="Loading colleges" />
             </Box>
           ) : error ? (
-            <Typography color="error" textAlign="center">
+            <Typography role="alert" color="error" textAlign="center">
               {error}
             </Typography>
           ) : colleges.length === 0 ? (
@@ -440,8 +440,8 @@ export default function SearchPage() {
   return (
     <Suspense
       fallback={
-        <Container sx={{ mt: 10, textAlign: "center" }}>
-          <CircularProgress />
+        <Container role="status" sx={{ mt: 10, textAlign: "center" }}>
+          <CircularProgress aria-hidden="true" />
           <Typography sx={{ mt: 2 }}>Loading Search...</Typography>
         </Container>
       }

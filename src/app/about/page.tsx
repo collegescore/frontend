@@ -3,6 +3,7 @@ import Section from "@/components/common/Section";
 import AboutSection from "@/components/about/AboutSection";
 import Paragraph from "@/components/common/Paragraph";
 import CTASection from "@/components/common/CallToAction";
+import TextLink from "@/components/common/TextLink";
 
 export default function AboutPage() {
   return (
@@ -100,13 +101,7 @@ export default function AboutPage() {
           Washington, shaped in collaboration with students and faculty with
           disabilities and accessibility advocates from the Center for Research
           and Education in Accessible Technology and Experiences (
-          <a
-            href="https://create.uw.edu"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            CREATE.uw.edu
-          </a>
+          <TextLink href="https://create.uw.edu">CREATE.uw.edu</TextLink>
           ).
         </Paragraph>
         <Paragraph>
@@ -117,13 +112,9 @@ export default function AboutPage() {
         </Paragraph>
         <Paragraph>
           Today, College Score is an open-source project. Want to contribute?{" "}
-          <a
-            href="https://github.com/collegescore/documentation"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <TextLink href="https://github.com/collegescore/documentation">
             Join Us
-          </a>
+          </TextLink>
           .
         </Paragraph>
       </AboutSection>

@@ -11,7 +11,6 @@ import {
   Checkbox,
   InputLabel,
   Select,
-  MenuItem,
   Slider,
   Divider,
   Paper,
@@ -148,16 +147,19 @@ export default function FilterSidebar({
 
       <Box component="form" noValidate>
         <FormControl fullWidth sx={{ mb: 2.5 }}>
-          <InputLabel id="sort-by-label">Sort By</InputLabel>
+          <InputLabel htmlFor="sort-by-select" shrink>
+            Sort By
+          </InputLabel>
           <Select
-            labelId="sort-by-label"
-            id="sort-by-select"
+            native
+            notched
             label="Sort By"
+            inputProps={{ id: "sort-by-select" }}
             value={pendingFilters.sort_by}
             onChange={(e) => handleChange("sort_by", e.target.value)}
           >
-            <MenuItem value="a11y_high_low">Accessibility High to Low</MenuItem>
-            <MenuItem value="alphabetical">Name: A to Z</MenuItem>
+            <option value="a11y_high_low">Accessibility High to Low</option>
+            <option value="alphabetical">Name: A to Z</option>
           </Select>
         </FormControl>
 
@@ -188,57 +190,65 @@ export default function FilterSidebar({
             />
           )}
           sx={{ mb: 2.5 }}
-          aria-label="Filter by state abbreviation"
         />
 
         <FormControl fullWidth sx={{ mb: 2.5 }}>
-          <InputLabel id="school-type-label">Institution Type</InputLabel>
+          <InputLabel htmlFor="school-type-select" shrink>
+            Institution Type
+          </InputLabel>
           <Select
-            labelId="school-type-label"
-            id="school-type-select"
+            native
+            notched
             label="Institution Type"
+            inputProps={{ id: "school-type-select" }}
             value={pendingFilters.school_type}
             onChange={(e) => handleChange("school_type", e.target.value)}
           >
-            <MenuItem value="">All types</MenuItem>
-            <MenuItem value="4-year">4-year</MenuItem>
-            <MenuItem value="2-year">2-year</MenuItem>
-            <MenuItem value="Certificate">Certificate</MenuItem>
-            <MenuItem value="Graduate">Graduate</MenuItem>
+            <option value="">All types</option>
+            <option value="4-year">4-year</option>
+            <option value="2-year">2-year</option>
+            <option value="Certificate">Certificate</option>
+            <option value="Graduate">Graduate</option>
           </Select>
         </FormControl>
 
         <FormControl fullWidth sx={{ mb: 2.5 }}>
-          <InputLabel id="school-ownership-label">Control</InputLabel>
+          <InputLabel htmlFor="school-ownership-select" shrink>
+            Control
+          </InputLabel>
           <Select
-            labelId="school-ownership-label"
-            id="school-ownership-select"
+            native
+            notched
             label="Control"
+            inputProps={{ id: "school-ownership-select" }}
             value={pendingFilters.school_ownership}
             onChange={(e) => handleChange("school_ownership", e.target.value)}
           >
-            <MenuItem value="">All</MenuItem>
-            <MenuItem value="Public">Public</MenuItem>
-            <MenuItem value="Private nonprofit">Private nonprofit</MenuItem>
-            <MenuItem value="Private for-profit">Private for-profit</MenuItem>
+            <option value="">All</option>
+            <option value="Public">Public</option>
+            <option value="Private nonprofit">Private nonprofit</option>
+            <option value="Private for-profit">Private for-profit</option>
           </Select>
         </FormControl>
 
         <FormControl fullWidth sx={{ mb: 2.5 }}>
-          <InputLabel id="campus-size-label">Campus Size</InputLabel>
+          <InputLabel htmlFor="campus-size-select" shrink>
+            Campus Size
+          </InputLabel>
           <Select
-            labelId="campus-size-label"
-            id="campus-size-select"
+            native
+            notched
             label="Campus Size"
+            inputProps={{ id: "campus-size-select" }}
             value={pendingFilters.campus_size}
             onChange={(e) => handleChange("campus_size", e.target.value)}
           >
-            <MenuItem value="">Any size</MenuItem>
-            <MenuItem value="very_small">Very small (under 1,500)</MenuItem>
-            <MenuItem value="small">Small (1,500–5,000)</MenuItem>
-            <MenuItem value="medium">Medium (5,000–15,000)</MenuItem>
-            <MenuItem value="large">Large (15,000–25,000)</MenuItem>
-            <MenuItem value="very_large">Very large (25,000+)</MenuItem>
+            <option value="">Any size</option>
+            <option value="very_small">Very small (under 1,500)</option>
+            <option value="small">Small (1,500–5,000)</option>
+            <option value="medium">Medium (5,000–15,000)</option>
+            <option value="large">Large (15,000–25,000)</option>
+            <option value="very_large">Very large (25,000+)</option>
           </Select>
         </FormControl>
 
@@ -472,6 +482,7 @@ export default function FilterSidebar({
             marks
             valueLabelDisplay="auto"
             aria-labelledby="min-a11y-label"
+            getAriaValueText={(v) => (v === 0 ? "Any score" : `${v} out of 5`)}
             onChange={(_, val) =>
               handleChange("min_a11y", Array.isArray(val) ? val[0] : val)
             }
@@ -494,6 +505,7 @@ export default function FilterSidebar({
             marks
             valueLabelDisplay="auto"
             aria-labelledby="min-safety-label"
+            getAriaValueText={(v) => (v === 0 ? "Any score" : `${v} out of 5`)}
             onChange={(_, val) =>
               handleChange("min_safety", Array.isArray(val) ? val[0] : val)
             }
@@ -516,6 +528,7 @@ export default function FilterSidebar({
             marks
             valueLabelDisplay="auto"
             aria-labelledby="min-inclusivity-label"
+            getAriaValueText={(v) => (v === 0 ? "Any score" : `${v} out of 5`)}
             onChange={(_, val) =>
               handleChange("min_inclusivity", Array.isArray(val) ? val[0] : val)
             }
