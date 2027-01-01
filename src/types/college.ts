@@ -252,6 +252,7 @@ export interface College {
   parent_slug?: string | null;
   parent_college?: CollegeReference | null;
   child_colleges?: CollegeReference[];
+  inst_url?: string | null; // Its website, often without "https://"
   university_type?: string; // e.g., "Public Research University"
   brand_color?: string; // Hex color for university branding
   dcc?: boolean | null; // Top-level Disability Cultural Center flag

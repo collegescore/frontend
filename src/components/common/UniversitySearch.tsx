@@ -215,7 +215,7 @@ export const UniversitySearch = ({
             placeholder={
               size === "small"
                 ? "Find a college"
-                : "Search by school name or location"
+                : "Search by name, state or website"
             }
             error={invalid}
             inputProps={{
@@ -225,7 +225,10 @@ export const UniversitySearch = ({
               // or this label when the search box is used on its own
               ...(labelledBy
                 ? { "aria-labelledby": labelledBy }
-                : { "aria-label": "Search for a college by name or location" }),
+                : {
+                    "aria-label":
+                      "Search for a college by name, city, state or website",
+                  }),
               "aria-describedby": describedBy,
               "aria-required": required || undefined,
               "aria-invalid": invalid || undefined,
