@@ -21,7 +21,9 @@ vi.mock("@/lib/supabaseClient", () => ({
   },
 }));
 vi.mock("@/config/flag", () => ({ FEATURE_FLAGS: { isSearchEnabled: true } }));
-const hero = vi.hoisted(() => ({ search: (text: string) => void text }));
+const hero = vi.hoisted(() => ({
+  search: undefined as ((text: string) => void) | undefined,
+}));
 vi.mock("@/components/search/Hero", () => ({
   default: ({ onSearch }: { onSearch: (text: string) => void }) => {
     hero.search = onSearch;
@@ -246,7 +248,7 @@ it.each([
   fetchMock.mockResolvedValue(
     Response.json([...Array(matches)].map((_, i) => ({ slug: `m${i}` }))),
   );
-  hero.search("seattle");
+  hero.search?.("seattle");
   await waitFor(() => expect(router.push).toHaveBeenCalledTimes(1));
   expect(router.push.mock.calls[0][0]).toBe(path);
   const asked = new URL(fetchMock.mock.calls[0][0]).searchParams;
