@@ -7,10 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "lint:md": "markdownlint-cli2",
     "format:check": "prettier --check 'src/**/*.{js,jsx,ts,tsx,css,md}'",
     "format:fix": "prettier --write 'src/**/*.{js,jsx,ts,tsx,css,md}'",
     "type-check": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "test:a11y": "playwright test"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
@@ -28,6 +30,8 @@
     "react-dom": "19.2.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.2",
@@ -39,7 +43,9 @@
     "axe-core": "^4.14.1",
     "eslint": "^9",
     "eslint-config-next": "16.1.4",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
     "jsdom": "^26.1.0",
+    "markdownlint-cli2": "^0.25.0",
     "prettier": "^3.8.1",
     "tailwindcss": "^4",
     "typescript": "^5",

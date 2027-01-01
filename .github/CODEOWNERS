@@ -1,0 +1,13 @@
+# Require maintainer review on accessibility governance, CI, theme, and shared layout/components
+/ACCESSIBILITY.md @jmankoff
+/CONTRIBUTING.md @jmankoff
+/CODE_OF_CONDUCT.md @jmankoff
+/.github/ @jmankoff
+/eslint.config.mjs @jmankoff
+/playwright.config.ts @jmankoff
+/e2e/ @jmankoff
+/src/theme.ts @jmankoff
+/src/test/ @jmankoff
+/src/components/layout/ @jmankoff
+/src/components/common/ @jmankoff
+/src/app/accessibility/ @jmankoff

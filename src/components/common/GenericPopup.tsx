@@ -28,6 +28,8 @@ const GenericPopup = ({
     <Dialog
       open={open}
       onClose={onClose}
+      aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-description`}
       PaperProps={{ sx: { borderRadius: 3, p: 2, position: "relative" } }}
     >
       <IconButton

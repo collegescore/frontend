@@ -1,5 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import AccessibilityPage, {
+  metadata as accessibilityMetadata,
+} from "@/app/accessibility/page";
 import PrivacyPage, { metadata as privacyMetadata } from "@/app/privacy/page";
 import TermsPage, { metadata as termsMetadata } from "@/app/terms/page";
 import Footer from "@/components/layout/footer";
@@ -7,6 +10,12 @@ import { SITE } from "@/config/site";
 import { axeViolations } from "@/test/axe";
 
 describe.each([
+  [
+    "Accessibility Statement",
+    AccessibilityPage,
+    accessibilityMetadata,
+    "UW CREATE",
+  ],
   ["Privacy Policy", PrivacyPage, privacyMetadata, "UW CREATE"],
   ["Terms of Use", TermsPage, termsMetadata, "University of Washington"],
 ])("%s", (title, Page, metadata, organization) => {
@@ -74,10 +83,11 @@ it("has everything Google requires about Google user data", () => {
   );
 });
 
-it("links to both pages from the footer", async () => {
+it("links to accessibility and legal pages from the footer", async () => {
   const { container } = render(<Footer />);
   const href = (name: string) =>
     screen.getByRole("link", { name }).getAttribute("href");
+  expect(href("Accessibility")).toBe("/accessibility");
   expect(href("Privacy")).toBe("/privacy");
   expect(href("Terms")).toBe("/terms");
   expect(await axeViolations(container)).toEqual([]);
