@@ -52,8 +52,9 @@ export default function PrivacyPage() {
               disability, and LGBTQ+ identity.
             </>,
             <>
-              <strong>Saved Colleges:</strong> If you save favorates, your choices are associated with your account. Remove a college
-              at any time on your <TextLink href="/saved">Saved</TextLink> page.
+              <strong>Saved Colleges:</strong> If you save favorates, your
+              choices are associated with your account. Remove a college at any
+              time on your <TextLink href="/saved">Saved</TextLink> page.
             </>,
             <>
               <strong>Your requests to update a college:</strong> if you work at

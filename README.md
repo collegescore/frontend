@@ -16,16 +16,16 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Scripts
 
-| Command | Purpose |
-| :--- | :--- |
-| `npm run dev` | Start local Next.js dev server |
-| `npm run build` | Build production bundle |
-| `npm run lint` | Run ESLint (including `eslint-plugin-jsx-a11y`) |
-| `npm run lint:md` | Lint Markdown documentation for accessible structure |
-| `npm run format:check` | Check Prettier formatting |
-| `npm run type-check` | Run TypeScript type checker |
-| `npm test` | Run Vitest unit & component `axe-core` tests |
-| `npm run test:a11y` | Run Playwright + `@axe-core/playwright` browser accessibility tests |
+| Command                | Purpose                                                             |
+| :--------------------- | :------------------------------------------------------------------ |
+| `npm run dev`          | Start local Next.js dev server                                      |
+| `npm run build`        | Build production bundle                                             |
+| `npm run lint`         | Run ESLint (including `eslint-plugin-jsx-a11y`)                     |
+| `npm run lint:md`      | Lint Markdown documentation for accessible structure                |
+| `npm run format:check` | Check Prettier formatting                                           |
+| `npm run type-check`   | Run TypeScript type checker                                         |
+| `npm test`             | Run Vitest unit & component `axe-core` tests                        |
+| `npm run test:a11y`    | Run Playwright + `@axe-core/playwright` browser accessibility tests |
 
 ## Accessibility
 
