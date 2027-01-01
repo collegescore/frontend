@@ -3,9 +3,14 @@ import { Container, Typography, Box } from "@mui/material";
 import { UniversitySearch } from "../common/UniversitySearch";
 import Subtitle from "../common/Subtitle";
 import { useRouter } from "next/navigation";
+import { FEATURE_FLAGS } from "@/config/flag";
+import { useCollegeSearch } from "@/lib/useCollegeSearch";
 
 const HeroSection = () => {
   const router = useRouter();
+  const search = useCollegeSearch((text) =>
+    router.push(`/search?${new URLSearchParams({ q: text })}`),
+  );
 
   return (
     <Section id="hero-section">
@@ -40,6 +45,7 @@ const HeroSection = () => {
           onSelect={(college) => {
             if (college) router.push(`/colleges/${college.slug}`);
           }}
+          onSearch={FEATURE_FLAGS.isSearchEnabled ? search : undefined}
           width="80%"
         />
       </Container>

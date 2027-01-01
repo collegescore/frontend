@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   Autocomplete,
   TextField,
@@ -18,6 +18,8 @@ import debounce from "lodash/debounce";
 
 interface UniversitySearchProps {
   onSelect?: (college: College | null) => void;
+  // Return was pressed without choosing a college from the list
+  onSearch?: (text: string) => void;
   // width of search bar is adjustable, parent component can decide how wide the search bar should be.
   width?: string | number;
   // allow for a default value to be passed in, for example in the review form if the user has already
@@ -39,6 +41,7 @@ interface UniversitySearchProps {
 
 export const UniversitySearch = ({
   onSelect,
+  onSearch,
   width = "100%",
   value: controlledValue = null,
   labelledBy,
@@ -52,6 +55,21 @@ export const UniversitySearch = ({
   );
   const [loading, setLoading] = useState(false);
   const [inputValue, setInputValue] = useState("");
+  const [open, setOpen] = useState(false);
+  // Only the arrow keys count, not a mouse that happens to be over the list
+  const choseWithKeys = useRef(false);
+
+  const handleKeyDown = (
+    event: React.KeyboardEvent & { defaultMuiPrevented?: boolean },
+  ) => {
+    const text = inputValue.trim();
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    if (!onSearch || !text || (open && choseWithKeys.current)) return;
+    event.preventDefault();
+    event.defaultMuiPrevented = true;
+    setOpen(false);
+    onSearch(text);
+  };
 
   // Memoized debounced search to avoid unnecessary re-renders and API calls
   const performDatabaseCollegeSearch = useMemo(
@@ -88,6 +106,16 @@ export const UniversitySearch = ({
       <Autocomplete
         // Determine source based on flag
         options={FEATURE_FLAGS.allowSearchAllSchools ? options : V0_COLLEGES}
+        open={open}
+        onOpen={() => setOpen(true)}
+        onClose={() => {
+          choseWithKeys.current = false;
+          setOpen(false);
+        }}
+        onHighlightChange={(_event, option, reason) => {
+          choseWithKeys.current = !!option && reason === "keyboard";
+        }}
+        onKeyDown={handleKeyDown}
         loading={loading}
         loadingText="Searching colleges..."
         value={controlledValue}
@@ -144,6 +172,7 @@ export const UniversitySearch = ({
             error={invalid}
             inputProps={{
               ...params.inputProps,
+              enterKeyHint: onSearch ? "search" : undefined,
               // ONE name for the input: the question above it (review form),
               // or this label when the search box is used on its own
               ...(labelledBy

@@ -29,14 +29,21 @@ import {
   MAX_COMPARE,
   parseCompareSlugs,
 } from "@/components/search/CompareData";
+import BasicButton from "@/components/common/BasicButton";
 import CollegeCard from "@/components/common/CollegeCard";
 import { College } from "@/types/college";
 import { SearchFilters } from "@/types/search_filters";
 import ScreenReaderAnnouncement from "@/components/common/ScreenReaderAnnouncement";
 import { filterColleges, getFilteredCollegesCount } from "@/lib/api";
 import { useColleges } from "@/lib/useColleges";
+import { useCollegeSearch } from "@/lib/useCollegeSearch";
 
 const PAGE_SIZE = 12;
+
+const NO_MATCHES = {
+  search: "No colleges match your search and filters.",
+  filters: "No colleges match your filters.",
+};
 
 const describeCount = (count: number) =>
   `${count.toLocaleString("en-US")} ${count === 1 ? "college" : "colleges"}`;
@@ -62,6 +69,7 @@ function SearchContent() {
   ]);
 
   // Parse URL params into a stable object, so that Compare clicks don't load the results again
+  const q = searchParams?.get("q")?.trim() || "";
   const sort_by = searchParams?.get("sort_by") || "a11y_high_low";
   const state = searchParams?.get("state") || "";
   const has_detailed_info = searchParams?.get("has_detailed_info") === "true";
@@ -156,8 +164,8 @@ function SearchContent() {
     setAnnouncement("");
     try {
       const [data, count] = await Promise.all([
-        filterColleges({ ...currentFilters, page, limit: PAGE_SIZE }),
-        getFilteredCollegesCount(currentFilters),
+        filterColleges({ ...currentFilters, q, page, limit: PAGE_SIZE }),
+        getFilteredCollegesCount({ ...currentFilters, q }),
       ]);
       // Someone may have moved on to another page or filter by now
       if (request !== latestRequest.current) return;
@@ -165,7 +173,7 @@ function SearchContent() {
       setTotal(count);
       setAnnouncement(
         count === 0
-          ? "No colleges match your filters."
+          ? NO_MATCHES[q ? "search" : "filters"]
           : `${describeCount(count)}. Page ${page} of ${Math.ceil(count / PAGE_SIZE)} loaded.`,
       );
     } catch (error) {
@@ -178,7 +186,7 @@ function SearchContent() {
     } finally {
       if (request === latestRequest.current) setLoading(false);
     }
-  }, [currentFilters, page]);
+  }, [currentFilters, q, page]);
 
   useEffect(() => {
     if (!FEATURE_FLAGS.isSearchEnabled) return;
@@ -190,11 +198,24 @@ function SearchContent() {
     Object.entries(newFilters).forEach(([key, value]) => {
       if (value) params.set(key, value.toString());
     });
+    if (q) params.set("q", q);
     // The address is newer than searchParams just after a Compare click
     const compare = new URLSearchParams(window.location.search).get("compare");
     if (compare) params.set("compare", compare);
     router.push(`/search?${params.toString()}`, { scroll: false });
   };
+
+  // Looks for the words in every college, and keeps the filters. Empty clears it.
+  const handleSearch = (text: string) => {
+    const params = new URLSearchParams(window.location.search);
+    if (text) params.set("q", text);
+    else params.delete("q");
+    params.delete("page");
+    router.push(`/search?${params.toString()}`, { scroll: false });
+    resultsHeadingRef.current?.focus();
+  };
+
+  const openOrShowAll = useCollegeSearch(handleSearch);
 
   const handlePageChange = (_event: unknown, newPage: number) => {
     const params = new URLSearchParams(searchParams?.toString());
@@ -283,7 +304,10 @@ function SearchContent() {
         },
       }}
     >
-      <SearchHero onSearchSelect={handleSearchSelect} />
+      <SearchHero
+        onSearchSelect={handleSearchSelect}
+        onSearch={openOrShowAll}
+      />
 
       {/* Direct Search Results Section */}
       {searchResultsFull.length > 0 && (
@@ -374,8 +398,16 @@ function SearchContent() {
               ? "Loading colleges…"
               : error
                 ? "Colleges could not be loaded"
-                : describeCount(total)}
+                : `${describeCount(total)}${q ? ` for “${q}”` : ""}`}
           </Typography>
+          {q && (
+            <BasicButton
+              text="Clear search"
+              variant="outlined"
+              onClick={() => handleSearch("")}
+              sx={{ mb: 2 }}
+            />
+          )}
           {loading ? (
             <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
               <CircularProgress color="primary" aria-label="Loading colleges" />
@@ -386,7 +418,7 @@ function SearchContent() {
             </Typography>
           ) : colleges.length === 0 ? (
             <Typography textAlign="center">
-              No colleges match your filters.
+              {NO_MATCHES[q ? "search" : "filters"]}
             </Typography>
           ) : (
             <Grid
