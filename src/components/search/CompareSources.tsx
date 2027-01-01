@@ -1,12 +1,13 @@
 import { Box, Typography } from "@mui/material";
 import { formatMonth, isOld } from "@/components/college/SourceNote";
+import TextLink from "@/components/common/TextLink";
 import type { CollegeSources } from "@/types/college";
 import type { CompareCollege } from "./CompareData";
 
 const SOURCES: {
   key: keyof CollegeSources;
   /** What came from it, and how to introduce its date */
-  text: string;
+  text: React.ReactNode;
   /** Whether the table can show anything from this source for a college */
   isUsed: (college: CompareCollege) => boolean;
   note?: string;
@@ -41,6 +42,19 @@ const SOURCES: {
           (field === "accommodations_provided" && c.accommodations !== null) ||
           (field.startsWith("dso_") && c.has_disability_services !== null),
       ),
+  },
+  {
+    key: "thinkcollege",
+    text: (
+      <>
+        Programs for students with intellectual disabilities are from{" "}
+        <TextLink href="https://thinkcollege.net/college-search">
+          Think College
+        </TextLink>
+        , last checked in
+      </>
+    ),
+    isUsed: (c) => c.id_programs !== null,
   },
   {
     key: "college",

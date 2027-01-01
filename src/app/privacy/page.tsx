@@ -52,6 +52,11 @@ export default function PrivacyPage() {
               disability, and LGBTQ+ identity.
             </>,
             <>
+              <strong>Colleges you save:</strong> which colleges you save, and
+              when. Nobody else can see your list on this site. Remove a college
+              at any time on your <TextLink href="/saved">Saved</TextLink> page.
+            </>,
+            <>
               <strong>Your requests to update a college:</strong> if you work at
               a college and ask to update its information, your role, your email
               address, and any note you add. We also keep every update you make
@@ -205,8 +210,8 @@ export default function PrivacyPage() {
             <>
               Delete your account by emailing {contact} from the address you
               signed up with. We will delete your account, your Google details,
-              and all your reviews. Combined results that have already been
-              published may still reflect them.
+              your saved colleges, and all your reviews. Combined results that
+              have already been published may still reflect them.
             </>,
             <>Leave the mailing list at any time by emailing {contact}.</>,
           ]}

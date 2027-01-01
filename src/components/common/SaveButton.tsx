@@ -1,0 +1,108 @@
+"use client";
+
+import { useState } from "react";
+import { Alert, Portal, Snackbar } from "@mui/material";
+import FavoriteIcon from "@mui/icons-material/Favorite";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import BasicButton from "./BasicButton";
+import TextLink from "./TextLink";
+import { rememberReturnPath } from "@/lib/returnPath";
+import { saveCollege, useSavedColleges } from "@/lib/savedColleges";
+import type { SavedCollege } from "@/types/college";
+
+interface SaveButtonProps {
+  college: SavedCollege;
+  size?: "small" | "medium";
+}
+
+/** Saves a college to the signed-in person's own list. Others are asked to sign in. */
+export default function SaveButton({
+  college,
+  size = "medium",
+}: SaveButtonProps) {
+  const { status, colleges } = useSavedColleges();
+  const [isBusy, setIsBusy] = useState(false);
+  const [result, setResult] = useState<"saved" | "removed" | string>("");
+  const isSaved = colleges.some((c) => c.slug === college.slug);
+  const { slug, name, city, state } = college;
+
+  const look = {
+    variant: "outlined" as const,
+    sx: size === "small" ? { fontSize: "0.875rem", px: 1, py: 0.4 } : {},
+  };
+
+  if (status === "signed-out") {
+    return (
+      <BasicButton
+        {...look}
+        text="Save"
+        href="/login"
+        ariaLabel={`Save ${name} (sign in first)`}
+        startIcon={<FavoriteBorderIcon aria-hidden="true" />}
+        onClick={() =>
+          rememberReturnPath(window.location.pathname + window.location.search)
+        }
+      />
+    );
+  }
+
+  const handleClick = async () => {
+    if (isBusy) return;
+    setIsBusy(true);
+    setResult("");
+    try {
+      await saveCollege({ slug, name, city, state }, !isSaved);
+      setResult(isSaved ? "removed" : "saved");
+    } catch (err) {
+      setResult(err instanceof Error ? err.message : "Please try again.");
+    } finally {
+      setIsBusy(false);
+    }
+  };
+  const worked = result === "saved" || result === "removed";
+
+  return (
+    <>
+      <BasicButton
+        {...look}
+        text={isSaved ? "Saved" : "Save"}
+        ariaLabel={
+          isSaved ? `Saved ${name}. Select to remove it.` : `Save ${name}`
+        }
+        disabled={status === "loading"}
+        startIcon={
+          isSaved ? (
+            <FavoriteIcon aria-hidden="true" />
+          ) : (
+            <FavoriteBorderIcon aria-hidden="true" />
+          )
+        }
+        onClick={handleClick}
+      />
+      {/* Cards cut off anything that is placed over them, so this goes outside */}
+      <Portal>
+        <Snackbar
+          open={!!result}
+          autoHideDuration={8000}
+          onClose={(_event, reason) => reason !== "clickaway" && setResult("")}
+        >
+          <Alert
+            severity={worked ? "success" : "error"}
+            onClose={() => setResult("")}
+          >
+            {result === "saved" ? (
+              <>
+                {name} is saved.{" "}
+                <TextLink href="/saved">See your saved colleges</TextLink>
+              </>
+            ) : result === "removed" ? (
+              `${name} is no longer saved.`
+            ) : (
+              `${name} could not be changed. ${result}`
+            )}
+          </Alert>
+        </Snackbar>
+      </Portal>
+    </>
+  );
+}

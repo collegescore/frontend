@@ -11,7 +11,15 @@ vi.mock("next/navigation", () => ({
   useRouter: () => router,
   useSearchParams: () => new URLSearchParams(address.query),
 }));
-vi.mock("@/lib/supabaseClient", () => ({ supabase: {} }));
+vi.mock("@/lib/supabaseClient", () => ({
+  supabase: {
+    auth: {
+      onAuthStateChange: () => ({
+        data: { subscription: { unsubscribe: () => {} } },
+      }),
+    },
+  },
+}));
 vi.mock("@/config/flag", () => ({ FEATURE_FLAGS: { isSearchEnabled: true } }));
 vi.mock("@/components/search/Hero", () => ({ default: () => null }));
 

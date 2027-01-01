@@ -118,6 +118,14 @@ const Footer = () => {
                 </MuiLink>
                 <MuiLink
                   component={NextLink}
+                  href="/resources"
+                  color="inherit"
+                  underline="hover"
+                >
+                  Resources
+                </MuiLink>
+                <MuiLink
+                  component={NextLink}
                   href="/accessibility"
                   color="inherit"
                   underline="hover"

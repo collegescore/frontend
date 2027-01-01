@@ -13,6 +13,8 @@ const PUBLIC_ROUTES = [
   { name: "Home", path: "/" },
   { name: "About", path: "/about" },
   { name: "Login", path: "/login" },
+  { name: "Resources", path: "/resources" },
+  { name: "Saved Colleges", path: "/saved" },
   { name: "Accessibility Statement", path: "/accessibility" },
   { name: "Privacy Policy", path: "/privacy" },
   { name: "Terms of Use", path: "/terms" },

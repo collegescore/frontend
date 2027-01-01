@@ -93,6 +93,28 @@ export interface CollegeSources {
   census?: { checked_at: string };
   cedar?: CedarSource;
   college?: { checked_at: string }; // The college's own latest update
+  ctp?: { checked_at: string; url: string }; // Approved for federal student aid
+  ihea?: {
+    checked_at: string;
+    url: string; // The program's own page
+    program: string;
+    status: "accredited" | "candidate";
+  };
+  thinkcollege?: {
+    checked_at: string;
+    url: string;
+    programs: IdProgram[];
+  };
+}
+
+/** A program for students with intellectual disabilities, from Think College */
+export interface IdProgram {
+  name: string;
+  url: string; // Its page on Think College
+  website: string | null; // Its own site
+  housing: boolean;
+  financial_aid: boolean;
+  campuses: { slug: string; name: string }[]; // Where it is, if not the main campus
 }
 
 export interface UniversitySummary {
@@ -159,7 +181,11 @@ export interface College {
   min_reviews_for_identity_group?: number;
   accessibility_info?: AccessibilityInfo; // Accessibility info from CeDaR and other sources
   sources?: CollegeSources;
+  cedar_url?: string | null; // The college's own page on CeDaR
   university_summary?: UniversitySummary; // Campus overview info from College Scorecard
   category_rating_averages?: Record<string, CategoryRatingAverage>; // Per-category rating averages with contributor counts
   identity_summary?: IdentitySummary | null; // College-level reviewer identity totals (min group threshold enforced server-side)
 }
+
+/** What a list of saved colleges shows */
+export type SavedCollege = Pick<College, "slug" | "name" | "city" | "state">;

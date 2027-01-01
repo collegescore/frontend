@@ -4,6 +4,7 @@ import BasicButton from "./BasicButton";
 import { College } from "@/types/college";
 import RatingsSection from "./RatingsSection";
 import AddReviewButton from "./AddReviewButton";
+import SaveButton from "./SaveButton";
 import { FEATURE_FLAGS } from "@/config/flag";
 
 type CollegeCardProps = {
@@ -143,7 +144,16 @@ const CollegeCard = (props: CollegeCardProps) => {
           )}
 
           {variant === "card" ? (
-            <Box sx={{ display: "flex", gap: 1, ml: "auto" }}>
+            <Box
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "flex-end",
+                gap: 1,
+                ml: "auto",
+              }}
+            >
+              <SaveButton college={college} size="small" />
               {onCompareToggle && (
                 <BasicButton
                   text={isSelected ? "✓ Compare" : "+ Compare"}
@@ -173,14 +183,12 @@ const CollegeCard = (props: CollegeCardProps) => {
           ) : (
             <>
               <AddReviewButton schoolSlug={college.slug} />
-              {FEATURE_FLAGS.isCedarLinked && (
+              <SaveButton college={college} />
+              {FEATURE_FLAGS.isCedarLinked && college.cedar_url && (
                 <BasicButton
                   color="secondary"
                   text="CeDaR"
-                  href={`https://www.cedardatabase.org/institution/${college.name
-                    .toLowerCase()
-                    .trim()
-                    .replace(/\s+/g, "-")}`}
+                  href={college.cedar_url}
                 />
               )}
             </>
