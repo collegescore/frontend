@@ -4,6 +4,7 @@ import { use, useState, useEffect, useCallback } from "react";
 import ReviewCard from "@/components/college/ReviewCard";
 import ReviewFilters from "@/components/college/ReviewFilters";
 import {
+  Alert,
   Box,
   Container,
   Grid,
@@ -128,6 +129,15 @@ export default function CollegeSlugPage({
         <Container id="{slug}-page" sx={{ mt: 4, mb: 6 }}>
           {/**Hero version of the college card from the search page */}
           <CollegeCard variant="hero" college={college} />
+
+          {college.university_type === "Department / Graduate School" && (
+            <Alert severity="info" sx={{ my: 2 }}>
+              <strong>Department / Graduate School listing:</strong> The
+              accessibility information and reviews on this page apply only to{" "}
+              <strong>{college.name}</strong>, not necessarily to the entire
+              university.
+            </Alert>
+          )}
 
           {/**University Summary Section (Campus Overview) */}
           <UniversitySummarySection

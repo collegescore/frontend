@@ -17,6 +17,7 @@ import type { SxProps, Theme } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import StarIcon from "@mui/icons-material/Star";
 import NextLink from "next/link";
+import CompareSources from "./CompareSources";
 import type {
   AccessibilityCategory,
   CategoryRating,
@@ -845,6 +846,7 @@ export default function CompareTable({
           ))}
         </Table>
       </TableContainer>
+      <CompareSources colleges={colleges} />
     </>
   );
 }

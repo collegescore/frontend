@@ -62,6 +62,17 @@ export interface AccessibilityInfo {
   has_deaf_culture_center?: boolean;
   has_disability_studies_program?: boolean;
   has_asl_program?: boolean;
+  has_deaf_studies_program?: boolean;
+  has_braille_courses?: boolean;
+  has_autism_program?: boolean;
+  has_deaf_hoh_program?: boolean;
+  has_intellectual_disability_program?: boolean;
+  has_ld_adhd_program?: boolean;
+  has_disability_coaching?: boolean;
+  has_disability_tutoring?: boolean;
+  has_disability_testing?: boolean;
+  specialized_programs?: string[];
+  disability_services?: string[];
   accommodations_provided?: string[];
   campus_accessibility_notes?: string;
   counseling_services?: string;

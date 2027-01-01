@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { axeViolations } from "@/test/axe";
 import AccessibilityInfoSection from "./AccessibilityInfoSection";
 import CityOverviewSection from "./CityOverviewSection";
+import { isOld } from "./SourceNote";
 import UniversitySummarySection from "./UniversitySummarySection";
 
 const source = {
@@ -48,6 +49,49 @@ describe("the age of CeDaR details", () => {
     );
     expect(container.textContent).not.toContain("CeDaR");
   });
+});
+
+describe("the warning beside old contact details", () => {
+  const info = {
+    dso_phone: "1",
+    dso_email: "a@b.edu",
+    dso_url: "https://b.edu",
+  };
+  const show = (checked_at: string) =>
+    render(
+      <AccessibilityInfoSection
+        info={info}
+        cedarSource={{ ...source, checked_at }}
+      />,
+    );
+
+  it("names only the details from CeDaR, and is read with their links", async () => {
+    const { container } = show("2019-01-01T12:00:00+00:00");
+    const warning = screen.getByText(
+      /the phone number and email address below/,
+    );
+    expect(warning.textContent).toBe(
+      "May be out of date: the phone number and email address below were last checked in January 2019.",
+    );
+    const describedBy = (name: RegExp) =>
+      screen.getByRole("link", { name }).getAttribute("aria-describedby");
+    expect(describedBy(/^1$/)).toBe(warning.id);
+    expect(describedBy(/a@b.edu/)).toBe(warning.id);
+    expect(describedBy(/Disability Services Office/)).toBeNull();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("is left out for recent details", () => {
+    const { container } = show(new Date().toISOString());
+    expect(container.textContent).not.toContain("May be out of date");
+  });
+});
+
+it("counts details as old after three years", () => {
+  const now = new Date("2027-01-01T00:00:00Z");
+  expect(isOld("2024-01-01T00:00:00Z", now)).toBe(true);
+  expect(isOld("2024-01-02T00:00:00Z", now)).toBe(false);
+  expect(isOld(undefined, now)).toBe(false);
 });
 
 describe.each([

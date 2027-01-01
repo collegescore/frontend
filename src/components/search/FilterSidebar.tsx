@@ -33,6 +33,15 @@ const DEFAULT_FILTERS: SearchFilters = {
   has_deaf_culture_center: false,
   has_asl_program: false,
   has_disability_studies_program: false,
+  has_deaf_studies_program: false,
+  has_braille_courses: false,
+  has_autism_program: false,
+  has_deaf_hoh_program: false,
+  has_intellectual_disability_program: false,
+  has_ld_adhd_program: false,
+  has_disability_coaching: false,
+  has_disability_tutoring: false,
+  has_disability_testing: false,
   min_a11y: 0,
   min_safety: 0,
   min_inclusivity: 0,
@@ -245,6 +254,136 @@ export default function FilterSidebar({
                 />
               }
               label="Disability Studies program"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_deaf_studies_program}
+                  onChange={(e) =>
+                    handleChange("has_deaf_studies_program", e.target.checked)
+                  }
+                />
+              }
+              label="Deaf Studies courses / program"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_braille_courses}
+                  onChange={(e) =>
+                    handleChange("has_braille_courses", e.target.checked)
+                  }
+                />
+              }
+              label="Braille courses"
+            />
+          </FormGroup>
+        </Box>
+
+        <Divider sx={{ my: 2.5 }} />
+
+        <Box component="fieldset" sx={{ border: "none", p: 0, m: 0 }}>
+          <Typography
+            component="legend"
+            variant="subtitle2"
+            sx={{ mb: 1, fontWeight: 600 }}
+          >
+            Specialized Programs
+          </Typography>
+          <FormGroup>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_autism_program}
+                  onChange={(e) =>
+                    handleChange("has_autism_program", e.target.checked)
+                  }
+                />
+              }
+              label="Autism programs / courses"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_deaf_hoh_program}
+                  onChange={(e) =>
+                    handleChange("has_deaf_hoh_program", e.target.checked)
+                  }
+                />
+              }
+              label="Deaf / Hard of Hearing programs"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_intellectual_disability_program}
+                  onChange={(e) =>
+                    handleChange(
+                      "has_intellectual_disability_program",
+                      e.target.checked,
+                    )
+                  }
+                />
+              }
+              label="Intellectual disability programs"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_ld_adhd_program}
+                  onChange={(e) =>
+                    handleChange("has_ld_adhd_program", e.target.checked)
+                  }
+                />
+              }
+              label="Learning disability / ADHD programs"
+            />
+          </FormGroup>
+        </Box>
+
+        <Divider sx={{ my: 2.5 }} />
+
+        <Box component="fieldset" sx={{ border: "none", p: 0, m: 0 }}>
+          <Typography
+            component="legend"
+            variant="subtitle2"
+            sx={{ mb: 1, fontWeight: 600 }}
+          >
+            Disability Support Services
+          </Typography>
+          <FormGroup>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_disability_coaching}
+                  onChange={(e) =>
+                    handleChange("has_disability_coaching", e.target.checked)
+                  }
+                />
+              }
+              label="Disability coaching services"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_disability_tutoring}
+                  onChange={(e) =>
+                    handleChange("has_disability_tutoring", e.target.checked)
+                  }
+                />
+              }
+              label="Disability-specific tutoring"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_disability_testing}
+                  onChange={(e) =>
+                    handleChange("has_disability_testing", e.target.checked)
+                  }
+                />
+              }
+              label="Diagnostic / documentation testing"
             />
           </FormGroup>
         </Box>

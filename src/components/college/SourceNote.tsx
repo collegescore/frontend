@@ -1,4 +1,5 @@
-import { Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
+import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import TextLink from "@/components/common/TextLink";
 import { AccessibilityInfo, CedarSource } from "@/types/college";
 
@@ -22,6 +23,15 @@ export const formatMonth = (date?: string) => {
     year: "numeric",
     timeZone: "UTC",
   });
+};
+
+const OLD_AFTER_YEARS = 3;
+
+/** Whether details from this date are old enough to warn people about */
+export const isOld = (date?: string, now = new Date()) => {
+  const limit = new Date(date ?? "");
+  limit.setUTCFullYear(limit.getUTCFullYear() + OLD_AFTER_YEARS);
+  return limit <= now; // False if there is no usable date
 };
 
 interface SourceNoteProps {
@@ -48,6 +58,51 @@ export default function SourceNote({
       {what} is from {url ? <TextLink href={url}>{name}</TextLink> : name} and
       was <strong>last checked in {date}</strong>.{children}
     </Typography>
+  );
+}
+
+const CONTACT_LABELS = {
+  dso_phone: "phone number",
+  dso_email: "email address",
+  dso_url: "website",
+} as const;
+type ContactField = keyof typeof CONTACT_LABELS;
+
+/** The contact details shown that are from CeDaR and may be out of date */
+export const oldContactFields = (
+  info: AccessibilityInfo,
+  source?: CedarSource,
+): ContactField[] =>
+  source && isOld(source.checked_at)
+    ? (Object.keys(CONTACT_LABELS) as ContactField[]).filter(
+        (key) => info[key] && source.fields.includes(key),
+      )
+    : [];
+
+interface OldContactWarningProps {
+  id: string;
+  fields: ContactField[];
+  checkedAt: string;
+}
+
+/** Warns, right beside old contact details, that they may not work. */
+export function OldContactWarning({
+  id,
+  fields,
+  checkedAt,
+}: OldContactWarningProps) {
+  const names = new Intl.ListFormat("en-US").format(
+    fields.map((key) => CONTACT_LABELS[key]),
+  );
+  return (
+    <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1, mb: 2.5 }}>
+      <WarningAmberIcon aria-hidden="true" sx={{ color: "text.primary" }} />
+      <Typography id={id} sx={{ color: "text.primary" }}>
+        <strong>May be out of date:</strong> the {names} below{" "}
+        {fields.length === 1 ? "was" : "were"} last checked in{" "}
+        {formatMonth(checkedAt)}.
+      </Typography>
+    </Box>
   );
 }
 

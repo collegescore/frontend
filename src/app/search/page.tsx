@@ -69,6 +69,24 @@ function SearchContent() {
   const has_asl_program = searchParams?.get("has_asl_program") === "true";
   const has_disability_studies_program =
     searchParams?.get("has_disability_studies_program") === "true";
+  const has_deaf_studies_program =
+    searchParams?.get("has_deaf_studies_program") === "true";
+  const has_braille_courses =
+    searchParams?.get("has_braille_courses") === "true";
+  const has_autism_program =
+    searchParams?.get("has_autism_program") === "true";
+  const has_deaf_hoh_program =
+    searchParams?.get("has_deaf_hoh_program") === "true";
+  const has_intellectual_disability_program =
+    searchParams?.get("has_intellectual_disability_program") === "true";
+  const has_ld_adhd_program =
+    searchParams?.get("has_ld_adhd_program") === "true";
+  const has_disability_coaching =
+    searchParams?.get("has_disability_coaching") === "true";
+  const has_disability_tutoring =
+    searchParams?.get("has_disability_tutoring") === "true";
+  const has_disability_testing =
+    searchParams?.get("has_disability_testing") === "true";
   const min_a11y = Number(searchParams?.get("min_a11y")) || 0;
   const min_safety = Number(searchParams?.get("min_safety")) || 0;
   const min_inclusivity = Number(searchParams?.get("min_inclusivity")) || 0;
@@ -84,6 +102,15 @@ function SearchContent() {
       has_deaf_culture_center,
       has_asl_program,
       has_disability_studies_program,
+      has_deaf_studies_program,
+      has_braille_courses,
+      has_autism_program,
+      has_deaf_hoh_program,
+      has_intellectual_disability_program,
+      has_ld_adhd_program,
+      has_disability_coaching,
+      has_disability_tutoring,
+      has_disability_testing,
       min_a11y,
       min_safety,
       min_inclusivity,
@@ -99,6 +126,15 @@ function SearchContent() {
       has_deaf_culture_center,
       has_asl_program,
       has_disability_studies_program,
+      has_deaf_studies_program,
+      has_braille_courses,
+      has_autism_program,
+      has_deaf_hoh_program,
+      has_intellectual_disability_program,
+      has_ld_adhd_program,
+      has_disability_coaching,
+      has_disability_tutoring,
+      has_disability_testing,
       min_a11y,
       min_safety,
       min_inclusivity,

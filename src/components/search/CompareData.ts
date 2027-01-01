@@ -1,4 +1,4 @@
-import { College } from "@/types/college";
+import { College, CollegeSources } from "@/types/college";
 
 export const MAX_COMPARE = 3;
 
@@ -74,6 +74,9 @@ export interface CompareCollege {
   first_generation_pct: number | null;
   international_pct: number | null;
   completion_rate: number | null;
+
+  // Where the information came from, and when
+  sources?: CollegeSources;
 }
 
 function text(value: unknown): string {
@@ -377,5 +380,7 @@ export function toCompareCollege(college: College): CompareCollege {
     completion_rate:
       percentOrNull(pick("completion_rate", "graduation_rate")) ??
       findStat(campusSource, "completion", "graduation"),
+
+    sources: college.sources,
   };
 }
