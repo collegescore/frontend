@@ -10,7 +10,7 @@ jobs:
       - image: cimg/node:22.12 # matches the Node version from our documentation
     steps:
       - checkout
-      
+
       - node/install-packages:
           pkg-manager: npm
 
@@ -18,7 +18,7 @@ jobs:
       - run:
           name: Check Formatting
           command: npm run format:check
-      
+
       # Linting (ESLint)
       - run:
           name: Lint

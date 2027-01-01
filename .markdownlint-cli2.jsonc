@@ -5,15 +5,8 @@
     "default": true,
     "MD013": false,
     "MD033": false,
-    "MD041": false
+    "MD041": false,
   },
-  "globs": [
-    "*.md",
-    "docs/**/*.md",
-    ".github/**/*.md"
-  ],
-  "ignores": [
-    "node_modules/**",
-    ".next/**"
-  ]
+  "globs": ["*.md", "docs/**/*.md", ".github/**/*.md"],
+  "ignores": ["node_modules/**", ".next/**"],
 }

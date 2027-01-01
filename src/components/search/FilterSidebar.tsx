@@ -1,7 +1,7 @@
 "use client";
 
 import TextLink from "@/components/common/TextLink";
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Box,
   Typography,
@@ -48,34 +48,78 @@ const DEFAULT_FILTERS: SearchFilters = {
   min_inclusivity: 0,
 };
 
+// Several quick choices, or dragging a slider, make one search instead of many
+const APPLY_DELAY = 400;
+
 interface FilterSidebarProps {
   currentFilters: SearchFilters;
   onApply: (filters: SearchFilters) => void;
+  /** How many colleges match, or null while that is loading */
+  resultCount: number | null;
+  onShowResults: () => void;
 }
 
 export default function FilterSidebar({
   currentFilters,
   onApply,
+  resultCount,
+  onShowResults,
 }: FilterSidebarProps) {
-  /**
-   * We use 'pendingFilters' as a local staging state.
-   * This allows the user to make multiple changes (e.g., sliding sliders
-   * and picking a state) without triggering a backend API call on every click.
-   * The changes are only "committed" to the parent component when they click 'Apply'.
-   */
+  // What the controls show. The address catches up a moment later.
   const [pendingFilters, setPendingFilters] = useState(currentFilters);
-
-  // Sync internal pendingFilters if URL changes (e.g. browser back button)
+  const latest = useRef(currentFilters);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // The filters last applied, until the address has them too
+  const awaited = useRef("");
+  const applyRef = useRef(onApply);
   useEffect(() => {
+    applyRef.current = onApply;
+  }, [onApply]);
+
+  const show = (filters: SearchFilters) => {
+    latest.current = filters;
+    setPendingFilters(filters);
+  };
+
+  // Follow the address when it changes some other way, such as the Back button
+  useEffect(() => {
+    // An address from before the latest choice would undo that choice
+    if (timer.current) return;
+    if (awaited.current && awaited.current !== JSON.stringify(currentFilters))
+      return;
+    awaited.current = "";
+    latest.current = currentFilters;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is outside React
     setPendingFilters(currentFilters);
   }, [currentFilters]);
+
+  useEffect(() => {
+    const forget = () => {
+      clearTimeout(timer.current);
+      timer.current = undefined;
+      awaited.current = "";
+    };
+    window.addEventListener("popstate", forget);
+    return () => {
+      forget();
+      window.removeEventListener("popstate", forget);
+    };
+  }, []);
+
+  const apply = (filters: SearchFilters, delay: number) => {
+    show(filters);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      timer.current = undefined;
+      awaited.current = JSON.stringify(filters);
+      applyRef.current(filters);
+    }, delay);
+  };
 
   const handleChange = <K extends keyof SearchFilters>(
     field: K,
     value: SearchFilters[K],
-  ) => {
-    setPendingFilters((prev) => ({ ...prev, [field]: value }));
-  };
+  ) => apply({ ...latest.current, [field]: value }, APPLY_DELAY);
 
   return (
     <Paper
@@ -94,9 +138,12 @@ export default function FilterSidebar({
         id="filter-title"
         variant="h6"
         component="h3"
-        sx={{ mb: 2, fontWeight: 700 }}
+        sx={{ mb: 1, fontWeight: 700 }}
       >
         Filters
+      </Typography>
+      <Typography variant="body2" sx={{ mb: 2 }}>
+        Results update as you choose.
       </Typography>
 
       <Box component="form" noValidate>
@@ -477,18 +524,19 @@ export default function FilterSidebar({
 
         <Stack spacing={1.5} sx={{ mt: 4 }}>
           <BasicButton
-            text="Apply Filters"
-            onClick={() => onApply(pendingFilters)}
+            text={
+              resultCount
+                ? `Show ${resultCount.toLocaleString("en-US")} ${resultCount === 1 ? "college" : "colleges"}`
+                : "Show results"
+            }
+            onClick={onShowResults}
             fullWidth
           />
           <BasicButton
             text="Reset Filters"
             color="grayscale"
             variant="outlined"
-            onClick={() => {
-              setPendingFilters(DEFAULT_FILTERS);
-              onApply(DEFAULT_FILTERS);
-            }}
+            onClick={() => apply(DEFAULT_FILTERS, 0)}
             fullWidth
           />
         </Stack>
