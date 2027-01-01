@@ -23,7 +23,6 @@ import UniversitySummarySection from "@/components/college/UniversitySummarySect
 import CityOverviewSection from "@/components/college/CityOverviewSection";
 import { FEATURE_FLAGS } from "@/config/flag";
 import NotFound from "@/app/not-found";
-import SummaryCard from "@/components/college/SummaryCard";
 import { getCollegeReviews, getCollege } from "@/lib/api";
 import { loadData } from "@/lib/utils";
 
@@ -164,33 +163,7 @@ export default function CollegeSlugPage({
           )}
 
           <Grid container spacing={3} py={3} alignItems="start">
-            {/* Left Side: Summary Cards (NOT YET IMPLEMENTED, JUST UI PLACEHOLDER) */}
-            {/*Stick summary cards to the top of the page so they are always visible as you scroll through reviews*/}
-            {FEATURE_FLAGS.isReviewSummariesEnabled && ( //hide until feature flag is enabled
-              <Grid
-                size={{ xs: 12, md: 3 }}
-                sx={{
-                  position: { xs: "static", md: "sticky" }, //sticky only for desktop
-                  top: { md: 80 },
-                }}
-              >
-                <aside id="response-summaries">
-                  <SummaryCard
-                    title="Accommodations"
-                    content="filler content"
-                  />
-                  <SummaryCard title="Inclusivity" content="filler content" />
-                  <SummaryCard title="Safety" content="filler content" />
-                </aside>
-              </Grid>
-            )}
-            {/* Right Side: Reviews Grid */}
-            <Grid
-              size={{
-                xs: 12,
-                md: FEATURE_FLAGS.isReviewSummariesEnabled ? 9 : 12, //Take up full width if summary cards not enabled
-              }}
-            >
+            <Grid size={12}>
               <Box
                 sx={{
                   mb: 4,

@@ -2,7 +2,6 @@
 export interface SearchFilters {
   sort_by: string;
   state: string;
-  has_disability_cultural_center: boolean;
   min_safety: number;
   min_inclusivity: number;
 }

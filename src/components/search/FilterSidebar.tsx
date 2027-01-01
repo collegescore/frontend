@@ -8,8 +8,6 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  FormControlLabel,
-  Checkbox,
   Slider,
   Divider,
   Paper,
@@ -24,7 +22,6 @@ import { SearchFilters } from "@/types/search_filters";
 const DEFAULT_FILTERS: SearchFilters = {
   sort_by: "a11y_high_low",
   state: "",
-  has_disability_cultural_center: false,
   min_safety: 0,
   min_inclusivity: 0,
 };
@@ -53,7 +50,7 @@ export default function FilterSidebar({
 
   const handleChange = (
     field: keyof SearchFilters,
-    value: string | number | boolean | null,
+    value: string | number | null,
   ) => {
     setPendingFilters((prev) => ({ ...prev, [field]: value }));
   };
@@ -74,6 +71,7 @@ export default function FilterSidebar({
       <Typography
         id="filter-title"
         variant="h6"
+        component="h3"
         sx={{ mb: 2, fontWeight: 700 }}
       >
         Filters
@@ -109,39 +107,7 @@ export default function FilterSidebar({
           sx={{ mb: 3 }}
           aria-label="Filter by state abbreviation"
         />
-        <Box component="fieldset" sx={{ border: "none", p: 0, m: 0, mb: 3 }}>
-          <Typography
-            component="legend"
-            variant="subtitle2"
-            sx={{ mb: 1, fontWeight: 600 }}
-          >
-            Campus Features
-          </Typography>
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={pendingFilters.has_disability_cultural_center}
-                onChange={(e) =>
-                  handleChange(
-                    "has_disability_cultural_center",
-                    e.target.checked,
-                  )
-                }
-              />
-            }
-            label="Disability Cultural Center"
-          />
-        </Box>
-
         <Divider sx={{ my: 3 }} />
-
-        <Typography
-          component="legend"
-          variant="subtitle2"
-          sx={{ mb: 1, fontWeight: 600 }}
-        >
-          Minimum Scores
-        </Typography>
 
         <Box component="fieldset" sx={{ border: "none", p: 0, m: 0 }}>
           <Typography
@@ -153,7 +119,12 @@ export default function FilterSidebar({
           </Typography>
 
           {/* Minimum Safety Slider - Structurally Linked */}
-          <Typography id="min-safety-label" variant="subtitle2" sx={{ mb: 1 }}>
+          <Typography
+            id="min-safety-label"
+            component="p"
+            variant="subtitle2"
+            sx={{ mb: 1 }}
+          >
             Min. Safety Score
           </Typography>
           <Slider
@@ -170,6 +141,7 @@ export default function FilterSidebar({
           {/* Minimum Inclusivity Slider*/}
           <Typography
             id="min-inclusivity-label"
+            component="p"
             variant="subtitle2"
             sx={{ mt: 3, mb: 1 }}
           >

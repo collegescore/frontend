@@ -12,6 +12,22 @@ interface RatingsSectionProps {
 
 const RatingsSection = (props: RatingsSectionProps) => {
   const { ratings, categoryRatings, variant = "compact" } = props;
+  const overall = [
+    { label: "Accessibility", rating: ratings.a11y_overall },
+    { label: "Safety", rating: ratings.safety_overall },
+    { label: "Inclusivity", rating: ratings.inclusivity_overall },
+  ];
+
+  // Ratings start at 1, so an empty one means that nobody has rated it
+  if (!overall.some(({ rating }) => rating)) {
+    return (
+      <Box sx={{ bgcolor: "grayscale.light", borderRadius: 3, p: 2, my: 2 }}>
+        <Typography sx={{ color: "text.secondary", textAlign: "center" }}>
+          No ratings yet
+        </Typography>
+      </Box>
+    );
+  }
 
   return (
     <Box>
@@ -32,23 +48,9 @@ const RatingsSection = (props: RatingsSectionProps) => {
             gap: 1,
           }}
         >
-          {/* Accessibility Rating */}
-          <StarRatingLabelBox
-            rating={ratings.a11y_overall || 0}
-            label="Accessibility"
-          />
-
-          {/* Safety Rating*/}
-          <StarRatingLabelBox
-            rating={ratings.safety_overall || 0}
-            label="Safety"
-          />
-
-          {/* Inclusivity Rating */}
-          <StarRatingLabelBox
-            rating={ratings.inclusivity_overall || 0}
-            label="Inclusivity"
-          />
+          {overall.map(({ label, rating }) => (
+            <StarRatingLabelBox key={label} rating={rating} label={label} />
+          ))}
         </Box>
 
         {/* Category Ratings Overview - only show in full variant */}

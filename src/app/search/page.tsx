@@ -6,6 +6,7 @@ import React, {
   useCallback,
   useMemo,
   Suspense,
+  useRef,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -16,6 +17,8 @@ import {
   Grid,
   Paper,
   IconButton,
+  Pagination,
+  Stack,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import NotFound from "../not-found";
@@ -27,7 +30,14 @@ import { MAX_COMPARE, toCompareCollege } from "@/components/search/CompareData";
 import CollegeCard from "@/components/common/CollegeCard";
 import { College } from "@/types/college";
 import { SearchFilters } from "@/types/search_filters";
-import { filterColleges, getCollege } from "@/lib/api";
+import ScreenReaderAnnouncement from "@/components/common/ScreenReaderAnnouncement";
+import {
+  filterColleges,
+  getCollege,
+  getFilteredCollegesCount,
+} from "@/lib/api";
+
+const PAGE_SIZE = 12;
 
 function SearchContent() {
   const router = useRouter();
@@ -36,40 +46,58 @@ function SearchContent() {
   const [colleges, setColleges] = useState<College[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [total, setTotal] = useState(0);
+  const [announcement, setAnnouncement] = useState("");
+  const latestRequest = useRef(0);
+  const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
   const [selectedColleges, setSelectedColleges] = useState<College[]>([]);
   const [searchResults, setSearchResults] = useState<College[]>([]);
   // Full college records (with accessibility info), keyed by slug
   const [details, setDetails] = useState<Record<string, College>>({});
 
   // Parse URL params into a stable object so FilterSidebar doesn't reset unapplied edits on Compare clicks
+  const sort_by = searchParams?.get("sort_by") || "a11y_high_low";
+  const state = searchParams?.get("state") || "";
+  const min_safety = Number(searchParams?.get("min_safety")) || 0;
+  const min_inclusivity = Number(searchParams?.get("min_inclusivity")) || 0;
   const currentFilters = useMemo(
-    () => ({
-      sort_by: searchParams?.get("sort_by") || "a11y_high_low",
-      state: searchParams?.get("state") || "",
-      has_disability_cultural_center:
-        searchParams?.get("has_disability_cultural_center") === "true",
-      min_safety: Number(searchParams?.get("min_safety")) || 0,
-      min_inclusivity: Number(searchParams?.get("min_inclusivity")) || 0,
-    }),
-    [searchParams],
+    () => ({ sort_by, state, min_safety, min_inclusivity }),
+    [sort_by, state, min_safety, min_inclusivity],
   );
+  // Applying filters leaves the page out of the address, which goes back to page 1
+  const page = Math.max(1, Math.floor(Number(searchParams?.get("page"))) || 1);
 
   const loadData = useCallback(async () => {
     if (!FEATURE_FLAGS.isSearchEnabled) return;
+    const request = ++latestRequest.current;
     setLoading(true);
+    setError(null);
+    setAnnouncement("");
     try {
-      const data = await filterColleges(currentFilters);
+      const [data, count] = await Promise.all([
+        filterColleges({ ...currentFilters, page, limit: PAGE_SIZE }),
+        getFilteredCollegesCount(currentFilters),
+      ]);
+      // Someone may have moved on to another page or filter by now
+      if (request !== latestRequest.current) return;
       setColleges(data);
+      setTotal(count);
+      setAnnouncement(
+        count === 0
+          ? "No colleges match your filters."
+          : `Page ${page} of ${Math.ceil(count / PAGE_SIZE)} loaded.`,
+      );
     } catch (error) {
+      if (request !== latestRequest.current) return;
       const errorMessage =
         error instanceof Error
           ? error.message
           : "We're having trouble loading the colleges right now.";
       setError(errorMessage);
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
-  }, [currentFilters]);
+  }, [currentFilters, page]);
 
   useEffect(() => {
     if (!FEATURE_FLAGS.isSearchEnabled) return;
@@ -82,6 +110,14 @@ function SearchContent() {
       if (value) params.set(key, value.toString());
     });
     router.push(`/search?${params.toString()}`);
+  };
+
+  const handlePageChange = (_event: unknown, newPage: number) => {
+    const params = new URLSearchParams(searchParams?.toString());
+    params.set("page", String(newPage));
+    router.push(`/search?${params.toString()}`, { scroll: false });
+    // The results are above the page buttons
+    resultsHeadingRef.current?.focus();
   };
 
   // ---- Direct search bar selection ----
@@ -203,12 +239,21 @@ function SearchContent() {
 
       {/* Main content area: Filter Sidebar + Results Grid */}
       <Typography
+        ref={resultsHeadingRef}
+        tabIndex={-1}
         variant="h5"
         component="h2"
-        sx={{ mt: 4, mb: 3, fontWeight: 600, color: "text.primary" }}
+        sx={{
+          mt: 4,
+          mb: 3,
+          fontWeight: 600,
+          color: "text.primary",
+          scrollMarginTop: 96, // Below the sticky header
+        }}
       >
         Explore Universities
       </Typography>
+      <ScreenReaderAnnouncement message={announcement} />
 
       <Grid container spacing={4}>
         {/* Left Side: URL-synced Filter Sidebar */}
@@ -228,6 +273,10 @@ function SearchContent() {
           ) : error ? (
             <Typography color="error" textAlign="center">
               {error}
+            </Typography>
+          ) : colleges.length === 0 ? (
+            <Typography textAlign="center">
+              No colleges match your filters.
             </Typography>
           ) : (
             <Grid
@@ -252,6 +301,20 @@ function SearchContent() {
                 </Grid>
               ))}
             </Grid>
+          )}
+          {!error && total > PAGE_SIZE && (
+            <Stack alignItems="center" spacing={1} sx={{ mt: 4 }}>
+              <Pagination
+                aria-label="Pages of colleges"
+                count={Math.ceil(total / PAGE_SIZE)}
+                page={page}
+                color="primary"
+                onChange={handlePageChange}
+              />
+              <Typography variant="body2" color="text.secondary">
+                {total.toLocaleString("en-US")} colleges
+              </Typography>
+            </Stack>
           )}
         </Grid>
       </Grid>

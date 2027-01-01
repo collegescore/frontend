@@ -3,7 +3,7 @@ import { visuallyHidden } from "@mui/utils";
 import StarRateRoundedIcon from "@mui/icons-material/StarRateRounded";
 
 interface StarRatingLabelBoxProps {
-  rating: number;
+  rating?: number | null;
   label: string;
 }
 
@@ -39,7 +39,9 @@ export const StarRatingLabelBox = ({
     <Box>
       {/* Read by screen readers only */}
       <Box component="span" sx={visuallyHidden}>
-        {`${rating} out of 5 stars for ${label}`}
+        {rating
+          ? `${rating} out of 5 stars for ${label}`
+          : `No ratings yet for ${label}`}
       </Box>
 
       {/* Visual only */}
@@ -68,7 +70,7 @@ export const StarRatingLabelBox = ({
               color: ratingColor,
             }}
           >
-            {rating}
+            {rating || "–"}
           </Typography>
         </Box>
         <Typography
