@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { Stack, TextField, Typography, Box } from "@mui/material";
 import BasicButton from "./BasicButton";
 
@@ -43,24 +44,25 @@ export default function EmailInputBar({
 }: EmailInputBarProps) {
   // Logic based on variant
   const isField = variant === "field";
+  const formId = useId();
 
   return (
     <Box
       component={isField ? "div" : "form"}
       onSubmit={isField ? undefined : onSubmit}
-      role={isField ? "presentation" : undefined}
       sx={{
         width: "100%",
         maxWidth: isField ? "100%" : maxWidth,
         mt: isField ? 0 : 2,
       }}
-      id={isField ? undefined : "email-subscription-form"}
+      id={isField ? undefined : formId}
       aria-label={isField ? undefined : "Stay up to date with College Score"}
     >
       <Stack direction="row" spacing={0}>
         <TextField
           type="email"
           label="Email Address"
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required

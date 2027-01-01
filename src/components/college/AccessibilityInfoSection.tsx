@@ -109,6 +109,7 @@ export default function AccessibilityInfoSection({
             {info.dso_phone && (
               <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
                 <PhoneIcon
+                  aria-hidden="true"
                   sx={{
                     color: accentColor,
                     mt: 0.5,
@@ -135,11 +136,10 @@ export default function AccessibilityInfoSection({
                     href={`tel:${info.dso_phone}`}
                     aria-describedby={warningFor("dso_phone")}
                     sx={{
-                      textDecoration: "none",
+                      textDecoration: "underline",
                       fontWeight: 500,
                       color: "primary.main",
                       fontSize: "0.9375rem",
-                      "&:hover": { textDecoration: "underline" },
                     }}
                   >
                     {info.dso_phone}
@@ -177,11 +177,10 @@ export default function AccessibilityInfoSection({
                     href={`mailto:${info.dso_email}`}
                     aria-describedby={warningFor("dso_email")}
                     sx={{
-                      textDecoration: "none",
+                      textDecoration: "underline",
                       fontWeight: 500,
                       color: "primary.main",
                       fontSize: "0.9375rem",
-                      "&:hover": { textDecoration: "underline" },
                     }}
                   >
                     {info.dso_email}
@@ -221,11 +220,10 @@ export default function AccessibilityInfoSection({
                     target="_blank"
                     rel="noopener noreferrer"
                     sx={{
-                      textDecoration: "none",
+                      textDecoration: "underline",
                       fontWeight: 500,
                       color: "primary.main",
                       fontSize: "0.9375rem",
-                      "&:hover": { textDecoration: "underline" },
                     }}
                   >
                     Disability Services Office
@@ -256,7 +254,7 @@ export default function AccessibilityInfoSection({
           }}
         >
           <AccordionSummary
-            expandIcon={<ExpandMoreIcon />}
+            expandIcon={<ExpandMoreIcon aria-hidden="true" />}
             sx={{
               backgroundColor: "#F8F9FA",
               "&:hover": { backgroundColor: "#F0F1F3" },
@@ -288,6 +286,7 @@ export default function AccessibilityInfoSection({
               {info.has_disability_cultural_center && (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                   <CheckCircleIcon
+                    aria-hidden="true"
                     sx={{
                       color: "#2E7D32",
                       flexShrink: 0,
@@ -305,6 +304,7 @@ export default function AccessibilityInfoSection({
               {info.has_deaf_culture_center && (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                   <CheckCircleIcon
+                    aria-hidden="true"
                     sx={{
                       color: "#2E7D32",
                       flexShrink: 0,
@@ -322,6 +322,7 @@ export default function AccessibilityInfoSection({
               {info.has_disability_studies_program && (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                   <CheckCircleIcon
+                    aria-hidden="true"
                     sx={{
                       color: "#2E7D32",
                       flexShrink: 0,
@@ -339,6 +340,7 @@ export default function AccessibilityInfoSection({
               {info.has_asl_program && (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                   <CheckCircleIcon
+                    aria-hidden="true"
                     sx={{
                       color: "#2E7D32",
                       flexShrink: 0,
@@ -385,7 +387,7 @@ export default function AccessibilityInfoSection({
             }}
           >
             <AccordionSummary
-              expandIcon={<ExpandMoreIcon />}
+              expandIcon={<ExpandMoreIcon aria-hidden="true" />}
               sx={{
                 backgroundColor: "#F8F9FA",
                 "&:hover": { backgroundColor: "#F0F1F3" },
@@ -452,7 +454,7 @@ export default function AccessibilityInfoSection({
           }}
         >
           <AccordionSummary
-            expandIcon={<ExpandMoreIcon />}
+            expandIcon={<ExpandMoreIcon aria-hidden="true" />}
             sx={{
               backgroundColor: "#F8F9FA",
               "&:hover": { backgroundColor: "#F0F1F3" },
@@ -504,7 +506,7 @@ export default function AccessibilityInfoSection({
           }}
         >
           <AccordionSummary
-            expandIcon={<ExpandMoreIcon />}
+            expandIcon={<ExpandMoreIcon aria-hidden="true" />}
             sx={{
               backgroundColor: "#F8F9FA",
               "&:hover": { backgroundColor: "#F0F1F3" },

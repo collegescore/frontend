@@ -211,7 +211,7 @@ export default function MyReviewsPage() {
   if (checkingAuth) {
     return (
       <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-        <CircularProgress />
+        <CircularProgress aria-label="Checking sign-in status" />
       </Box>
     );
   }
@@ -259,7 +259,7 @@ export default function MyReviewsPage() {
 
         {loadingReviews ? (
           <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
-            <CircularProgress />
+            <CircularProgress aria-label="Loading your reviews" />
           </Box>
         ) : reviews.length === 0 ? (
           <Card variant="outlined">
@@ -478,6 +478,7 @@ export default function MyReviewsPage() {
                           color="error"
                           size="small"
                           disabled={isBusy}
+                          aria-label={`Delete review permanently for ${review.college_name || review.college_slug}`}
                           onClick={() => setDeleteTarget(review)}
                         >
                           Delete review permanently
@@ -498,12 +499,13 @@ export default function MyReviewsPage() {
           if (!busyId) setDeleteTarget(null);
         }}
         aria-labelledby="delete-review-title"
+        aria-describedby="delete-review-description"
       >
         <DialogTitle id="delete-review-title">
           Delete this review permanently?
         </DialogTitle>
         <DialogContent>
-          <DialogContentText>
+          <DialogContentText id="delete-review-description">
             This permanently deletes your review for{" "}
             <strong>
               {deleteTarget?.college_name || deleteTarget?.college_slug}

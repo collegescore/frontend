@@ -559,11 +559,10 @@ export default function UniversitySummarySection({
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 1,
-                  textDecoration: "none",
+                  textDecoration: "underline",
                   fontWeight: 500,
-                  color: accentColor,
+                  color: "primary.main",
                   fontSize: "0.9375rem",
-                  "&:hover": { textDecoration: "underline" },
                 }}
               >
                 <LinkIcon sx={{ fontSize: "1rem" }} aria-hidden="true" />

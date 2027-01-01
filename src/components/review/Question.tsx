@@ -1,5 +1,4 @@
 import { useState } from "react";
-import dayjs from "dayjs";
 import {
   FormControl,
   FormGroup,
@@ -9,16 +8,12 @@ import {
   Typography,
   Stack,
   Select,
-  MenuItem,
   Box,
 } from "@mui/material";
 import { Rating, Radio, RadioGroup, TextField, Checkbox } from "@mui/material";
 import { Answer, Question } from "@/types/review_qa";
 import { College } from "@/types/college";
 import StarIcon from "@mui/icons-material/Star";
-
-import { LocalizationProvider, DatePicker } from "@mui/x-date-pickers";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { UniversitySearch } from "../common/UniversitySearch";
 import { V0_COLLEGES } from "@/lib/V0Colleges";
 
@@ -200,35 +195,56 @@ function ReviewQuestion({
       case "date-range": {
         const startYear = allAnswers?.attendance_years_start;
         const endYear = allAnswers?.attendance_years_end;
-        const startValue =
-          typeof startYear === "number" ? dayjs().year(startYear) : null;
-        const endValue =
-          typeof endYear === "number" ? dayjs().year(endYear) : null;
+        const maxYear = new Date().getFullYear() + 10;
+        const parseYear = (raw: string): number | null => {
+          if (raw.trim() === "") return null;
+          const parsed = Number.parseInt(raw, 10);
+          return Number.isNaN(parsed) ? null : parsed;
+        };
         return (
-          <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-              <DatePicker
-                label="Start Year"
+              <TextField
+                id={`${question.id}-start`}
                 name={`${question.id}_start`}
-                views={["year"]}
-                format="YYYY"
-                value={startValue}
-                aria-describedby={`${question.id}-date-format-hint`}
-                onChange={(newValue) =>
-                  onChange?.(`attendance_years_start`, newValue?.year() ?? null)
+                label="Start Year"
+                type="number"
+                value={typeof startYear === "number" ? startYear : ""}
+                onChange={(e) =>
+                  onChange?.(
+                    "attendance_years_start",
+                    parseYear(e.target.value),
+                  )
                 }
+                inputProps={{
+                  min: 1950,
+                  max: maxYear,
+                  step: 1,
+                  inputMode: "numeric",
+                  "aria-describedby": `${question.id}-date-format-hint`,
+                  "aria-invalid": hasError || undefined,
+                }}
+                error={hasError}
                 sx={inputTextSx}
               />
-              <DatePicker
-                label="End Year"
+              <TextField
+                id={`${question.id}-end`}
                 name={`${question.id}_end`}
-                views={["year"]}
-                format="YYYY"
-                value={endValue}
-                aria-describedby={`${question.id}-date-format-hint`}
-                onChange={(newValue) =>
-                  onChange?.(`attendance_years_end`, newValue?.year() ?? null)
+                label="End Year"
+                type="number"
+                value={typeof endYear === "number" ? endYear : ""}
+                onChange={(e) =>
+                  onChange?.("attendance_years_end", parseYear(e.target.value))
                 }
+                inputProps={{
+                  min: 1950,
+                  max: maxYear,
+                  step: 1,
+                  inputMode: "numeric",
+                  "aria-describedby": `${question.id}-date-format-hint`,
+                  "aria-invalid": hasError || undefined,
+                }}
+                error={hasError}
                 sx={inputTextSx}
               />
             </Stack>
@@ -238,7 +254,7 @@ function ReviewQuestion({
             >
               Enter years in YYYY format (e.g., 2020)
             </FormHelperText>
-          </LocalizationProvider>
+          </>
         );
       }
       case "text":
@@ -310,42 +326,29 @@ function ReviewQuestion({
       case "select":
         return (
           <Select
+            native
             name={question.id}
-            id={question.id}
-            labelId={`${question.id}-label`}
             value={value || ""}
             onChange={(e) => onChange?.(question.id, e.target.value)}
             error={hasError}
-            // The visible dropdown is what screen readers focus: tell them it
-            // has an error and read the error message with it
-            SelectDisplayProps={
-              {
-                "aria-invalid": hasError ? "true" : undefined,
-                "aria-describedby": hasError ? errorId : undefined,
-              } as React.HTMLAttributes<HTMLDivElement>
-            }
-            // Accessibility: label MUI's hidden native <input> so checkers
-            // don't flag it as "Missing form label". (MUI moves an aria-label
-            // onto the visible dropdown, so point to the question text instead.)
-            inputProps={{ "aria-labelledby": `${question.id}-label` }}
+            inputProps={{
+              id: question.id,
+              "aria-labelledby": `${question.id}-label`,
+              "aria-invalid": hasError ? "true" : undefined,
+              "aria-describedby": descriptionIds,
+            }}
             fullWidth
             sx={{
               color: TEXT_COLOR,
               fontSize: "1.125rem",
-              "& .MuiSelect-select": { py: 2 },
+              "& .MuiNativeSelect-select": { py: 2 },
             }}
           >
-            <MenuItem value="" sx={{ fontSize: "1.125rem" }}>
-              <em>-- Select an option --</em>
-            </MenuItem>
+            <option value="">-- Select an option --</option>
             {question.options.map((option, index) => (
-              <MenuItem
-                key={index}
-                value={option}
-                sx={{ fontSize: "1.125rem" }}
-              >
+              <option key={index} value={option}>
                 {option}
-              </MenuItem>
+              </option>
             ))}
           </Select>
         );

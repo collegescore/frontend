@@ -4,7 +4,6 @@ import {
   Stack,
   Typography,
   Select,
-  MenuItem,
   FormControl,
   FormLabel,
   FormGroup,
@@ -224,12 +223,9 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
         {/* Sort Section */}
         <Box>
           <FormControl fullWidth size="small">
-            {/* Rendered as a <span> (not <label>): a <label> must point at a
-                native input, so WAVE reports it as an "orphaned form label".
-                The Select below is linked to this text via aria-labelledby. */}
             <FormLabel
-              id="sort-label"
-              component="span"
+              htmlFor="review-sort-select"
+              component="label"
               sx={{
                 display: "block",
                 fontWeight: 600,
@@ -244,10 +240,8 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
               Sort By
             </FormLabel>
             <Select
-              labelId="sort-label"
-              // Accessibility: also label MUI's hidden native <input>,
-              // otherwise WAVE reports "Missing form label"
-              inputProps={{ "aria-labelledby": "sort-label" }}
+              native
+              inputProps={{ id: "review-sort-select" }}
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as "recent" | "oldest")}
               sx={{
@@ -265,15 +259,10 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
                 "& .MuiSvgIcon-root": {
                   color: "#424242",
                 },
-                // MUI's hidden native input (opacity: 0) is reported by WAVE as 1:1 contrast.
-                // It's only used for native form submission, which this filter doesn't need.
-                "& .MuiSelect-nativeInput": {
-                  display: "none",
-                },
               }}
             >
-              <MenuItem value="recent">Most Recent</MenuItem>
-              <MenuItem value="oldest">Oldest First</MenuItem>
+              <option value="recent">Most Recent</option>
+              <option value="oldest">Oldest First</option>
             </Select>
           </FormControl>
         </Box>
@@ -368,7 +357,7 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
               {selectedTopics.length > 0 && (
                 <Button
                   size="small"
-                  startIcon={<ClearIcon />}
+                  startIcon={<ClearIcon aria-hidden="true" />}
                   onClick={handleClearTopicFilters}
                   aria-label="Clear topic filters"
                   sx={{
@@ -391,6 +380,8 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
                 return (
                   <Chip
                     key={topic}
+                    component="button"
+                    type="button"
                     label={formatTopicLabel(topic)}
                     onClick={() => {
                       if (isSelected) {
@@ -425,7 +416,7 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
 
         {/* Disability / Access Perspective Filter (from reviewers who opted in) */}
         {allDisabilityCategories.length > 0 && (
-          <Box>
+          <Box role="group" aria-labelledby="disability-filter-label">
             <Box
               sx={{
                 display: "flex",
@@ -450,7 +441,7 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
               {selectedDisabilityCategories.length > 0 && (
                 <Button
                   size="small"
-                  startIcon={<ClearIcon />}
+                  startIcon={<ClearIcon aria-hidden="true" />}
                   onClick={() => setSelectedDisabilityCategories([])}
                   aria-label="Clear disability perspective filters"
                   sx={{
@@ -469,6 +460,8 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
                 return (
                   <Chip
                     key={cat}
+                    component="button"
+                    type="button"
                     label={cat}
                     onClick={() => {
                       if (isSelected) {

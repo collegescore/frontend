@@ -50,8 +50,8 @@ const Footer = () => {
                     color: "common.white",
                     display: "inline-flex",
                     alignItems: "center",
-                    textDecoration: "none",
-                    "&:hover": { textDecoration: "underline" },
+                    textDecoration: "underline",
+                    textUnderlineOffset: "2px",
                   }}
                 >
                   on GitHub

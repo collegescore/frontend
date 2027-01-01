@@ -11,16 +11,41 @@ body {
 }
 
 /* Accessibility: visible high-contrast outline on whatever has keyboard focus (WCAG 1.4.11 >= 3:1 on white) */
-html :is(a, button, [role="button"], [role="tab"], [tabindex]):focus-visible,
+html
+  :is(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [role="tab"],
+    [tabindex]
+  ):focus-visible,
 html .Mui-focusVisible {
   outline: 3px solid #b26a00;
   outline-offset: 2px;
 }
 
 /* No outline on headings we focus with code */
+h1[tabindex="-1"]:focus,
 h2[tabindex="-1"]:focus,
+h3[tabindex="-1"]:focus,
 main:focus {
   outline: none;
+}
+
+/* Respect OS reduced-motion preferences (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Text only screen readers can hear */
@@ -28,9 +53,13 @@ main:focus {
   position: absolute;
   width: 1px;
   height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
+  border: 0;
 }
 
 /* Skip link: hidden until you press Tab */

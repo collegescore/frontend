@@ -630,6 +630,8 @@ export default function CompareTable({
             return (
               <Chip
                 key={section.key}
+                component="button"
+                type="button"
                 label={section.label}
                 clickable
                 onClick={() => toggle(section.key)}
@@ -677,7 +679,12 @@ export default function CompareTable({
         </Box>
       </Box>
 
-      <TableContainer sx={{ mt: 2, overflowX: "auto" }}>
+      <TableContainer
+        tabIndex={0}
+        role="region"
+        aria-label="College comparison table"
+        sx={{ mt: 2, overflowX: "auto" }}
+      >
         <Table
           sx={{
             tableLayout: "fixed", // equal-width college columns

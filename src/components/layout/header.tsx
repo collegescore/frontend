@@ -15,12 +15,11 @@ import {
   ListItem,
   ListItemButton,
   Snackbar,
-  useMediaQuery,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
-import Link from "next/link";
 import NextLink from "next/link";
+import { usePathname } from "next/navigation";
 import AddReviewButton from "../common/AddReviewButton";
 import { FEATURE_FLAGS } from "@/config/flag";
 import { useSignOut } from "@/lib/useSignOut";
@@ -28,7 +27,7 @@ import { useSignOut } from "@/lib/useSignOut";
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { signedIn, signOut, message, clearMessage } = useSignOut();
-  const isMobile = useMediaQuery("(max-width:768px)");
+  const pathname = usePathname();
 
   // List of navigation links
   const navLinks = [
@@ -65,7 +64,10 @@ const Header = () => {
       <Container maxWidth="xl">
         <Toolbar disableGutters sx={{ justifyContent: "space-between" }}>
           {/* Logo which also functions as Home Link */}
-          <Link href="/" style={{ textDecoration: "none", color: "inherit" }}>
+          <NextLink
+            href="/"
+            style={{ textDecoration: "none", color: "inherit" }}
+          >
             <Box
               sx={{
                 display: "flex",
@@ -90,7 +92,7 @@ const Header = () => {
                 College Score
               </Typography>
             </Box>
-          </Link>
+          </NextLink>
 
           {/* Navigation Link Section - Desktop */}
           <Box
@@ -103,29 +105,33 @@ const Header = () => {
               alignItems: "center",
             }}
           >
-            {navLinks.map((link) => (
-              <MuiLink
-                key={link.name}
-                component={NextLink}
-                href={link.href}
-                underline="none"
-                sx={{
-                  color: "grayscale.main",
-                  fontWeight: 525,
-                  transition: "color 0.2s ease-in-out",
-                  "&:hover": {
-                    color: "grayscale.dark", // changes to darker gray on hover/click
-                  },
-                  "&:focus-visible": {
-                    outline: "2px solid",
-                    outlineColor: "primary.main",
-                    outlineOffset: "4px",
-                  },
-                }}
-              >
-                {link.name}
-              </MuiLink>
-            ))}
+            {navLinks.map((link) => {
+              const isCurrent = pathname === link.href;
+              return (
+                <MuiLink
+                  key={link.name}
+                  component={NextLink}
+                  href={link.href}
+                  aria-current={isCurrent ? "page" : undefined}
+                  underline="none"
+                  sx={{
+                    color: isCurrent ? "grayscale.dark" : "grayscale.main",
+                    fontWeight: isCurrent ? 700 : 525,
+                    transition: "color 0.2s ease-in-out",
+                    "&:hover": {
+                      color: "grayscale.dark", // changes to darker gray on hover/click
+                    },
+                    "&:focus-visible": {
+                      outline: "2px solid",
+                      outlineColor: "primary.main",
+                      outlineOffset: "4px",
+                    },
+                  }}
+                >
+                  {link.name}
+                </MuiLink>
+              );
+            })}
 
             {/* Call to action button to add a review */}
             <AddReviewButton
@@ -138,10 +144,14 @@ const Header = () => {
                 <MuiLink
                   component={NextLink}
                   href="/saved"
+                  aria-current={pathname === "/saved" ? "page" : undefined}
                   underline="none"
                   sx={{
-                    color: "grayscale.main",
-                    fontWeight: 525,
+                    color:
+                      pathname === "/saved"
+                        ? "grayscale.dark"
+                        : "grayscale.main",
+                    fontWeight: pathname === "/saved" ? 700 : 525,
                     transition: "color 0.2s ease-in-out",
                     "&:hover": {
                       color: "grayscale.dark",
@@ -158,10 +168,14 @@ const Header = () => {
                 <MuiLink
                   component={NextLink}
                   href="/my-reviews"
+                  aria-current={pathname === "/my-reviews" ? "page" : undefined}
                   underline="none"
                   sx={{
-                    color: "grayscale.main",
-                    fontWeight: 525,
+                    color:
+                      pathname === "/my-reviews"
+                        ? "grayscale.dark"
+                        : "grayscale.main",
+                    fontWeight: pathname === "/my-reviews" ? 700 : 525,
                     transition: "color 0.2s ease-in-out",
                     "&:hover": {
                       color: "grayscale.dark",
@@ -187,6 +201,8 @@ const Header = () => {
             <IconButton
               onClick={handleMobileMenuToggle}
               aria-label="Open navigation menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
               sx={{
                 color: "grayscale.dark",
                 "&:focus-visible": {
@@ -196,7 +212,7 @@ const Header = () => {
                 },
               }}
             >
-              <MenuIcon />
+              <MenuIcon aria-hidden="true" />
             </IconButton>
           </Box>
         </Toolbar>
@@ -236,19 +252,48 @@ const Header = () => {
               },
             }}
           >
-            <CloseIcon />
+            <CloseIcon aria-hidden="true" />
           </IconButton>
         </Box>
-        <List>
-          {navLinks.map((link) => (
-            <ListItem key={link.name} disablePadding>
+        <Box
+          component="nav"
+          id="mobile-navigation-drawer"
+          aria-label="Mobile navigation"
+        >
+          <List>
+            {navLinks.map((link) => {
+              const isCurrent = pathname === link.href;
+              return (
+                <ListItem key={link.name} disablePadding>
+                  <ListItemButton
+                    component={NextLink}
+                    href={link.href}
+                    aria-current={isCurrent ? "page" : undefined}
+                    onClick={handleMobileMenuClose}
+                    sx={{
+                      color: isCurrent ? "grayscale.dark" : "grayscale.main",
+                      fontWeight: isCurrent ? 700 : 525,
+                      "&:focus-visible": {
+                        outline: "2px solid",
+                        outlineColor: "primary.main",
+                        outlineOffset: "4px",
+                      },
+                    }}
+                  >
+                    {link.name}
+                  </ListItemButton>
+                </ListItem>
+              );
+            })}
+            <ListItem disablePadding>
               <ListItemButton
-                component={NextLink}
-                href={link.href}
                 onClick={handleMobileMenuClose}
+                component={NextLink}
+                href="/review"
+                aria-current={pathname === "/review" ? "page" : undefined}
                 sx={{
-                  color: "grayscale.main",
-                  fontWeight: 525,
+                  color: "primary.main",
+                  fontWeight: 600,
                   "&:focus-visible": {
                     outline: "2px solid",
                     outlineColor: "primary.main",
@@ -256,65 +301,63 @@ const Header = () => {
                   },
                 }}
               >
-                {link.name}
+                Add Review
               </ListItemButton>
             </ListItem>
-          ))}
-          <ListItem disablePadding>
-            <ListItemButton
-              onClick={handleMobileMenuClose}
-              component={NextLink}
-              href="/review"
-              sx={{
-                color: "primary.main",
-                fontWeight: 600,
-                "&:focus-visible": {
-                  outline: "2px solid",
-                  outlineColor: "primary.main",
-                  outlineOffset: "4px",
-                },
-              }}
-            >
-              Add Review
-            </ListItemButton>
-          </ListItem>
-          {signedIn && (
-            <>
-              <ListItem disablePadding>
-                <ListItemButton
-                  component={NextLink}
-                  href="/saved"
-                  onClick={handleMobileMenuClose}
-                  sx={{ color: "grayscale.main", fontWeight: 525 }}
-                >
-                  Saved
-                </ListItemButton>
-              </ListItem>
-              <ListItem disablePadding>
-                <ListItemButton
-                  component={NextLink}
-                  href="/my-reviews"
-                  onClick={handleMobileMenuClose}
-                  sx={{ color: "grayscale.main", fontWeight: 525 }}
-                >
-                  My Reviews
-                </ListItemButton>
-              </ListItem>
-              <ListItem disablePadding>
-                <ListItemButton
-                  component="button"
-                  onClick={() => {
-                    handleMobileMenuClose();
-                    signOut();
-                  }}
-                  sx={{ color: "grayscale.main", fontWeight: 525 }}
-                >
-                  Sign out
-                </ListItemButton>
-              </ListItem>
-            </>
-          )}
-        </List>
+            {signedIn && (
+              <>
+                <ListItem disablePadding>
+                  <ListItemButton
+                    component={NextLink}
+                    href="/saved"
+                    aria-current={pathname === "/saved" ? "page" : undefined}
+                    onClick={handleMobileMenuClose}
+                    sx={{
+                      color:
+                        pathname === "/saved"
+                          ? "grayscale.dark"
+                          : "grayscale.main",
+                      fontWeight: pathname === "/saved" ? 700 : 525,
+                    }}
+                  >
+                    Saved
+                  </ListItemButton>
+                </ListItem>
+                <ListItem disablePadding>
+                  <ListItemButton
+                    component={NextLink}
+                    href="/my-reviews"
+                    aria-current={
+                      pathname === "/my-reviews" ? "page" : undefined
+                    }
+                    onClick={handleMobileMenuClose}
+                    sx={{
+                      color:
+                        pathname === "/my-reviews"
+                          ? "grayscale.dark"
+                          : "grayscale.main",
+                      fontWeight: pathname === "/my-reviews" ? 700 : 525,
+                    }}
+                  >
+                    My Reviews
+                  </ListItemButton>
+                </ListItem>
+                <ListItem disablePadding>
+                  <ListItemButton
+                    component="button"
+                    onClick={() => {
+                      handleMobileMenuClose();
+                      signOut();
+                    }}
+                    sx={{ color: "grayscale.main", fontWeight: 525 }}
+                  >
+                    Sign out
+                  </ListItemButton>
+                </ListItem>
+              </>
+            )}
+          </List>
+        </Box>
       </Drawer>
       <Snackbar open={!!message} autoHideDuration={6000} onClose={clearMessage}>
         <Alert severity="info" onClose={clearMessage}>

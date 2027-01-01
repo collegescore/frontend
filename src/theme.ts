@@ -84,6 +84,7 @@ theme = createTheme(theme, {
       light: "#F4A261", // Warm orange
       main: "#E76F51", // Darker orange
       dark: "#D62828", // Deep red-orange
+      contrastText: "#1a1a1a", // Dark text meets WCAG 4.5:1 contrast on #E76F51 (white is only 3.1:1)
     },
     error: {
       light: "#E63946", // Bright red
