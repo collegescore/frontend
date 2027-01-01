@@ -13,6 +13,17 @@ const LABELS: Record<string, string> = {
   counseling_services: "counseling services",
 };
 
+/** "January 2019", or nothing if there is no usable date */
+export const formatMonth = (date?: string) => {
+  const parsed = new Date(date ?? "");
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+};
+
 interface SourceNoteProps {
   /** What the information is, e.g. "This information" */
   what?: string;
@@ -30,13 +41,8 @@ export default function SourceNote({
   checkedAt,
   children,
 }: SourceNoteProps) {
-  const checked = new Date(checkedAt ?? "");
-  if (Number.isNaN(checked.getTime())) return null;
-  const date = checked.toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  const date = formatMonth(checkedAt);
+  if (!date) return null;
   return (
     <Typography sx={{ mb: 3, color: "text.primary" }}>
       {what} is from {url ? <TextLink href={url}>{name}</TextLink> : name} and

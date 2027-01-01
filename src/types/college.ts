@@ -81,6 +81,7 @@ export interface CollegeSources {
   scorecard?: { checked_at: string };
   census?: { checked_at: string };
   cedar?: CedarSource;
+  college?: { checked_at: string }; // The college's own latest update
 }
 
 export interface UniversitySummary {

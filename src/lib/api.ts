@@ -1,5 +1,12 @@
 /* All functions that call the FastAPI backend */
-import type { ReviewToApprove, WrittenAnswer } from "@/types/admin";
+import type { CollegeDetails } from "@/lib/collegeDetails";
+import type {
+  AccessRequest,
+  CollegeAccessStatus,
+  CollegeUpdate,
+  ReviewToApprove,
+  WrittenAnswer,
+} from "@/types/admin";
 import type { Answer } from "@/types/review_qa";
 import { supabase } from "./supabaseClient";
 export const API_BASE_URL =
@@ -194,8 +201,9 @@ export class ApiError extends Error {
   }
 }
 
-const adminRequest = async (path: string, options: RequestInit = {}) => {
-  const response = await fetch(`${API_BASE_URL}/v0/admin${path}`, {
+/** A request that needs someone signed in */
+const signedInRequest = async (path: string, options: RequestInit = {}) => {
+  const response = await fetch(`${API_BASE_URL}/v0${path}`, {
     ...options,
     headers: await signedInHeaders(),
     cache: "no-store",
@@ -213,12 +221,63 @@ const adminRequest = async (path: string, options: RequestInit = {}) => {
 export const getReviewsToApprove = async (
   decided: boolean,
 ): Promise<ReviewToApprove[]> =>
-  (await adminRequest(`/reviews?decided=${decided}`)).json();
+  (await signedInRequest(`/admin/reviews?decided=${decided}`)).json();
 
 /** Publish the answers in `show`, and hide the review's other written answers */
 export const decideReview = async (id: string, show: WrittenAnswer[]) => {
-  await adminRequest(`/reviews/${encodeURIComponent(id)}`, {
+  await signedInRequest(`/admin/reviews/${encodeURIComponent(id)}`, {
     method: "POST",
     body: JSON.stringify({ show }),
+  });
+};
+
+const collegePath = (slug: string) => `/colleges/${encodeURIComponent(slug)}`;
+
+/** Whether the signed-in person can update a college */
+export const getCollegeAccess = async (
+  slug: string,
+): Promise<CollegeAccessStatus> => {
+  const response = await signedInRequest(`${collegePath(slug)}/access`);
+  return (await response.json()).status;
+};
+
+export const requestCollegeAccess = async (
+  slug: string,
+  role: string,
+  note: string,
+): Promise<CollegeAccessStatus> => {
+  const response = await signedInRequest(`${collegePath(slug)}/access`, {
+    method: "POST",
+    body: JSON.stringify({ role, note }),
+  });
+  return (await response.json()).status;
+};
+
+/** Replace everything the college can edit. Empty details are not shown. */
+export const updateCollege = async (slug: string, details: CollegeDetails) => {
+  await signedInRequest(`${collegePath(slug)}/updates`, {
+    method: "POST",
+    body: JSON.stringify(details),
+  });
+};
+
+export const getAccessRequests = async (
+  decided: boolean,
+): Promise<AccessRequest[]> =>
+  (await signedInRequest(`/admin/college-access?decided=${decided}`)).json();
+
+export const decideAccess = async (id: string, approve: boolean) => {
+  await signedInRequest(`/admin/college-access/${encodeURIComponent(id)}`, {
+    method: "POST",
+    body: JSON.stringify({ approve }),
+  });
+};
+
+export const getCollegeUpdates = async (): Promise<CollegeUpdate[]> =>
+  (await signedInRequest("/admin/college-updates")).json();
+
+export const undoCollegeUpdate = async (id: number) => {
+  await signedInRequest(`/admin/college-updates/${id}/undo`, {
+    method: "POST",
   });
 };

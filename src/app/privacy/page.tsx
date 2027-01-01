@@ -51,6 +51,13 @@ export default function PrivacyPage() {
               disability, and LGBTQ+ identity.
             </>,
             <>
+              <strong>Your requests to update a college:</strong> if you work at
+              a college and ask to update its information, your role, your email
+              address, and any note you add. We also keep every update you make
+              and which account made it. If you delete your account, the updates
+              stay without a link to you.
+            </>,
+            <>
               <strong>Our mailing list:</strong> your email address, if you ask
               for updates. This list is separate from accounts.
             </>,

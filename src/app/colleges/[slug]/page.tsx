@@ -17,6 +17,7 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { ReviewEntry } from "@/types/review_entry";
 import { College } from "@/types/college";
 import CollegeCard from "@/components/common/CollegeCard";
+import TextLink from "@/components/common/TextLink";
 import AccessibilityInfoSection from "@/components/college/AccessibilityInfoSection";
 import UniversitySummarySection from "@/components/college/UniversitySummarySection";
 import CityOverviewSection from "@/components/college/CityOverviewSection";
@@ -138,8 +139,18 @@ export default function CollegeSlugPage({
           <AccessibilityInfoSection
             info={college.accessibility_info}
             cedarSource={college.sources?.cedar}
+            collegeUpdatedAt={college.sources?.college?.checked_at}
             brandColor={college.brand_color}
           />
+
+          <Typography sx={{ mb: 2 }}>
+            Work here?{" "}
+            <TextLink
+              href={`/colleges/${encodeURIComponent(college.slug)}/edit`}
+            >
+              Update this college&rsquo;s information
+            </TextLink>
+          </Typography>
 
           {/**City Overview Section (transit, cost of living, political climate, diversity) */}
           {college.accessibility_info?.city_overview && (
