@@ -83,7 +83,7 @@ export default function CompareSources({
     <Box component="section" aria-labelledby="compare-sources" sx={{ mt: 3 }}>
       <Typography
         id="compare-sources"
-        component="h3"
+        component="h2"
         sx={{ fontWeight: 700, fontSize: "1.1rem", mb: 1 }}
       >
         Sources and dates

@@ -2,6 +2,14 @@ import { College, CollegeSources } from "@/types/college";
 
 export const MAX_COMPARE = 3;
 
+/** Reads the colleges to compare from a web address, such as "uw,stanford" */
+export const parseCompareSlugs = (value?: string | null): string[] =>
+  [...new Set((value ?? "").split(",").filter(Boolean))].slice(0, MAX_COMPARE);
+
+/** The address of the page that compares these colleges */
+export const compareHref = (slugs: string[]) =>
+  `/compare?colleges=${slugs.map(encodeURIComponent).join(",")}`;
+
 // Race/ethnicity groups shown in the Diversity section, in a fixed order.
 export type DemoKey =
   | "white"

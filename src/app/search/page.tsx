@@ -15,7 +15,6 @@ import {
   Typography,
   CircularProgress,
   Grid,
-  Paper,
   IconButton,
   Pagination,
   Stack,
@@ -25,17 +24,17 @@ import NotFound from "../not-found";
 import { FEATURE_FLAGS } from "@/config/flag";
 import SearchHero from "@/components/search/Hero";
 import FilterSidebar from "@/components/search/FilterSidebar";
-import CompareTable from "@/components/search/CompareTable";
-import { MAX_COMPARE, toCompareCollege } from "@/components/search/CompareData";
+import { CompareBar, CompareBox } from "@/components/search/CompareTray";
+import {
+  MAX_COMPARE,
+  parseCompareSlugs,
+} from "@/components/search/CompareData";
 import CollegeCard from "@/components/common/CollegeCard";
 import { College } from "@/types/college";
 import { SearchFilters } from "@/types/search_filters";
 import ScreenReaderAnnouncement from "@/components/common/ScreenReaderAnnouncement";
-import {
-  filterColleges,
-  getCollege,
-  getFilteredCollegesCount,
-} from "@/lib/api";
+import { filterColleges, getFilteredCollegesCount } from "@/lib/api";
+import { useColleges } from "@/lib/useColleges";
 
 const PAGE_SIZE = 12;
 
@@ -50,10 +49,14 @@ function SearchContent() {
   const [announcement, setAnnouncement] = useState("");
   const latestRequest = useRef(0);
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
-  const [selectedColleges, setSelectedColleges] = useState<College[]>([]);
+  const [compareAnnouncement, setCompareAnnouncement] = useState("");
   const [searchResults, setSearchResults] = useState<College[]>([]);
   // Full college records (with accessibility info), keyed by slug
-  const [details, setDetails] = useState<Record<string, College>>({});
+  const compareSlugs = parseCompareSlugs(searchParams?.get("compare"));
+  const details = useColleges([
+    ...compareSlugs,
+    ...searchResults.map((c) => c.slug),
+  ]);
 
   // Parse URL params into a stable object so FilterSidebar doesn't reset unapplied edits on Compare clicks
   const sort_by = searchParams?.get("sort_by") || "a11y_high_low";
@@ -73,8 +76,7 @@ function SearchContent() {
     searchParams?.get("has_deaf_studies_program") === "true";
   const has_braille_courses =
     searchParams?.get("has_braille_courses") === "true";
-  const has_autism_program =
-    searchParams?.get("has_autism_program") === "true";
+  const has_autism_program = searchParams?.get("has_autism_program") === "true";
   const has_deaf_hoh_program =
     searchParams?.get("has_deaf_hoh_program") === "true";
   const has_intellectual_disability_program =
@@ -185,6 +187,7 @@ function SearchContent() {
     Object.entries(newFilters).forEach(([key, value]) => {
       if (value) params.set(key, value.toString());
     });
+    if (compareSlugs.length > 0) params.set("compare", compareSlugs.join(","));
     router.push(`/search?${params.toString()}`);
   };
 
@@ -204,10 +207,6 @@ function SearchContent() {
       );
       if (!alreadySelected) {
         setSearchResults((prev) => [...prev, college]);
-        // Fetch live details (ratings + review count) if not already loaded
-        if (!colleges.some((full) => full.slug === college.slug)) {
-          loadDetails(college.slug);
-        }
       }
     }
   };
@@ -222,42 +221,66 @@ function SearchContent() {
   );
 
   // ---- Compare feature ----
-  const loadDetails = (slug: string) => {
-    if (details[slug]) return;
-    getCollege(slug)
-      .then((full) => setDetails((prev) => ({ ...prev, [slug]: full })))
-      .catch(() => {
-        // Fall back to list data if detail fetch fails
-      });
+  // The picks are kept in the address, so they survive a reload and "Back"
+  const picks = compareSlugs.map((slug) => ({
+    slug,
+    name:
+      [details[slug], ...colleges, ...searchResults].find(
+        (c) => c?.slug === slug,
+      )?.name ?? slug,
+  }));
+
+  const toggleCompare = (slug: string, name: string) => {
+    // The address is newer than searchParams after two quick clicks
+    const params = new URLSearchParams(window.location.search);
+    const current = parseCompareSlugs(params.get("compare"));
+    const isSelected = current.includes(slug);
+    if (!isSelected && current.length >= MAX_COMPARE) return;
+
+    const next = isSelected
+      ? current.filter((other) => other !== slug)
+      : [...current, slug];
+    if (next.length > 0) params.set("compare", next.join(","));
+    else params.delete("compare");
+    const query = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      query ? `/search?${query}` : "/search",
+    );
+    setCompareAnnouncement(
+      `${name} ${isSelected ? "removed" : "added"}. ${next.length} of ${MAX_COMPARE} colleges selected to compare.`,
+    );
   };
 
-  const handleCompareToggle = (college: College) => {
-    const isSelected = selectedColleges.some((c) => c.slug === college.slug);
-    if (!isSelected && selectedColleges.length >= MAX_COMPARE) return;
+  const handleCompareToggle = (college: College) =>
+    toggleCompare(college.slug, college.name);
 
-    if (isSelected) {
-      setSelectedColleges((prev) =>
-        prev.filter((c) => c.slug !== college.slug),
-      );
-    } else {
-      setSelectedColleges((prev) => [...prev, college]);
-      loadDetails(college.slug);
-    }
-  };
-
-  const handleRemoveFromCompare = (slug: string) => {
-    setSelectedColleges((prev) => prev.filter((c) => c.slug !== slug));
-  };
+  const handleRemovePick = (slug: string) =>
+    toggleCompare(slug, picks.find((pick) => pick.slug === slug)?.name ?? slug);
 
   const isCollegeSelected = (college: College) =>
-    selectedColleges.some((c) => c.slug === college.slug);
+    compareSlugs.includes(college.slug);
 
-  const isCompareLimitReached = selectedColleges.length >= MAX_COMPARE;
+  const isCompareLimitReached = compareSlugs.length >= MAX_COMPARE;
 
   if (!FEATURE_FLAGS.isSearchEnabled) return <NotFound />;
 
   return (
-    <Container id="search-page" sx={{ mt: 4, mb: 8 }}>
+    <Container
+      id="search-page"
+      sx={{
+        mt: 4,
+        mb: 8,
+        // Keeps the focused control clear of the sticky header, box and bar
+        "& a, & button, & input, & [role='combobox']": {
+          scrollMarginBlock: "96px",
+        },
+        "& [role='search'] :is(button, input, [role='combobox'])": {
+          scrollMarginTop: { md: "400px" },
+        },
+      }}
+    >
       <SearchHero onSearchSelect={handleSearchSelect} />
 
       {/* Direct Search Results Section */}
@@ -330,10 +353,23 @@ function SearchContent() {
         Explore Universities
       </Typography>
       <ScreenReaderAnnouncement message={announcement} />
+      <ScreenReaderAnnouncement message={compareAnnouncement} />
 
       <Grid container spacing={4}>
         {/* Left Side: URL-synced Filter Sidebar */}
         <Grid size={{ xs: 12, md: 3 }}>
+          <Box
+            sx={{
+              // Stays below the header while scrolling, if there is room
+              "@media (min-width: 900px) and (min-height: 700px)": {
+                position: "sticky",
+                top: 80,
+                zIndex: 2,
+              },
+            }}
+          >
+            <CompareBox picks={picks} onRemove={handleRemovePick} />
+          </Box>
           <FilterSidebar
             currentFilters={currentFilters}
             onApply={handleApplyFilters}
@@ -395,43 +431,7 @@ function SearchContent() {
         </Grid>
       </Grid>
 
-      {/* Comparison Section */}
-      {selectedColleges.length > 0 && (
-        <Paper
-          sx={{
-            mt: 6,
-            p: 3,
-            bgcolor: "background.paper",
-            border: "2px solid",
-            borderColor: "divider",
-            borderRadius: 2,
-          }}
-        >
-          <Typography
-            variant="h5"
-            component="h2"
-            sx={{ mb: 1, fontWeight: 600 }}
-          >
-            Compare ({selectedColleges.length})
-          </Typography>
-          <Typography
-            variant="body2"
-            sx={{ color: "text.secondary" }}
-            aria-live="polite"
-          >
-            {isCompareLimitReached
-              ? `You've added ${MAX_COMPARE} colleges. Remove one to add another.`
-              : `Add up to ${MAX_COMPARE} colleges to compare.`}
-          </Typography>
-
-          <CompareTable
-            colleges={selectedColleges.map((c) =>
-              toCompareCollege(details[c.slug] ?? c),
-            )}
-            onRemove={handleRemoveFromCompare}
-          />
-        </Paper>
-      )}
+      <CompareBar picks={picks} />
     </Container>
   );
 }
