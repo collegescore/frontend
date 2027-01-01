@@ -142,23 +142,22 @@ export const getCollegeReviews = async (slug: string, limit = 1000) => {
   return response.json();
 };
 
+/** Leave out filters that are not set */
+const toFilterQuery = (
+  params: Record<string, string | number | boolean | null>,
+) => {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value) query.append(key, value.toString());
+  });
+  return query;
+};
+
 /** Search colleges with dynamic filters */
 export const filterColleges = async (
   params: Record<string, string | number | boolean | null>,
 ) => {
-  const query = new URLSearchParams();
-
-  Object.entries(params).forEach(([key, value]) => {
-    if (
-      value !== null &&
-      value !== undefined &&
-      value !== "" &&
-      value !== 0 &&
-      value !== false
-    ) {
-      query.append(key, value.toString());
-    }
-  });
+  const query = toFilterQuery(params);
 
   const response = await fetch(
     `${API_BASE_URL}/v0/colleges/filter?${query.toString()}`,
@@ -172,6 +171,21 @@ export const filterColleges = async (
     throw new Error(message);
   }
 
+  return response.json();
+};
+
+/** How many colleges match the filters, on every page together */
+export const getFilteredCollegesCount = async (
+  params: Record<string, string | number | boolean | null>,
+): Promise<number> => {
+  const response = await fetch(
+    `${API_BASE_URL}/v0/colleges/filter/count?${toFilterQuery(params)}`,
+  );
+  if (!response.ok) {
+    throw new Error(
+      await getErrorMessage(response, "Failed to count the colleges"),
+    );
+  }
   return response.json();
 };
 
