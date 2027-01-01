@@ -89,7 +89,7 @@ const Footer = () => {
                 >
                   Home
                 </MuiLink>
-                {/* Only show Search Schools if the flag is true */}
+                {/* Only show Browse Schools if the flag is true */}
                 {FEATURE_FLAGS.isSearchEnabled && (
                   <MuiLink
                     component={NextLink}
@@ -97,7 +97,7 @@ const Footer = () => {
                     color="inherit"
                     underline="hover"
                   >
-                    Search Schools
+                    Browse Schools
                   </MuiLink>
                 )}
                 <MuiLink

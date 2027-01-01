@@ -27,6 +27,7 @@ import NextLink from "next/link";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabaseClient";
 import SignInPanel from "@/components/auth/SignInPanel";
+import TextLink from "@/components/common/TextLink";
 import { deleteMyReview, getMyReviews, updateMyReview } from "@/lib/api";
 import { usePrivacyConfig } from "@/lib/privacyConfig";
 import type {
@@ -232,12 +233,8 @@ export default function MyReviewsPage() {
             My Reviews
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Control how each of your submitted reviews is shared, or permanently
-            delete a review. Switching a review away from Public hides the
-            individual review immediately; aggregate score and identity-total
-            updates apply in batches of {privacyConfig.aggregate_batch_size} new
-            changes or every {privacyConfig.aggregate_max_age_days} days to
-            protect reviewer privacy.
+            You can edit how your reviews are shared, permanently delete a
+            review, or <TextLink href="/review">add a review</TextLink>.
           </Typography>
         </Box>
 

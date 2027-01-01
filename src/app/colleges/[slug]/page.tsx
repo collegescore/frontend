@@ -292,6 +292,7 @@ export default function CollegeSlugPage({
               {(() => {
                 const minRequired = college.min_reviews_required ?? 10;
                 const collected = college.num_reviews ?? 0;
+                const needed = minRequired - collected;
                 const isBelowThreshold =
                   college.scores_unlocked === false ||
                   (collected < minRequired && allReviews.length === 0);
@@ -313,17 +314,17 @@ export default function CollegeSlugPage({
                         component="h2"
                         sx={{ fontWeight: 700, mb: 1.5 }}
                       >
-                        Protecting Student Privacy ({collected} of {minRequired}{" "}
-                        reviews collected)
+                        Protecting Student Privacy
                       </Typography>
                       <Typography
                         variant="body1"
                         color="text.secondary"
                         sx={{ maxWidth: 640, mx: "auto", mb: 3 }}
                       >
-                        {collected === 0
-                          ? `No student reviews have been collected for ${college.name} yet. Ratings and individual reviews unlock once ${minRequired} reviews are submitted so no individual reviewer can be singled out.`
-                          : `${collected} of ${minRequired} reviews collected for ${college.name}. Scores and individual reviews unlock at ${minRequired} reviews to protect student privacy.`}
+                        {/* Scores can unlock a little after the last review */}
+                        {needed > 0
+                          ? `${needed} more ${needed === 1 ? "review" : "reviews"} needed to unlock ratings`
+                          : "Ratings will unlock soon"}
                       </Typography>
                       <AddReviewButton
                         text="Help Unlock Reviews for This School"
