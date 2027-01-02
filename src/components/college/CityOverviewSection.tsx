@@ -41,9 +41,15 @@ interface CityOverviewSectionProps {
   city?: string;
   state?: string;
   brandColor?: string;
+  hiddenTabs?: CityTabKey[];
 }
 
-type CityTabKey = "transit" | "diversity" | "dhh" | "air_quality" | "mobility";
+export type CityTabKey =
+  | "transit"
+  | "diversity"
+  | "dhh"
+  | "air_quality"
+  | "mobility";
 
 function getAqiCategory(aqi: number): { label: string; color: string } {
   if (aqi <= 50) return { label: "Good", color: "#2E7D32" };
@@ -68,6 +74,7 @@ export default function CityOverviewSection({
   city,
   state,
   brandColor,
+  hiddenTabs = [],
 }: CityOverviewSectionProps) {
   const [activeTab, setActiveTab] = useState(0);
   const accentColor = brandColor || "#1976D2";
@@ -76,14 +83,18 @@ export default function CityOverviewSection({
     return null;
   }
 
-  // Build the tab list from the data that exists, so every tab stays aligned
-  // with its panel even when some sources are missing
+  // Build the tab list from the data that exists, prioritizing accessibility &
+  // disability-relevant city metrics first and respecting user preferences
+  const hiddenSet = new Set(hiddenTabs);
   const tabs = [
-    data.transit_accessibility ? "transit" : null,
-    data.diversity ? "diversity" : null,
-    data.dhh_community ? "dhh" : null,
-    data.air_quality ? "air_quality" : null,
-    data.terrain || data.walkability || data.sidewalk_maps ? "mobility" : null,
+    data.transit_accessibility && !hiddenSet.has("transit") ? "transit" : null,
+    (data.terrain || data.walkability || data.sidewalk_maps) &&
+    !hiddenSet.has("mobility")
+      ? "mobility"
+      : null,
+    data.dhh_community && !hiddenSet.has("dhh") ? "dhh" : null,
+    data.air_quality && !hiddenSet.has("air_quality") ? "air_quality" : null,
+    data.diversity && !hiddenSet.has("diversity") ? "diversity" : null,
   ].filter(Boolean) as CityTabKey[];
   if (tabs.length === 0) {
     return null;
@@ -110,19 +121,6 @@ export default function CityOverviewSection({
         }}
       >
         {city}, {state} — City Overview
-      </Typography>
-
-      <Typography
-        variant="body2"
-        sx={{
-          color: "text.secondary",
-          mb: 3,
-          fontSize: "0.9375rem",
-        }}
-      >
-        Information about the city where the college is located, including
-        transit accessibility, community demographics, Deaf and hard-of-hearing
-        community presence, and air quality.
       </Typography>
 
       {/* Tabs */}
@@ -999,19 +997,6 @@ export default function CityOverviewSection({
           aria-labelledby="city-tab-mobility"
           hidden={activeKey !== "mobility"}
         >
-          <Typography
-            variant="body2"
-            sx={{
-              color: "text.secondary",
-              mb: 2,
-              fontSize: "0.9375rem",
-            }}
-          >
-            Physical terrain hilliness and surrounding walkability/transit
-            context for {city}, {state}. Helpful for wheelchair, mobility-aid,
-            and non-driving students.
-          </Typography>
-
           {data.terrain && (
             <Box sx={{ mb: 3 }}>
               <SourceNote

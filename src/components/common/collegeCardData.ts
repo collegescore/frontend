@@ -344,8 +344,9 @@ export function getQuickMetrics(college: College): QuickMetric[] {
     const pct = Math.round(demo.completion_rate);
     metrics.push({
       key: "grad",
-      visual: `${pct}% grad`,
-      accessible: `${pct} percent graduation rate`,
+      // The Scorecard counts all students, 8 years after they start
+      visual: `${pct}% grad in 8 yrs`,
+      accessible: `${pct} percent of students graduate within 8 years`,
     });
   }
 

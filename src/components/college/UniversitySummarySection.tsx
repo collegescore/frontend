@@ -14,11 +14,10 @@
  */
 
 import { ReactNode } from "react";
-import { Box, Typography, Link, Grid, Tooltip } from "@mui/material";
+import { Box, Typography, Grid, Tooltip } from "@mui/material";
 import { visuallyHidden } from "@mui/utils";
 import { UniversitySummary } from "@/types/college";
 import SourceNote from "./SourceNote";
-import LinkIcon from "@mui/icons-material/Link";
 import GroupsIcon from "@mui/icons-material/Groups";
 import SchoolIcon from "@mui/icons-material/School";
 import BusinessIcon from "@mui/icons-material/Business";
@@ -363,7 +362,7 @@ export default function UniversitySummarySection({
           label: "International students",
           value: demo.international_students_percentage,
         },
-        { label: "Completion rate", value: demo.completion_rate },
+        { label: "Graduate within 8 years", value: demo.completion_rate },
       ].filter(
         (m): m is { label: string; value: number } =>
           typeof m.value === "number" && Number.isFinite(m.value),
@@ -498,8 +497,8 @@ export default function UniversitySummarySection({
         </Box>
       )}
 
-      {/* Additional Info - Left-aligned, spacious */}
-      {(degreesList.length > 0 || summary.website_url) && (
+      {/* Degrees Offered */}
+      {degreesList.length > 0 && (
         <Box
           sx={{
             display: "flex",
@@ -510,71 +509,30 @@ export default function UniversitySummarySection({
             borderTop: "1px solid #E0E0E0",
           }}
         >
-          {degreesList.length > 0 && (
-            <Box>
-              <Typography
-                variant="subtitle2"
-                component="h3"
-                sx={{
-                  fontWeight: 600,
-                  mb: 2,
-                  color: "text.primary",
-                  fontSize: "0.9375rem",
-                }}
-              >
-                Degrees Offered
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: "text.primary",
-                  lineHeight: 1.7,
-                  fontSize: "0.9375rem",
-                }}
-              >
-                {degreesList.join(", ")}
-              </Typography>
-            </Box>
-          )}
-
-          {summary.website_url && (
-            <Box>
-              <Typography
-                variant="subtitle2"
-                component="h3"
-                sx={{
-                  fontWeight: 600,
-                  mb: 2,
-                  color: "text.primary",
-                  fontSize: "0.9375rem",
-                }}
-              >
-                Official Website
-              </Typography>
-              <Link
-                href={summary.website_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                sx={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 1,
-                  textDecoration: "underline",
-                  fontWeight: 500,
-                  color: "primary.main",
-                  fontSize: "0.9375rem",
-                }}
-              >
-                <LinkIcon sx={{ fontSize: "1rem" }} aria-hidden="true" />
-                Visit Campus Website
-                {/* Warn screen reader users that the link opens a new tab */}
-                <Box component="span" sx={visuallyHidden}>
-                  {" "}
-                  (opens in a new tab)
-                </Box>
-              </Link>
-            </Box>
-          )}
+          <Box>
+            <Typography
+              variant="subtitle2"
+              component="h3"
+              sx={{
+                fontWeight: 600,
+                mb: 2,
+                color: "text.primary",
+                fontSize: "0.9375rem",
+              }}
+            >
+              Degrees Offered
+            </Typography>
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.primary",
+                lineHeight: 1.7,
+                fontSize: "0.9375rem",
+              }}
+            >
+              {degreesList.join(", ")}
+            </Typography>
+          </Box>
         </Box>
       )}
     </Box>

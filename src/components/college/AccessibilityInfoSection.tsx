@@ -10,7 +10,6 @@ import {
   Typography,
   Link,
   Paper,
-  Divider,
   Accordion,
   AccordionSummary,
   AccordionDetails,
@@ -33,6 +32,12 @@ interface AccessibilityInfoSectionProps {
   cedarSource?: CedarSource;
   collegeUpdatedAt?: string;
   brandColor?: string;
+  /** True when DisabilityCommunitySection already shows detailed DCC info */
+  hasDccDetails?: boolean;
+  /** True when DisabilityCommunitySection already shows detailed SDS Disability Studies info */
+  hasSdsDetails?: boolean;
+  /** True when IdProgramSection already shows detailed ID program info */
+  hasIdProgramDetails?: boolean;
 }
 
 export default function AccessibilityInfoSection({
@@ -40,8 +45,56 @@ export default function AccessibilityInfoSection({
   cedarSource,
   collegeUpdatedAt,
   brandColor,
+  hasDccDetails = false,
+  hasSdsDetails = false,
+  hasIdProgramDetails = false,
 }: AccessibilityInfoSectionProps) {
   if (!info) {
+    return null;
+  }
+
+  const programItems = [
+    info.has_disability_cultural_center &&
+      !hasDccDetails &&
+      "Disability Cultural Center",
+    info.has_deaf_culture_center && "Deaf Culture Center",
+    info.has_disability_studies_program &&
+      !hasSdsDetails &&
+      "Disability Studies Program",
+    info.has_asl_program && "American Sign Language (ASL) Program",
+    info.has_deaf_studies_program && "Deaf Studies Courses / Program",
+    info.has_braille_courses && "Braille Courses",
+    info.has_autism_program && "Autism Programs / Courses",
+    info.has_deaf_hoh_program && "Deaf / Hard of Hearing Programs",
+    info.has_intellectual_disability_program &&
+      !hasIdProgramDetails &&
+      "Intellectual Disability Programs",
+    info.has_ld_adhd_program && "Learning Disability / ADHD Programs",
+    info.has_disability_coaching && "Disability Coaching Services",
+    info.has_disability_tutoring && "Disability-Specific Tutoring",
+    info.has_disability_testing && "Diagnostic / Documentation Testing",
+  ].filter(Boolean) as string[];
+
+  const accommodationsList: string[] = Array.isArray(
+    info.accommodations_provided,
+  )
+    ? info.accommodations_provided.map((a) => String(a).trim()).filter(Boolean)
+    : typeof info.accommodations_provided === "string"
+      ? (info.accommodations_provided as string)
+          .split(",")
+          .map((a) => a.trim())
+          .filter(Boolean)
+      : [];
+
+  const hasContact = Boolean(info.dso_phone || info.dso_email || info.dso_url);
+  const hasVisibleContent =
+    hasContact ||
+    programItems.length > 0 ||
+    accommodationsList.length > 0 ||
+    Boolean(info.campus_accessibility_notes) ||
+    Boolean(info.counseling_services || info.health_services);
+
+  if (!hasVisibleContent) {
     return null;
   }
 
@@ -241,10 +294,7 @@ export default function AccessibilityInfoSection({
 
       {/* Collapsible Sections */}
       {/* On-Campus Resources */}
-      {(info.has_disability_cultural_center ||
-        info.has_deaf_culture_center ||
-        info.has_disability_studies_program ||
-        info.has_asl_program) && (
+      {programItems.length > 0 && (
         <Accordion
           sx={{
             mb: 1.5,
@@ -277,14 +327,17 @@ export default function AccessibilityInfoSection({
                   fontSize: "0.95rem",
                 }}
               >
-                On-Campus Programs & Centers
+                On-Campus Programs &amp; Services
               </Typography>
             </Box>
           </AccordionSummary>
           <AccordionDetails sx={{ pt: 2.5, pb: 2.5 }}>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-              {info.has_disability_cultural_center && (
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+              {programItems.map((label) => (
+                <Box
+                  key={label}
+                  sx={{ display: "flex", alignItems: "center", gap: 2 }}
+                >
                   <CheckCircleIcon
                     aria-hidden="true"
                     sx={{
@@ -297,151 +350,80 @@ export default function AccessibilityInfoSection({
                     variant="body2"
                     sx={{ color: "text.primary", fontSize: "0.9375rem" }}
                   >
-                    Disability Cultural Center
+                    {label}
                   </Typography>
                 </Box>
-              )}
-              {info.has_deaf_culture_center && (
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <CheckCircleIcon
-                    aria-hidden="true"
-                    sx={{
-                      color: "#2E7D32",
-                      flexShrink: 0,
-                      fontSize: "1.25rem",
-                    }}
-                  />
-                  <Typography
-                    variant="body2"
-                    sx={{ color: "text.primary", fontSize: "0.9375rem" }}
-                  >
-                    Deaf Culture Center
-                  </Typography>
-                </Box>
-              )}
-              {info.has_disability_studies_program && (
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <CheckCircleIcon
-                    aria-hidden="true"
-                    sx={{
-                      color: "#2E7D32",
-                      flexShrink: 0,
-                      fontSize: "1.25rem",
-                    }}
-                  />
-                  <Typography
-                    variant="body2"
-                    sx={{ color: "text.primary", fontSize: "0.9375rem" }}
-                  >
-                    Disability Studies Program
-                  </Typography>
-                </Box>
-              )}
-              {info.has_asl_program && (
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <CheckCircleIcon
-                    aria-hidden="true"
-                    sx={{
-                      color: "#2E7D32",
-                      flexShrink: 0,
-                      fontSize: "1.25rem",
-                    }}
-                  />
-                  <Typography
-                    variant="body2"
-                    sx={{ color: "text.primary", fontSize: "0.9375rem" }}
-                  >
-                    American Sign Language (ASL) Program
-                  </Typography>
-                </Box>
-              )}
+              ))}
             </Box>
           </AccordionDetails>
         </Accordion>
       )}
 
       {/* Accommodations */}
-      {(() => {
-        const accommodationsList: string[] = Array.isArray(
-          info.accommodations_provided,
-        )
-          ? info.accommodations_provided
-              .map((a) => String(a).trim())
-              .filter(Boolean)
-          : typeof info.accommodations_provided === "string"
-            ? (info.accommodations_provided as string)
-                .split(",")
-                .map((a) => a.trim())
-                .filter(Boolean)
-            : [];
-
-        if (accommodationsList.length === 0) return null;
-
-        return (
-          <Accordion
+      {accommodationsList.length > 0 && (
+        <Accordion
+          sx={{
+            mb: 1.5,
+            "&:before": { display: "none" },
+            border: "1px solid #E0E0E0",
+            borderRadius: 1,
+          }}
+        >
+          <AccordionSummary
+            expandIcon={<ExpandMoreIcon aria-hidden="true" />}
             sx={{
-              mb: 1.5,
-              "&:before": { display: "none" },
-              border: "1px solid #E0E0E0",
-              borderRadius: 1,
+              backgroundColor: "#F8F9FA",
+              "&:hover": { backgroundColor: "#F0F1F3" },
+              py: 1.5,
             }}
           >
-            <AccordionSummary
-              expandIcon={<ExpandMoreIcon aria-hidden="true" />}
-              sx={{
-                backgroundColor: "#F8F9FA",
-                "&:hover": { backgroundColor: "#F0F1F3" },
-                py: 1.5,
-              }}
-            >
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+              <Box
+                sx={{
+                  width: 4,
+                  height: 4,
+                  borderRadius: "50%",
+                  bgcolor: "#FFA726",
+                }}
+              />
+              <Typography
+                sx={{
+                  fontWeight: 600,
+                  color: "text.primary",
+                  fontSize: "0.95rem",
+                }}
+              >
+                Available Accommodations
+              </Typography>
+            </Box>
+          </AccordionSummary>
+          <AccordionDetails sx={{ pt: 2.5, pb: 2.5 }}>
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+              {accommodationsList.map((accommodation, idx) => (
                 <Box
-                  sx={{
-                    width: 4,
-                    height: 4,
-                    borderRadius: "50%",
-                    bgcolor: "#FFA726",
-                  }}
-                />
-                <Typography
-                  sx={{
-                    fontWeight: 600,
-                    color: "text.primary",
-                    fontSize: "0.95rem",
-                  }}
+                  key={idx}
+                  sx={{ display: "flex", alignItems: "center", gap: 2 }}
                 >
-                  Available Accommodations
-                </Typography>
-              </Box>
-            </AccordionSummary>
-            <AccordionDetails sx={{ pt: 2.5, pb: 2.5 }}>
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-                {accommodationsList.map((accommodation, idx) => (
-                  <Box
-                    key={idx}
-                    sx={{ display: "flex", alignItems: "center", gap: 2 }}
+                  <CheckCircleIcon
+                    aria-hidden="true"
+                    sx={{
+                      color: "#FFA726",
+                      flexShrink: 0,
+                      fontSize: "1.25rem",
+                    }}
+                  />
+                  <Typography
+                    variant="body2"
+                    sx={{ color: "text.primary", fontSize: "0.9375rem" }}
                   >
-                    <CheckCircleIcon
-                      aria-hidden="true"
-                      sx={{
-                        color: "#FFA726",
-                        flexShrink: 0,
-                        fontSize: "1.25rem",
-                      }}
-                    />
-                    <Typography
-                      variant="body2"
-                      sx={{ color: "text.primary", fontSize: "0.9375rem" }}
-                    >
-                      {accommodation}
-                    </Typography>
-                  </Box>
-                ))}
-              </Box>
-            </AccordionDetails>
-          </Accordion>
-        );
-      })()}
+                    {accommodation}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          </AccordionDetails>
+        </Accordion>
+      )}
 
       {/* Campus Accessibility */}
       {info.campus_accessibility_notes && (

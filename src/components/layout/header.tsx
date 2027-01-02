@@ -165,19 +165,19 @@ const Header = () => {
               color="primary"
               ariaLabel="Add Review"
             />
-            {signedIn && (
+            {signedIn ? (
               <>
                 <MuiLink
                   component={NextLink}
-                  href="/saved"
-                  aria-current={pathname === "/saved" ? "page" : undefined}
+                  href="/account"
+                  aria-current={pathname === "/account" ? "page" : undefined}
                   underline="none"
                   sx={{
                     color:
-                      pathname === "/saved"
+                      pathname === "/account"
                         ? "grayscale.dark"
                         : "grayscale.main",
-                    fontWeight: pathname === "/saved" ? 700 : 525,
+                    fontWeight: pathname === "/account" ? 700 : 525,
                     transition: "color 0.2s ease-in-out",
                     "&:hover": {
                       color: "grayscale.dark",
@@ -189,36 +189,35 @@ const Header = () => {
                     },
                   }}
                 >
-                  Saved
-                </MuiLink>
-                <MuiLink
-                  component={NextLink}
-                  href="/my-reviews"
-                  aria-current={pathname === "/my-reviews" ? "page" : undefined}
-                  underline="none"
-                  sx={{
-                    color:
-                      pathname === "/my-reviews"
-                        ? "grayscale.dark"
-                        : "grayscale.main",
-                    fontWeight: pathname === "/my-reviews" ? 700 : 525,
-                    transition: "color 0.2s ease-in-out",
-                    "&:hover": {
-                      color: "grayscale.dark",
-                    },
-                    "&:focus-visible": {
-                      outline: "2px solid",
-                      outlineColor: "primary.main",
-                      outlineOffset: "4px",
-                    },
-                  }}
-                >
-                  My Reviews
+                  Account
                 </MuiLink>
                 <Button color="inherit" onClick={signOut}>
                   Sign out
                 </Button>
               </>
+            ) : (
+              <MuiLink
+                component={NextLink}
+                href="/login"
+                aria-current={pathname === "/login" ? "page" : undefined}
+                underline="none"
+                sx={{
+                  color:
+                    pathname === "/login" ? "grayscale.dark" : "grayscale.main",
+                  fontWeight: pathname === "/login" ? 700 : 525,
+                  transition: "color 0.2s ease-in-out",
+                  "&:hover": {
+                    color: "grayscale.dark",
+                  },
+                  "&:focus-visible": {
+                    outline: "2px solid",
+                    outlineColor: "primary.main",
+                    outlineOffset: "4px",
+                  },
+                }}
+              >
+                Sign in
+              </MuiLink>
             )}
           </Box>
 
@@ -376,42 +375,23 @@ const Header = () => {
                 Add Review
               </ListItemButton>
             </ListItem>
-            {signedIn && (
+            {signedIn ? (
               <>
                 <ListItem disablePadding>
                   <ListItemButton
                     component={NextLink}
-                    href="/saved"
-                    aria-current={pathname === "/saved" ? "page" : undefined}
+                    href="/account"
+                    aria-current={pathname === "/account" ? "page" : undefined}
                     onClick={handleMobileMenuClose}
                     sx={{
                       color:
-                        pathname === "/saved"
+                        pathname === "/account"
                           ? "grayscale.dark"
                           : "grayscale.main",
-                      fontWeight: pathname === "/saved" ? 700 : 525,
+                      fontWeight: pathname === "/account" ? 700 : 525,
                     }}
                   >
-                    Saved
-                  </ListItemButton>
-                </ListItem>
-                <ListItem disablePadding>
-                  <ListItemButton
-                    component={NextLink}
-                    href="/my-reviews"
-                    aria-current={
-                      pathname === "/my-reviews" ? "page" : undefined
-                    }
-                    onClick={handleMobileMenuClose}
-                    sx={{
-                      color:
-                        pathname === "/my-reviews"
-                          ? "grayscale.dark"
-                          : "grayscale.main",
-                      fontWeight: pathname === "/my-reviews" ? 700 : 525,
-                    }}
-                  >
-                    My Reviews
+                    Account
                   </ListItemButton>
                 </ListItem>
                 <ListItem disablePadding>
@@ -427,6 +407,24 @@ const Header = () => {
                   </ListItemButton>
                 </ListItem>
               </>
+            ) : (
+              <ListItem disablePadding>
+                <ListItemButton
+                  component={NextLink}
+                  href="/login"
+                  aria-current={pathname === "/login" ? "page" : undefined}
+                  onClick={handleMobileMenuClose}
+                  sx={{
+                    color:
+                      pathname === "/login"
+                        ? "grayscale.dark"
+                        : "grayscale.main",
+                    fontWeight: pathname === "/login" ? 700 : 525,
+                  }}
+                >
+                  Sign in
+                </ListItemButton>
+              </ListItem>
             )}
           </List>
         </Box>

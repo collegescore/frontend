@@ -48,7 +48,7 @@ export function CompareBox({ picks, onRemove }: CompareTrayProps) {
         component="h2"
         sx={{ mb: 1, fontWeight: 700 }}
       >
-        Compare ({picks.length} of {MAX_COMPARE})
+        Compare
       </Typography>
       {picks.length === 0 ? (
         <Typography>

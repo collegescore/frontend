@@ -246,9 +246,7 @@ it("renders automated web accessibility snapshot with caveats and no axe violati
       }}
     />,
   );
-  expect(container.textContent).toContain(
-    "Automated Website Accessibility Check",
-  );
+  expect(container.textContent).toContain("University Website Accessibility");
   expect(container.textContent).toContain(
     "2 automated WCAG 2.1/2.2 AA issues detected (1 critical or serious)",
   );

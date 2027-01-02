@@ -153,16 +153,19 @@ it("keeps the colleges picked to compare in the address", async () => {
     address.query = window.location.search;
     rerender(<SearchPage />);
   };
-  // c1 is on another page of results, so its name has to be loaded
-  await screen.findByRole("button", {
-    name: "Remove College 1 from comparison",
-  });
+  // With only 1 college selected, the sidebar Compare box stays hidden
+  await screen.findByText("College 2");
+  expect(screen.queryByRole("heading", { name: "Compare" })).toBeNull();
   expect(screen.queryByRole("link", { name: /^Compare/ })).toBeNull();
 
   fireEvent.click(
     await screen.findByRole("button", { name: "Compare College 2" }),
   );
   follow();
+  // Once 2+ colleges are selected, the Compare box appears with both colleges
+  await screen.findByRole("button", {
+    name: "Remove College 1 from comparison",
+  });
   expect(new URLSearchParams(address.query).get("compare")).toBe("c1,c2");
   expect(new URLSearchParams(address.query).get("state")).toBe("WA");
   expect(
@@ -183,7 +186,7 @@ it("keeps the colleges picked to compare in the address", async () => {
   );
   follow();
   expect(new URLSearchParams(address.query).get("compare")).toBe("c2");
-  expect(document.activeElement?.textContent).toBe("Compare (1 of 3)");
+  expect(screen.queryByRole("heading", { name: "Compare" })).toBeNull();
 });
 
 it("opens and closes the filters, and says how many are on", async () => {
@@ -225,4 +228,39 @@ it("shows the matches for a search, keeps it with filters, and clears it", async
     scroll: false,
   });
   expect(document.activeElement?.tagName).toBe("H2");
+});
+
+it("lets users change ranking order and filter by physical/environmental accessibility", async () => {
+  address.query = "state=WA";
+  const { container } = render(<SearchPage />);
+  await screen.findByText("College 1");
+
+  // Ranking selector is at the top of the sidebar
+  const rankSelect = screen.getByRole("combobox", { name: "Rank By" });
+  fireEvent.change(rankSelect, { target: { value: "flattest_campus" } });
+  await waitFor(() =>
+    expect(router.push).toHaveBeenCalledWith(
+      expect.stringContaining("sort_by=flattest_campus"),
+      { scroll: false },
+    ),
+  );
+  expect(router.push).toHaveBeenCalledWith(
+    expect.stringContaining("state=WA"),
+    { scroll: false },
+  );
+
+  // Disability-specific physical & environmental filters
+  fireEvent.change(screen.getByLabelText("Campus Terrain"), {
+    target: { value: "flat" },
+  });
+  fireEvent.click(screen.getByRole("checkbox", { name: /Good air quality/i }));
+  fireEvent.click(
+    screen.getByRole("checkbox", { name: /Accessible sidewalk map/i }),
+  );
+  await waitFor(() => expect(router.push).toHaveBeenCalledTimes(2));
+  const lastUrl = router.push.mock.calls[1][0];
+  expect(lastUrl).toContain("terrain=flat");
+  expect(lastUrl).toContain("good_air_quality=true");
+  expect(lastUrl).toContain("has_sidewalk_map=true");
+  expect(await axeViolations(container)).toEqual([]);
 });

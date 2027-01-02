@@ -349,7 +349,7 @@ export function WebAccessibilitySection({
         component="h2"
         sx={headingSx}
       >
-        Automated Website Accessibility Check
+        University Website Accessibility
       </Typography>
       <Box component="ul" sx={{ m: 0, mb: 1.5, pl: 3, listStyle: "disc" }}>
         {pages.map(({ label, audit }) => {

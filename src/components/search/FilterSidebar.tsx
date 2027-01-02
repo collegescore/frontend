@@ -19,8 +19,10 @@ import {
   Stack,
 } from "@mui/material";
 import BasicButton from "../common/BasicButton";
+import TextLink from "../common/TextLink";
 import US_STATES from "@/lib/usStatesList";
 import { SearchFilters } from "@/types/search_filters";
+import { useUserPreferences } from "@/lib/userPreferences";
 
 const DEFAULT_FILTERS: SearchFilters = {
   sort_by: "a11y_high_low",
@@ -42,6 +44,11 @@ const DEFAULT_FILTERS: SearchFilters = {
   has_disability_coaching: false,
   has_disability_tutoring: false,
   has_disability_testing: false,
+  terrain: "",
+  min_transit: 0,
+  min_walkability: 0,
+  good_air_quality: false,
+  has_sidewalk_map: false,
   min_a11y: 0,
   min_safety: 0,
   min_inclusivity: 0,
@@ -67,6 +74,8 @@ export default function FilterSidebar({
   // What the controls show. The address catches up a moment later.
   const [pendingFilters, setPendingFilters] = useState(currentFilters);
   const [isOpen, setIsOpen] = useState(false);
+  const { preferences } = useUserPreferences();
+  const wanted = preferences.lookingFor;
   const activeCount = (
     Object.keys(DEFAULT_FILTERS) as (keyof SearchFilters)[]
   ).filter((key) => key !== "sort_by" && pendingFilters[key]).length;
@@ -166,115 +175,10 @@ export default function FilterSidebar({
         }}
       >
         <Typography variant="body2" sx={{ mb: 2 }}>
-          Results update as you choose.
+          <TextLink href="/account?tab=settings">
+            {wanted.length > 0 ? "Change" : "Choose"} what I&rsquo;m looking for
+          </TextLink>
         </Typography>
-        <FormControl fullWidth sx={{ mb: 2.5 }}>
-          <InputLabel htmlFor="sort-by-select" shrink>
-            Sort By
-          </InputLabel>
-          <Select
-            native
-            notched
-            label="Sort By"
-            inputProps={{ id: "sort-by-select" }}
-            value={pendingFilters.sort_by}
-            onChange={(e) => handleChange("sort_by", e.target.value)}
-          >
-            <option value="a11y_high_low">Accessibility High to Low</option>
-            <option value="alphabetical">Name: A to Z</option>
-          </Select>
-        </FormControl>
-
-        <FormControlLabel
-          sx={{ mb: 2.5, alignItems: "flex-start" }}
-          control={
-            <Checkbox
-              checked={pendingFilters.has_detailed_info}
-              onChange={(e) =>
-                handleChange("has_detailed_info", e.target.checked)
-              }
-              sx={{ mt: -0.5 }}
-            />
-          }
-          label="Only show schools with detailed accessibility info"
-        />
-
-        <Autocomplete
-          id="state-search-select"
-          options={US_STATES}
-          value={pendingFilters.state || null}
-          onChange={(_, val) => handleChange("state", val || "")}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="State"
-              placeholder="Search state (e.g. CA)"
-            />
-          )}
-          sx={{ mb: 2.5 }}
-        />
-
-        <FormControl fullWidth sx={{ mb: 2.5 }}>
-          <InputLabel htmlFor="school-type-select" shrink>
-            Institution Type
-          </InputLabel>
-          <Select
-            native
-            notched
-            label="Institution Type"
-            inputProps={{ id: "school-type-select" }}
-            value={pendingFilters.school_type}
-            onChange={(e) => handleChange("school_type", e.target.value)}
-          >
-            <option value="">All types</option>
-            <option value="4-year">4-year</option>
-            <option value="2-year">2-year</option>
-            <option value="Certificate">Certificate</option>
-            <option value="Graduate">Graduate</option>
-          </Select>
-        </FormControl>
-
-        <FormControl fullWidth sx={{ mb: 2.5 }}>
-          <InputLabel htmlFor="school-ownership-select" shrink>
-            Control
-          </InputLabel>
-          <Select
-            native
-            notched
-            label="Control"
-            inputProps={{ id: "school-ownership-select" }}
-            value={pendingFilters.school_ownership}
-            onChange={(e) => handleChange("school_ownership", e.target.value)}
-          >
-            <option value="">All</option>
-            <option value="Public">Public</option>
-            <option value="Private nonprofit">Private nonprofit</option>
-            <option value="Private for-profit">Private for-profit</option>
-          </Select>
-        </FormControl>
-
-        <FormControl fullWidth sx={{ mb: 2.5 }}>
-          <InputLabel htmlFor="campus-size-select" shrink>
-            Campus Size
-          </InputLabel>
-          <Select
-            native
-            notched
-            label="Campus Size"
-            inputProps={{ id: "campus-size-select" }}
-            value={pendingFilters.campus_size}
-            onChange={(e) => handleChange("campus_size", e.target.value)}
-          >
-            <option value="">Any size</option>
-            <option value="very_small">Very small (under 1,500)</option>
-            <option value="small">Small (1,500–5,000)</option>
-            <option value="medium">Medium (5,000–15,000)</option>
-            <option value="large">Large (15,000–25,000)</option>
-            <option value="very_large">Very large (25,000+)</option>
-          </Select>
-        </FormControl>
-
-        <Divider sx={{ my: 2.5 }} />
 
         <Box component="fieldset" sx={{ border: "none", p: 0, m: 0 }}>
           <Typography
@@ -282,93 +186,7 @@ export default function FilterSidebar({
             variant="subtitle2"
             sx={{ mb: 1, fontWeight: 600 }}
           >
-            Campus Centers &amp; Programs
-          </Typography>
-          <FormGroup>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={pendingFilters.has_disability_cultural_center}
-                  onChange={(e) =>
-                    handleChange(
-                      "has_disability_cultural_center",
-                      e.target.checked,
-                    )
-                  }
-                />
-              }
-              label="Disability Cultural Center"
-            />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={pendingFilters.has_deaf_culture_center}
-                  onChange={(e) =>
-                    handleChange("has_deaf_culture_center", e.target.checked)
-                  }
-                />
-              }
-              label="Deaf Culture Center"
-            />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={pendingFilters.has_asl_program}
-                  onChange={(e) =>
-                    handleChange("has_asl_program", e.target.checked)
-                  }
-                />
-              }
-              label="American Sign Language (ASL) program"
-            />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={pendingFilters.has_disability_studies_program}
-                  onChange={(e) =>
-                    handleChange(
-                      "has_disability_studies_program",
-                      e.target.checked,
-                    )
-                  }
-                />
-              }
-              label="Disability Studies program"
-            />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={pendingFilters.has_deaf_studies_program}
-                  onChange={(e) =>
-                    handleChange("has_deaf_studies_program", e.target.checked)
-                  }
-                />
-              }
-              label="Deaf Studies courses / program"
-            />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={pendingFilters.has_braille_courses}
-                  onChange={(e) =>
-                    handleChange("has_braille_courses", e.target.checked)
-                  }
-                />
-              }
-              label="Braille courses"
-            />
-          </FormGroup>
-        </Box>
-
-        <Divider sx={{ my: 2.5 }} />
-
-        <Box component="fieldset" sx={{ border: "none", p: 0, m: 0 }}>
-          <Typography
-            component="legend"
-            variant="subtitle2"
-            sx={{ mb: 1, fontWeight: 600 }}
-          >
-            Specialized Programs
+            Specialized Disability Programs
           </Typography>
           <FormGroup>
             <FormControlLabel
@@ -476,6 +294,205 @@ export default function FilterSidebar({
             variant="subtitle2"
             sx={{ mb: 1, fontWeight: 600 }}
           >
+            Disability Centers &amp; Courses
+          </Typography>
+          <FormGroup>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_disability_cultural_center}
+                  onChange={(e) =>
+                    handleChange(
+                      "has_disability_cultural_center",
+                      e.target.checked,
+                    )
+                  }
+                />
+              }
+              label="Disability Cultural Center"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_deaf_culture_center}
+                  onChange={(e) =>
+                    handleChange("has_deaf_culture_center", e.target.checked)
+                  }
+                />
+              }
+              label="Deaf Culture Center"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_asl_program}
+                  onChange={(e) =>
+                    handleChange("has_asl_program", e.target.checked)
+                  }
+                />
+              }
+              label="American Sign Language (ASL) program"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_disability_studies_program}
+                  onChange={(e) =>
+                    handleChange(
+                      "has_disability_studies_program",
+                      e.target.checked,
+                    )
+                  }
+                />
+              }
+              label="Disability Studies program"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_deaf_studies_program}
+                  onChange={(e) =>
+                    handleChange("has_deaf_studies_program", e.target.checked)
+                  }
+                />
+              }
+              label="Deaf Studies courses / program"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_braille_courses}
+                  onChange={(e) =>
+                    handleChange("has_braille_courses", e.target.checked)
+                  }
+                />
+              }
+              label="Braille courses"
+            />
+          </FormGroup>
+        </Box>
+
+        <Divider sx={{ my: 2.5 }} />
+
+        <Box component="fieldset" sx={{ border: "none", p: 0, m: 0 }}>
+          <Typography
+            component="legend"
+            variant="subtitle2"
+            sx={{ mb: 1.5, fontWeight: 600 }}
+          >
+            Physical &amp; City Accessibility
+          </Typography>
+
+          <FormControl fullWidth sx={{ mb: 2 }}>
+            <InputLabel htmlFor="terrain-select" shrink>
+              Campus Terrain
+            </InputLabel>
+            <Select
+              native
+              notched
+              label="Campus Terrain"
+              inputProps={{ id: "terrain-select" }}
+              value={pendingFilters.terrain}
+              onChange={(e) => handleChange("terrain", e.target.value)}
+            >
+              <option value="">Any terrain</option>
+              <option value="flat">Mostly flat</option>
+              <option value="flat_or_gentle">Flat or gentle slopes</option>
+            </Select>
+          </FormControl>
+
+          <FormControl fullWidth sx={{ mb: 2 }}>
+            <InputLabel htmlFor="min-transit-select" shrink>
+              Min. Transit Accessibility
+            </InputLabel>
+            <Select
+              native
+              notched
+              label="Min. Transit Accessibility"
+              inputProps={{ id: "min-transit-select" }}
+              value={pendingFilters.min_transit}
+              onChange={(e) =>
+                handleChange("min_transit", Number(e.target.value) || 0)
+              }
+            >
+              <option value={0}>Any transit score</option>
+              <option value={50}>50+ (Good)</option>
+              <option value={75}>75+ (Excellent)</option>
+            </Select>
+          </FormControl>
+
+          <FormControl fullWidth sx={{ mb: 2 }}>
+            <InputLabel htmlFor="min-walkability-select" shrink>
+              Min. Walkability Score
+            </InputLabel>
+            <Select
+              native
+              notched
+              label="Min. Walkability Score"
+              inputProps={{ id: "min-walkability-select" }}
+              value={pendingFilters.min_walkability}
+              onChange={(e) =>
+                handleChange("min_walkability", Number(e.target.value) || 0)
+              }
+            >
+              <option value={0}>Any walkability</option>
+              <option value={50}>50+ (Somewhat walkable)</option>
+              <option value={70}>70+ (Very walkable)</option>
+              <option value={90}>90+ (Walker&rsquo;s paradise)</option>
+            </Select>
+          </FormControl>
+
+          <FormGroup>
+            <FormControlLabel
+              sx={{ alignItems: "flex-start" }}
+              control={
+                <Checkbox
+                  checked={pendingFilters.good_air_quality}
+                  onChange={(e) =>
+                    handleChange("good_air_quality", e.target.checked)
+                  }
+                  sx={{ mt: -0.5 }}
+                />
+              }
+              label="Good air quality (median AQI ≤ 50)"
+            />
+            <FormControlLabel
+              sx={{ alignItems: "flex-start" }}
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_sidewalk_map}
+                  onChange={(e) =>
+                    handleChange("has_sidewalk_map", e.target.checked)
+                  }
+                  sx={{ mt: -0.5 }}
+                />
+              }
+              label="Accessible sidewalk map available"
+            />
+            <FormControlLabel
+              sx={{ alignItems: "flex-start" }}
+              control={
+                <Checkbox
+                  checked={pendingFilters.has_detailed_info}
+                  onChange={(e) =>
+                    handleChange("has_detailed_info", e.target.checked)
+                  }
+                  sx={{ mt: -0.5 }}
+                />
+              }
+              label="Only show schools with detailed accessibility info"
+            />
+          </FormGroup>
+        </Box>
+
+        <Divider sx={{ my: 2.5 }} />
+
+        <Box component="fieldset" sx={{ border: "none", p: 0, m: 0 }}>
+          <Typography
+            component="legend"
+            variant="subtitle2"
+            sx={{ mb: 1, fontWeight: 600 }}
+          >
             Minimum Scores
           </Typography>
 
@@ -549,6 +566,93 @@ export default function FilterSidebar({
           />
         </Box>
 
+        <Divider sx={{ my: 2.5 }} />
+
+        <Box component="fieldset" sx={{ border: "none", p: 0, m: 0 }}>
+          <Typography
+            component="legend"
+            variant="subtitle2"
+            sx={{ mb: 1.5, fontWeight: 600 }}
+          >
+            Location &amp; School Basics
+          </Typography>
+
+          <Autocomplete
+            id="state-search-select"
+            options={US_STATES}
+            value={pendingFilters.state || null}
+            onChange={(_, val) => handleChange("state", val || "")}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="State"
+                placeholder="Search state (e.g. CA)"
+              />
+            )}
+            sx={{ mb: 2.5 }}
+          />
+
+          <FormControl fullWidth sx={{ mb: 2.5 }}>
+            <InputLabel htmlFor="school-type-select" shrink>
+              Institution Type
+            </InputLabel>
+            <Select
+              native
+              notched
+              label="Institution Type"
+              inputProps={{ id: "school-type-select" }}
+              value={pendingFilters.school_type}
+              onChange={(e) => handleChange("school_type", e.target.value)}
+            >
+              <option value="">All types</option>
+              <option value="4-year">4-year</option>
+              <option value="2-year">2-year</option>
+              <option value="Certificate">Certificate</option>
+              <option value="Graduate">Graduate</option>
+            </Select>
+          </FormControl>
+
+          <FormControl fullWidth sx={{ mb: 2.5 }}>
+            <InputLabel htmlFor="school-ownership-select" shrink>
+              Control
+            </InputLabel>
+            <Select
+              native
+              notched
+              label="Control"
+              inputProps={{ id: "school-ownership-select" }}
+              value={pendingFilters.school_ownership}
+              onChange={(e) => handleChange("school_ownership", e.target.value)}
+            >
+              <option value="">All</option>
+              <option value="Public">Public</option>
+              <option value="Private nonprofit">Private nonprofit</option>
+              <option value="Private for-profit">Private for-profit</option>
+            </Select>
+          </FormControl>
+
+          <FormControl fullWidth>
+            <InputLabel htmlFor="campus-size-select" shrink>
+              Campus Size
+            </InputLabel>
+            <Select
+              native
+              notched
+              label="Campus Size"
+              inputProps={{ id: "campus-size-select" }}
+              value={pendingFilters.campus_size}
+              onChange={(e) => handleChange("campus_size", e.target.value)}
+            >
+              <option value="">Any size</option>
+              <option value="very_small">Very small (under 1,500)</option>
+              <option value="small">Small (1,500–5,000)</option>
+              <option value="medium">Medium (5,000–15,000)</option>
+              <option value="large">Large (15,000–25,000)</option>
+              <option value="very_large">Very large (25,000+)</option>
+            </Select>
+          </FormControl>
+        </Box>
+
         <Stack spacing={1.5} sx={{ mt: 4 }}>
           <BasicButton
             text={
@@ -567,7 +671,16 @@ export default function FilterSidebar({
             text="Reset Filters"
             color="grayscale"
             variant="outlined"
-            onClick={() => apply(DEFAULT_FILTERS, 0)}
+            onClick={() =>
+              apply(
+                {
+                  ...DEFAULT_FILTERS,
+                  sort_by:
+                    wanted.length > 0 ? "looking_for" : DEFAULT_FILTERS.sort_by,
+                },
+                0,
+              )
+            }
             fullWidth
           />
         </Stack>
