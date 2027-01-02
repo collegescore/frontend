@@ -5,6 +5,7 @@
  * Design: WCAG AAA compliant, condensed with expandable sections for better scrollability.
  */
 
+import { COLLEGE_SECTIONS } from "@/lib/viewChoices";
 import {
   Box,
   Typography,
@@ -56,6 +57,7 @@ export default function AccessibilityInfoSection({
       <Typography
         variant="h4"
         component="h2"
+        data-section={COLLEGE_SECTIONS.accessibility}
         sx={{
           fontWeight: 700,
           mb: 3,

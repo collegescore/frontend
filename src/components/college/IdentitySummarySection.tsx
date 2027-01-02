@@ -1,3 +1,4 @@
+import { COLLEGE_SECTIONS } from "@/lib/viewChoices";
 import React from "react";
 import { Box, Card, CardContent, Chip, Stack, Typography } from "@mui/material";
 import type { IdentitySummary } from "@/types/college";
@@ -59,6 +60,7 @@ export default function IdentitySummarySection({
           <Box>
             <Typography
               id="reviewer-community-heading"
+              data-section={COLLEGE_SECTIONS.reviewers}
               variant="h5"
               component="h2"
               sx={{ fontWeight: 700, mb: 0.5 }}

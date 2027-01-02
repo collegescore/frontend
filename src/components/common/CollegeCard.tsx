@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import NextLink from "next/link";
 import {
@@ -18,6 +20,7 @@ import { cardButton, WideOnly } from "./cardButton";
 import CampusLinks from "./CampusLinks";
 import StarBorderIcon from "@mui/icons-material/StarBorder";
 import { FEATURE_FLAGS } from "@/config/flag";
+import { useViewChoices } from "@/lib/viewChoices";
 import {
   getAccessibilityHighlights,
   getCampusMeta,
@@ -48,6 +51,11 @@ const CollegeCard = (props: CollegeCardProps) => {
   } = props;
 
   const isCard = variant === "card";
+  const { lookingFor, hiddenDetails } = useViewChoices();
+  const wanted = {
+    ...activeFilters,
+    ...Object.fromEntries(lookingFor.map((key) => [key, true])),
+  };
   const reviewCount =
     typeof college.num_reviews === "number" ? college.num_reviews : null;
   const hasRatings = Boolean(
@@ -58,10 +66,15 @@ const CollegeCard = (props: CollegeCardProps) => {
 
   const campusMeta = isCard ? getCampusMeta(college) : null;
   const highlights = isCard
-    ? getAccessibilityHighlights(college, activeFilters, 3)
+    ? getAccessibilityHighlights(college, wanted, 3)
     : null;
-  const quickMetrics = isCard ? getQuickMetrics(college) : [];
-  const diversity = isCard ? getDiversitySummary(college) : null;
+  const quickMetrics = isCard
+    ? getQuickMetrics(college).filter(({ key }) => !hiddenDetails.includes(key))
+    : [];
+  const diversity =
+    isCard && !hiddenDetails.includes("ethnicity")
+      ? getDiversitySummary(college)
+      : null;
   const hasCardDetails = Boolean(
     (highlights && highlights.visible.length > 0) ||
     quickMetrics.length > 0 ||

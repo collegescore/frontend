@@ -14,8 +14,11 @@ import {
   List,
   ListItem,
   ListItemButton,
+  Menu,
+  MenuItem,
   Snackbar,
 } from "@mui/material";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from "@mui/icons-material/Search";
@@ -24,6 +27,7 @@ import { usePathname } from "next/navigation";
 import AddReviewButton from "../common/AddReviewButton";
 import SiteSearch from "../common/SiteSearch";
 import { FEATURE_FLAGS } from "@/config/flag";
+import { rememberReturnPath } from "@/lib/returnPath";
 import { useSignOut } from "@/lib/useSignOut";
 
 const Header = () => {
@@ -50,6 +54,23 @@ const Header = () => {
     }
     return true;
   });
+
+  // Settings don't need an account
+  const accountLinks = [
+    ...(signedIn
+      ? [
+          { name: "Saved", href: "/saved" },
+          { name: "My Reviews", href: "/my-reviews" },
+        ]
+      : []),
+    { name: "Settings", href: "/settings" },
+    ...(signedIn === false ? [{ name: "Sign in", href: "/login" }] : []),
+  ];
+  const [accountAnchor, setAccountAnchor] = useState<HTMLElement | null>(null);
+  const closeAccountMenu = () => setAccountAnchor(null);
+  // So that signing in comes back to this page
+  const rememberPage = () =>
+    rememberReturnPath(window.location.pathname + window.location.search);
 
   const handleMobileMenuToggle = () => {
     setMobileMenuOpen(!mobileMenuOpen);
@@ -165,60 +186,71 @@ const Header = () => {
               color="primary"
               ariaLabel="Add Review"
             />
-            {signedIn && (
+            {signedIn ? (
               <>
-                <MuiLink
-                  component={NextLink}
-                  href="/saved"
-                  aria-current={pathname === "/saved" ? "page" : undefined}
-                  underline="none"
-                  sx={{
-                    color:
-                      pathname === "/saved"
-                        ? "grayscale.dark"
-                        : "grayscale.main",
-                    fontWeight: pathname === "/saved" ? 700 : 525,
-                    transition: "color 0.2s ease-in-out",
-                    "&:hover": {
-                      color: "grayscale.dark",
-                    },
-                    "&:focus-visible": {
-                      outline: "2px solid",
-                      outlineColor: "primary.main",
-                      outlineOffset: "4px",
-                    },
-                  }}
+                <Button
+                  id="account-button"
+                  color="inherit"
+                  aria-haspopup="menu"
+                  aria-expanded={!!accountAnchor}
+                  aria-controls={accountAnchor ? "account-menu" : undefined}
+                  onClick={(event) => setAccountAnchor(event.currentTarget)}
+                  endIcon={<ExpandMoreIcon aria-hidden="true" />}
                 >
-                  Saved
-                </MuiLink>
-                <MuiLink
-                  component={NextLink}
-                  href="/my-reviews"
-                  aria-current={pathname === "/my-reviews" ? "page" : undefined}
-                  underline="none"
-                  sx={{
-                    color:
-                      pathname === "/my-reviews"
-                        ? "grayscale.dark"
-                        : "grayscale.main",
-                    fontWeight: pathname === "/my-reviews" ? 700 : 525,
-                    transition: "color 0.2s ease-in-out",
-                    "&:hover": {
-                      color: "grayscale.dark",
-                    },
-                    "&:focus-visible": {
-                      outline: "2px solid",
-                      outlineColor: "primary.main",
-                      outlineOffset: "4px",
-                    },
-                  }}
-                >
-                  My Reviews
-                </MuiLink>
-                <Button color="inherit" onClick={signOut}>
-                  Sign out
+                  Account
                 </Button>
+                <Menu
+                  id="account-menu"
+                  anchorEl={accountAnchor}
+                  open={!!accountAnchor}
+                  onClose={closeAccountMenu}
+                  slotProps={{ list: { "aria-labelledby": "account-button" } }}
+                >
+                  {accountLinks.map(({ name, href }) => (
+                    <MenuItem
+                      key={href}
+                      component={NextLink}
+                      href={href}
+                      aria-current={pathname === href ? "page" : undefined}
+                      onClick={closeAccountMenu}
+                    >
+                      {name}
+                    </MenuItem>
+                  ))}
+                  <MenuItem
+                    onClick={() => {
+                      closeAccountMenu();
+                      signOut();
+                    }}
+                  >
+                    Sign out
+                  </MenuItem>
+                </Menu>
               </>
+            ) : (
+              accountLinks.map(({ name, href }) => (
+                <MuiLink
+                  key={href}
+                  component={NextLink}
+                  href={href}
+                  onClick={href === "/login" ? rememberPage : undefined}
+                  aria-current={pathname === href ? "page" : undefined}
+                  underline="none"
+                  sx={{
+                    color:
+                      pathname === href ? "grayscale.dark" : "grayscale.main",
+                    fontWeight: pathname === href ? 700 : 525,
+                    "&:hover": { color: "grayscale.dark" },
+                    "&:focus-visible": {
+                      outline: "2px solid",
+                      outlineColor: "primary.main",
+                      outlineOffset: "4px",
+                    },
+                  }}
+                >
+                  {name}
+                </MuiLink>
+              ))
             )}
           </Box>
 
@@ -376,57 +408,39 @@ const Header = () => {
                 Add Review
               </ListItemButton>
             </ListItem>
+            {accountLinks.map(({ name, href }) => (
+              <ListItem key={href} disablePadding>
+                <ListItemButton
+                  component={NextLink}
+                  href={href}
+                  aria-current={pathname === href ? "page" : undefined}
+                  onClick={() => {
+                    if (href === "/login") rememberPage();
+                    handleMobileMenuClose();
+                  }}
+                  sx={{
+                    color:
+                      pathname === href ? "grayscale.dark" : "grayscale.main",
+                    fontWeight: pathname === href ? 700 : 525,
+                  }}
+                >
+                  {name}
+                </ListItemButton>
+              </ListItem>
+            ))}
             {signedIn && (
-              <>
-                <ListItem disablePadding>
-                  <ListItemButton
-                    component={NextLink}
-                    href="/saved"
-                    aria-current={pathname === "/saved" ? "page" : undefined}
-                    onClick={handleMobileMenuClose}
-                    sx={{
-                      color:
-                        pathname === "/saved"
-                          ? "grayscale.dark"
-                          : "grayscale.main",
-                      fontWeight: pathname === "/saved" ? 700 : 525,
-                    }}
-                  >
-                    Saved
-                  </ListItemButton>
-                </ListItem>
-                <ListItem disablePadding>
-                  <ListItemButton
-                    component={NextLink}
-                    href="/my-reviews"
-                    aria-current={
-                      pathname === "/my-reviews" ? "page" : undefined
-                    }
-                    onClick={handleMobileMenuClose}
-                    sx={{
-                      color:
-                        pathname === "/my-reviews"
-                          ? "grayscale.dark"
-                          : "grayscale.main",
-                      fontWeight: pathname === "/my-reviews" ? 700 : 525,
-                    }}
-                  >
-                    My Reviews
-                  </ListItemButton>
-                </ListItem>
-                <ListItem disablePadding>
-                  <ListItemButton
-                    component="button"
-                    onClick={() => {
-                      handleMobileMenuClose();
-                      signOut();
-                    }}
-                    sx={{ color: "grayscale.main", fontWeight: 525 }}
-                  >
-                    Sign out
-                  </ListItemButton>
-                </ListItem>
-              </>
+              <ListItem disablePadding>
+                <ListItemButton
+                  component="button"
+                  onClick={() => {
+                    handleMobileMenuClose();
+                    signOut();
+                  }}
+                  sx={{ color: "grayscale.main", fontWeight: 525 }}
+                >
+                  Sign out
+                </ListItemButton>
+              </ListItem>
             )}
           </List>
         </Box>

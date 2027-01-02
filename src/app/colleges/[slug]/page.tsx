@@ -32,6 +32,7 @@ import IdentitySummarySection from "@/components/college/IdentitySummarySection"
 import PageSections from "@/components/college/PageSections";
 import UniversitySummarySection from "@/components/college/UniversitySummarySection";
 import CityOverviewSection from "@/components/college/CityOverviewSection";
+import { COLLEGE_SECTIONS } from "@/lib/viewChoices";
 import { FEATURE_FLAGS } from "@/config/flag";
 import NotFound from "@/app/not-found";
 import { getCollegeReviews, getCollege } from "@/lib/api";
@@ -326,7 +327,7 @@ export default function CollegeSlugPage({
                       >
                         <Typography
                           id="reviews-header"
-                          data-section="Reviews"
+                          data-section={COLLEGE_SECTIONS.reviews}
                           variant="h5"
                           component="h2"
                           sx={{ fontWeight: 700, mb: 1.5 }}
@@ -360,7 +361,7 @@ export default function CollegeSlugPage({
                       >
                         <Typography
                           id="reviews-header"
-                          data-section="Reviews"
+                          data-section={COLLEGE_SECTIONS.reviews}
                           tabIndex={-1}
                           variant="h4"
                           component="h2"

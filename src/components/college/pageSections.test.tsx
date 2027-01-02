@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Tab, Tabs } from "@mui/material";
 import { beforeEach, expect, it, vi } from "vitest";
 import { axeViolations } from "@/test/axe";
+import { saveViewChoices } from "@/lib/viewChoices";
 import PageSections from "./PageSections";
 
 beforeEach(() => {
@@ -92,19 +93,22 @@ it("hides sections on every college page, and shows them again", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Show all sections" }));
   expect(isVisible("Campus")).toBe(true);
   expect(labels()).toContain("Degrees");
-  expect(localStorage.getItem("hiddenCollegeSections")).toBeNull();
+  expect(localStorage.getItem("viewChoices")).toBeNull();
 });
 
 it("hides a section that loads later", async () => {
-  localStorage.setItem("hiddenCollegeSections", '["Reviews"]');
+  saveViewChoices({ hiddenSections: ["Reviews"] });
   render(<Page />);
   fireEvent.click(screen.getByRole("button", { name: "Load" }));
   await screen.findByText("1 section hidden");
   expect(isVisible("Reviews")).toBe(false);
 });
 
-it.each(["not json", "{}", "[1]"])("ignores a bad saved value: %s", (value) => {
-  localStorage.setItem("hiddenCollegeSections", value);
-  render(<Page />);
-  expect(isVisible("Campus")).toBe(true);
-});
+it.each(["not json", "{}", "null", '{"hiddenSections":[1]}'])(
+  "ignores a bad saved value: %s",
+  (value) => {
+    localStorage.setItem("viewChoices", value);
+    render(<Page />);
+    expect(isVisible("Campus")).toBe(true);
+  },
+);

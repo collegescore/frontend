@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import Header from "@/components/layout/header";
 import { axeViolations } from "@/test/axe";
 
-const nav = vi.hoisted(() => ({ path: "/about" }));
+const nav = vi.hoisted(() => ({ path: "/about", signedIn: false }));
 vi.mock("next/navigation", () => ({
   usePathname: () => nav.path,
   useRouter: () => ({ push: vi.fn() }),
@@ -12,7 +12,7 @@ vi.mock("@/config/flag", () => ({ FEATURE_FLAGS: { isSearchEnabled: true } }));
 vi.mock("@/lib/api", () => ({ searchColleges: vi.fn() }));
 vi.mock("@/lib/useSignOut", () => ({
   useSignOut: () => ({
-    signedIn: false,
+    signedIn: nav.signedIn,
     signOut: vi.fn(),
     message: null,
     clearMessage: vi.fn(),
@@ -22,6 +22,7 @@ vi.mock("@/lib/useSignOut", () => ({
 describe("Header", () => {
   beforeEach(() => {
     nav.path = "/about";
+    nav.signedIn = false;
   });
 
   it("opens the small search box and moves to it", async () => {
@@ -62,5 +63,24 @@ describe("Header", () => {
       screen.getByRole("button", { name: "Close navigation menu" }),
     ).toBeTruthy();
     expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("has Settings for everyone, and Sign in for people who are signed out", () => {
+    render(<Header />);
+    const settings = screen.getByRole("link", { name: "Settings" });
+    expect(settings.getAttribute("href")).toBe("/settings");
+    expect(screen.getByRole("link", { name: "Sign in" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Account" })).toBeNull();
+  });
+
+  it("puts a signed-in person's pages in one menu", async () => {
+    nav.signedIn = true;
+    const { baseElement } = render(<Header />);
+    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Account" }));
+    expect(
+      screen.getAllByRole("menuitem").map((item) => item.textContent),
+    ).toEqual(["Saved", "My Reviews", "Settings", "Sign out"]);
+    expect(await axeViolations(baseElement as HTMLElement)).toEqual([]);
   });
 });

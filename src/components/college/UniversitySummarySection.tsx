@@ -13,6 +13,7 @@
  * The big numbers are <span>s, so WAVE doesn't flag "Possible heading".
  */
 
+import { COLLEGE_SECTIONS } from "@/lib/viewChoices";
 import { ReactNode } from "react";
 import { Box, Typography, Link, Grid, Tooltip } from "@mui/material";
 import { visuallyHidden } from "@mui/utils";
@@ -390,6 +391,7 @@ export default function UniversitySummarySection({
       <Typography
         variant="h4"
         component="h2"
+        data-section={COLLEGE_SECTIONS.campus}
         sx={{
           fontWeight: 700,
           mb: 3,

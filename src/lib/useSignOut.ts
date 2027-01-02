@@ -3,7 +3,8 @@ import { supabase } from "@/lib/supabaseClient";
 
 /** Whether someone is signed in, and a way to sign out of this browser. */
 export function useSignOut() {
-  const [signedIn, setSignedIn] = useState(false);
+  // Not known until Supabase answers
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [message, setMessage] = useState("");
 
   useEffect(() => {

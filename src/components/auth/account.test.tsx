@@ -32,20 +32,24 @@ beforeEach(() => {
   auth.getSession.mockResolvedValue({ data: { session: { user: {} } } });
 });
 
-const signOutButton = () => screen.queryByRole("button", { name: "Sign out" });
+const accountButton = () => screen.queryByRole("button", { name: "Account" });
+const signOut = () => {
+  fireEvent.click(accountButton()!);
+  fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
+};
 
-it("shows a sign-out button only to people who are signed in", async () => {
+it("shows the account menu only to people who are signed in", async () => {
   auth.signOut.mockImplementation(async () => {
     tellPage("SIGNED_OUT", null);
     return { error: null };
   });
   render(<Header />);
-  expect(signOutButton()).toBeNull();
+  expect(accountButton()).toBeNull();
   act(() => tellPage("INITIAL_SESSION", {}));
-  fireEvent.click(signOutButton()!);
+  signOut();
   expect(await screen.findByText("You are signed out.")).toBeTruthy();
   expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
-  expect(signOutButton()).toBeNull();
+  expect(accountButton()).toBeNull();
 });
 
 it("says when signing out failed", async () => {
@@ -53,9 +57,9 @@ it("says when signing out failed", async () => {
   auth.signOut.mockResolvedValue({ error: { message: "offline" } });
   render(<Header />);
   act(() => tellPage("INITIAL_SESSION", {}));
-  fireEvent.click(signOutButton()!);
+  signOut();
   expect(await screen.findByText(/could not be signed out/)).toBeTruthy();
-  expect(signOutButton()).toBeTruthy();
+  expect(accountButton()).toBeTruthy();
 });
 
 it("emails a link for choosing a new password", async () => {

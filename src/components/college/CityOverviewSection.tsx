@@ -4,6 +4,7 @@
  * Displays city-level information including transit accessibility and diversity.
  */
 
+import { COLLEGE_SECTIONS } from "@/lib/viewChoices";
 import {
   Box,
   Typography,
@@ -102,7 +103,7 @@ export default function CityOverviewSection({
       <Typography
         variant="h4"
         component="h2"
-        data-section="City Overview"
+        data-section={COLLEGE_SECTIONS.city}
         sx={{
           fontWeight: 700,
           mb: 3,

@@ -21,6 +21,9 @@ import {
 import BasicButton from "../common/BasicButton";
 import US_STATES from "@/lib/usStatesList";
 import { SearchFilters } from "@/types/search_filters";
+import { useViewChoices } from "@/lib/viewChoices";
+import { ACCESSIBILITY_FLAGS } from "../common/collegeCardData";
+import TextLink from "../common/TextLink";
 
 const DEFAULT_FILTERS: SearchFilters = {
   sort_by: "a11y_high_low",
@@ -67,6 +70,10 @@ export default function FilterSidebar({
   // What the controls show. The address catches up a moment later.
   const [pendingFilters, setPendingFilters] = useState(currentFilters);
   const [isOpen, setIsOpen] = useState(false);
+  const { lookingFor } = useViewChoices();
+  const wanted = ACCESSIBILITY_FLAGS.map(({ key }) => key).filter((key) =>
+    lookingFor.includes(key),
+  );
   const activeCount = (
     Object.keys(DEFAULT_FILTERS) as (keyof SearchFilters)[]
   ).filter((key) => key !== "sort_by" && pendingFilters[key]).length;
@@ -167,6 +174,34 @@ export default function FilterSidebar({
       >
         <Typography variant="body2" sx={{ mb: 2 }}>
           Results update as you choose.
+        </Typography>
+        {wanted.length > 0 && (
+          <FormControlLabel
+            sx={{ alignItems: "flex-start" }}
+            control={
+              <Checkbox
+                checked={wanted.every((key) => pendingFilters[key])}
+                onChange={(e) =>
+                  apply(
+                    {
+                      ...latest.current,
+                      ...Object.fromEntries(
+                        wanted.map((key) => [key, e.target.checked]),
+                      ),
+                    },
+                    APPLY_DELAY,
+                  )
+                }
+                sx={{ mt: -0.5 }}
+              />
+            }
+            label={`Only show schools with everything I’m looking for (${wanted.length})`}
+          />
+        )}
+        <Typography variant="body2" sx={{ mb: 2.5 }}>
+          <TextLink href="/settings">
+            {wanted.length > 0 ? "Change" : "Choose"} what I&rsquo;m looking for
+          </TextLink>
         </Typography>
         <FormControl fullWidth sx={{ mb: 2.5 }}>
           <InputLabel htmlFor="sort-by-select" shrink>

@@ -1,3 +1,4 @@
+import { COLLEGE_SECTIONS } from "@/lib/viewChoices";
 import { Fragment } from "react";
 import { Box, Typography } from "@mui/material";
 import TextLink from "@/components/common/TextLink";
@@ -32,6 +33,7 @@ export function IdProgramSection({ sources }: { sources?: CollegeSources }) {
         id="id-program-heading"
         variant="h5"
         component="h2"
+        data-section={COLLEGE_SECTIONS.idPrograms}
         sx={headingSx}
       >
         Programs for Students with Intellectual Disabilities
@@ -148,6 +150,7 @@ export function DisabilityCommunitySection({
         id="disability-community-heading"
         variant="h5"
         component="h2"
+        data-section={COLLEGE_SECTIONS.community}
         sx={headingSx}
       >
         Disability Community &amp; Studies
@@ -288,6 +291,7 @@ export function LegalCasesSection({ sources }: { sources?: CollegeSources }) {
         id="legal-cases-heading"
         variant="h5"
         component="h2"
+        data-section={COLLEGE_SECTIONS.legal}
         sx={headingSx}
       >
         Accessibility Legal Cases &amp; Settlements
@@ -347,6 +351,7 @@ export function WebAccessibilitySection({
         id="web-a11y-heading"
         variant="h5"
         component="h2"
+        data-section={COLLEGE_SECTIONS.website}
         sx={headingSx}
       >
         Automated Website Accessibility Check
@@ -459,10 +464,9 @@ export function TransSafetySection({
     >
       <Typography
         id="trans-safety-heading"
-        // The same name for every state, so that hiding it works for all colleges
-        data-section="State Transgender Safety & Policy"
         variant="h5"
         component="h2"
+        data-section={COLLEGE_SECTIONS.transSafety}
         sx={headingSx}
       >
         State Transgender Safety &amp; Policy Context

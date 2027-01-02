@@ -177,7 +177,7 @@ type InfoFlagKey = keyof Pick<
   | "has_disability_testing"
 >;
 
-const ACCESSIBILITY_FLAGS: {
+export const ACCESSIBILITY_FLAGS: {
   key: InfoFlagKey;
   label: string;
   accessibleLabel: string;
@@ -251,7 +251,7 @@ const ACCESSIBILITY_FLAGS: {
 
 /**
  * Picks up to `maxVisible` accessibility badges for a card, prioritizing any
- * flags that match the user's active search filters.
+ * flags that match the user's active search filters or saved choices.
  */
 export function getAccessibilityHighlights(
   college: College,
@@ -307,9 +307,11 @@ export function getAccessibilityHighlights(
     }
   }
 
+  // Everything that someone asked for is shown, even if there is a lot
+  const visible = all.slice(0, Math.max(maxVisible, matched.length));
   return {
-    visible: all.slice(0, maxVisible),
-    overflowCount: Math.max(0, all.length - maxVisible),
+    visible,
+    overflowCount: all.length - visible.length,
     allAccessibleLabels: all.map((b) => b.accessibleLabel),
   };
 }

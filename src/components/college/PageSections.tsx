@@ -10,7 +10,8 @@ import {
   Typography,
 } from "@mui/material";
 import BasicButton from "@/components/common/BasicButton";
-import { getHiddenSections, saveHiddenSections } from "@/lib/hiddenSections";
+import TextLink from "@/components/common/TextLink";
+import { saveViewChoices, useViewChoices, withName } from "@/lib/viewChoices";
 import { preferredScrollBehavior } from "@/lib/utils";
 
 interface Section {
@@ -82,13 +83,9 @@ export default function PageSections({
   const [sections, setSections] = useState<Section[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isChoosing, setIsChoosing] = useState(false);
-  // This is only shown once a college has loaded, so never on the server
-  const [hidden, setHidden] = useState(getHiddenSections);
-
-  const choose = (names: string[]) => {
-    setHidden(names);
-    saveHiddenSections(names);
-  };
+  const { hiddenSections: hidden } = useViewChoices();
+  const choose = (names: string[]) =>
+    saveViewChoices({ hiddenSections: names });
 
   // Before the page is painted, so that hidden sections don't flash
   useLayoutEffect(() => {
@@ -178,11 +175,7 @@ export default function PageSections({
                       size="small"
                       checked={!hidden.includes(label)}
                       onChange={(event) =>
-                        choose(
-                          event.target.checked
-                            ? hidden.filter((name) => name !== label)
-                            : [...hidden, label],
-                        )
+                        choose(withName(hidden, label, !event.target.checked))
                       }
                     />
                   }
@@ -227,6 +220,11 @@ export default function PageSections({
                 </Box>
               ))}
             </Box>
+          )}
+          {isChoosing && (
+            <Typography variant="body2" sx={{ mt: 1 }}>
+              <TextLink href="/settings">More choices in Settings</TextLink>
+            </Typography>
           )}
           <BasicButton
             text={isChoosing ? "Done" : "Choose sections"}
