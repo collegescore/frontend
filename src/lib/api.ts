@@ -97,7 +97,29 @@ export const addEmail = async (email: string, targetCollege?: string) => {
   return response.json();
 };
 
-/** Fetch college details by slug for dynamic metadata generation */
+/** Fetch lightweight college metadata (slug, name, city, state) for page <title>/description */
+export const getCollegeMeta = async (slug: string) => {
+  const response = await fetch(`${API_BASE_URL}/v0/colleges/${slug}/meta`, {
+    next: { revalidate: 300 },
+  });
+
+  if (response.status === 404) {
+    // Fallback if running against an older backend without /meta
+    return getCollege(slug);
+  }
+
+  if (!response.ok) {
+    const message = await getErrorMessage(
+      response,
+      `Failed to fetch college metadata for slug: ${slug}`,
+    );
+    throw new Error(message);
+  }
+
+  return response.json();
+};
+
+/** Fetch college details by slug */
 export const getCollege = async (slug: string) => {
   const response = await fetch(`${API_BASE_URL}/v0/colleges/${slug}`);
 

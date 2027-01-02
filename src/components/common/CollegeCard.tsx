@@ -17,7 +17,7 @@ import SaveButton from "./SaveButton";
 import { cardButton, WideOnly } from "./cardButton";
 import CampusLinks from "./CampusLinks";
 import StarBorderIcon from "@mui/icons-material/StarBorder";
-import { FEATURE_FLAGS } from "@/config/flag";
+import { useUserPreferences, type CardDetailKey } from "@/lib/userPreferences";
 import {
   getAccessibilityHighlights,
   getCampusMeta,
@@ -56,12 +56,21 @@ const CollegeCard = (props: CollegeCardProps) => {
     college.ratings?.inclusivity_overall,
   );
 
+  const { preferences } = useUserPreferences();
+  const hiddenDetails = preferences.hiddenCardDetails;
   const campusMeta = isCard ? getCampusMeta(college) : null;
   const highlights = isCard
     ? getAccessibilityHighlights(college, activeFilters, 3)
     : null;
-  const quickMetrics = isCard ? getQuickMetrics(college) : [];
-  const diversity = isCard ? getDiversitySummary(college) : null;
+  const quickMetrics = isCard
+    ? getQuickMetrics(college).filter(
+        (m) => !hiddenDetails.includes(m.key as CardDetailKey),
+      )
+    : [];
+  const diversity =
+    isCard && !hiddenDetails.includes("ethnicity")
+      ? getDiversitySummary(college)
+      : null;
   const hasCardDetails = Boolean(
     (highlights && highlights.visible.length > 0) ||
     quickMetrics.length > 0 ||
@@ -212,6 +221,96 @@ const CollegeCard = (props: CollegeCardProps) => {
                     {college.university_type}
                   </Typography>
                 )}
+                {(() => {
+                  const summary = college.university_summary;
+                  const heroStats = [
+                    summary?.total_enrollment
+                      ? {
+                          label: "Total Enrollment",
+                          value: summary.total_enrollment.toLocaleString(),
+                        }
+                      : null,
+                    summary?.undergrad_enrollment
+                      ? {
+                          label: "Undergraduates",
+                          value: summary.undergrad_enrollment.toLocaleString(),
+                        }
+                      : null,
+                    summary?.school_type
+                      ? { label: "School Type", value: summary.school_type }
+                      : null,
+                    summary?.school_ownership
+                      ? { label: "Ownership", value: summary.school_ownership }
+                      : null,
+                  ].filter(Boolean) as { label: string; value: string }[];
+                  const designations = [
+                    college.hbcu && "HBCU",
+                    college.his && "HSI",
+                    college.tribal && "Tribal College",
+                    college.aanapii && "AANAPII",
+                    college.pbi && "PBI",
+                    college.annhi && "ANNHI",
+                    college.nanti && "NANTI",
+                    college.women_only && "Women's College",
+                    college.men_only && "Men's College",
+                  ].filter(Boolean) as string[];
+                  if (heroStats.length === 0 && designations.length === 0)
+                    return null;
+                  return (
+                    <Box
+                      component="ul"
+                      role="list"
+                      aria-label="Campus overview"
+                      sx={{
+                        listStyle: "none",
+                        p: 0,
+                        m: 0,
+                        mt: 1,
+                        display: "flex",
+                        flexWrap: "wrap",
+                        columnGap: 2.5,
+                        rowGap: 0.5,
+                        alignItems: "center",
+                      }}
+                    >
+                      {heroStats.map((stat) => (
+                        <Box
+                          component="li"
+                          role="listitem"
+                          key={stat.label}
+                          sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+                        >
+                          {stat.label}:{" "}
+                          <Box
+                            component="span"
+                            sx={{ fontWeight: 700, color: "text.primary" }}
+                          >
+                            {stat.value}
+                          </Box>
+                        </Box>
+                      ))}
+                      {designations.map((label) => (
+                        <Box
+                          component="li"
+                          role="listitem"
+                          key={label}
+                          sx={{
+                            fontSize: "0.75rem",
+                            fontWeight: 600,
+                            px: 0.85,
+                            py: 0.2,
+                            borderRadius: 1.5,
+                            bgcolor: "#EDF2F7",
+                            color: "text.primary",
+                            border: "1px solid #CBD5E1",
+                          }}
+                        >
+                          {label}
+                        </Box>
+                      ))}
+                    </Box>
+                  );
+                })()}
               </>
             )}
           </Box>
@@ -221,13 +320,6 @@ const CollegeCard = (props: CollegeCardProps) => {
           <CampusLinks college={college} variant="buttons">
             <AddReviewButton schoolSlug={college.slug} />
             <SaveButton college={college} />
-            {FEATURE_FLAGS.isCedarLinked && college.cedar_url && (
-              <BasicButton
-                color="secondary"
-                text="CeDaR"
-                href={college.cedar_url}
-              />
-            )}
           </CampusLinks>
         )}
 

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axeViolations } from "@/test/axe";
 import AccessibilityInfoSection from "./AccessibilityInfoSection";
@@ -20,24 +20,31 @@ describe("the age of CeDaR details", () => {
         cedarSource={source}
       />,
     );
-    expect(container.textContent).toContain("This information is from CeDaR");
-    expect(screen.getByText("last checked in January 2019")).toBeTruthy();
+    expect(container.textContent).toContain("Source: CeDaR");
+    expect(screen.getByText("January 2019")).toBeTruthy();
     expect(
       screen.getByRole("link", { name: /CeDaR/ }).getAttribute("href"),
     ).toBe(source.url);
+    fireEvent.click(screen.getByRole("button", { name: "Report an error" }));
+    expect(
+      screen.getByRole("dialog", { name: "Report an error" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Send by email" }).getAttribute("href"),
+    ).toContain("mailto:");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(await axeViolations(container)).toEqual([]);
   });
 
-  it("names them when other details came from elsewhere", () => {
+  it("stays compact when other details came from elsewhere", () => {
     const { container } = render(
       <AccessibilityInfoSection
         info={{ dso_phone: "1", health_services: "Clinic" }}
         cedarSource={source}
       />,
     );
-    expect(container.textContent).toContain(
-      "Some of this information (disability office phone) is from CeDaR",
-    );
+    expect(container.textContent).toContain("Source: CeDaR");
+    expect(container.textContent).not.toContain("disability office phone");
   });
 
   it("is left out when nothing shown is from CeDaR", () => {
@@ -141,10 +148,10 @@ describe.each([
   it("is shown only when it is known", () => {
     const { container, rerender } = render(section("2026-12-31T20:00:00Z"));
     expect(container.textContent).toContain(
-      `${name} (opens in a new tab) and was last checked in December 2026.`,
+      `${name} (opens in a new tab) · Last checked December 2026.`,
     );
     rerender(section());
-    expect(container.textContent).not.toContain("last checked");
+    expect(container.textContent).not.toContain("Last checked");
   });
 });
 

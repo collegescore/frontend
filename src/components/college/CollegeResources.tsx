@@ -26,7 +26,7 @@ export function IdProgramSection({ sources }: { sources?: CollegeSources }) {
     <Box
       component="section"
       aria-labelledby="id-program-heading"
-      sx={{ my: 4, "& p": { mb: 1, color: "text.primary" } }}
+      sx={{ my: 2.5, "& p": { mb: 1, color: "text.primary" } }}
     >
       <Typography
         id="id-program-heading"
@@ -142,7 +142,7 @@ export function DisabilityCommunitySection({
     <Box
       component="section"
       aria-labelledby="disability-community-heading"
-      sx={{ my: 4, "& p": { mb: 1, color: "text.primary" } }}
+      sx={{ my: 2.5, "& p": { mb: 1, color: "text.primary" } }}
     >
       <Typography
         id="disability-community-heading"
@@ -282,7 +282,7 @@ export function LegalCasesSection({ sources }: { sources?: CollegeSources }) {
     <Box
       component="section"
       aria-labelledby="legal-cases-heading"
-      sx={{ my: 4, "& p": { mb: 1, color: "text.primary" } }}
+      sx={{ my: 2.5, "& p": { mb: 1, color: "text.primary" } }}
     >
       <Typography
         id="legal-cases-heading"
@@ -341,7 +341,7 @@ export function WebAccessibilitySection({
     <Box
       component="section"
       aria-labelledby="web-a11y-heading"
-      sx={{ my: 4, "& p": { mb: 1, color: "text.primary" } }}
+      sx={{ my: 2.5, "& p": { mb: 1, color: "text.primary" } }}
     >
       <Typography
         id="web-a11y-heading"
@@ -349,7 +349,7 @@ export function WebAccessibilitySection({
         component="h2"
         sx={headingSx}
       >
-        Automated Website Accessibility Check
+        University Website Accessibility
       </Typography>
       <Box component="ul" sx={{ m: 0, mb: 1.5, pl: 3, listStyle: "disc" }}>
         {pages.map(({ label, audit }) => {
@@ -455,7 +455,7 @@ export function TransSafetySection({
     <Box
       component="section"
       aria-labelledby="trans-safety-heading"
-      sx={{ my: 4, "& p": { mb: 1, color: "text.primary" } }}
+      sx={{ my: 2.5, "& p": { mb: 1, color: "text.primary" } }}
     >
       <Typography
         id="trans-safety-heading"

@@ -11,7 +11,6 @@ import {
   Typography,
   CircularProgress,
   IconButton,
-  Stack,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
@@ -19,7 +18,6 @@ import { ReviewEntry } from "@/types/review_entry";
 import { College } from "@/types/college";
 import CollegeCard from "@/components/common/CollegeCard";
 import TextLink from "@/components/common/TextLink";
-import AddReviewButton from "@/components/common/AddReviewButton";
 import AccessibilityInfoSection from "@/components/college/AccessibilityInfoSection";
 import {
   DisabilityCommunitySection,
@@ -31,11 +29,14 @@ import {
 import IdentitySummarySection from "@/components/college/IdentitySummarySection";
 import PageSections from "@/components/college/PageSections";
 import UniversitySummarySection from "@/components/college/UniversitySummarySection";
-import CityOverviewSection from "@/components/college/CityOverviewSection";
+import CityOverviewSection, {
+  type CityTabKey,
+} from "@/components/college/CityOverviewSection";
 import { FEATURE_FLAGS } from "@/config/flag";
 import NotFound from "@/app/not-found";
 import { getCollegeReviews, getCollege } from "@/lib/api";
 import { loadData, preferredScrollBehavior } from "@/lib/utils";
+import { useUserPreferences } from "@/lib/userPreferences";
 
 const REVIEWS_PER_PAGE = 10;
 
@@ -46,14 +47,22 @@ export default function CollegeSlugPage({
 }) {
   const { slug } = use(params);
   const [error, setError] = useState<string>("");
+  const [reviewsError, setReviewsError] = useState<string>("");
   const [loadingCollege, setLoadingCollege] = useState(true);
   const [loadingReviews, setLoadingReviews] = useState(true);
   const [allReviews, setAllReviews] = useState<ReviewEntry[]>([]);
   const [filteredReviews, setFilteredReviews] = useState<ReviewEntry[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [college, setCollege] = useState<College | null>(null);
+  const { preferences, isHidden } = useUserPreferences();
 
-  const loading = loadingCollege || loadingReviews;
+  const hiddenCityTabs: CityTabKey[] = [
+    isHidden("city_transit") ? "transit" : null,
+    isHidden("city_mobility") ? "mobility" : null,
+    isHidden("city_dhh") ? "dhh" : null,
+    isHidden("city_air_quality") ? "air_quality" : null,
+    isHidden("city_diversity") ? "diversity" : null,
+  ].filter((t): t is CityTabKey => t !== null);
 
   //load colleges info from the backend
   useEffect(() => {
@@ -67,7 +76,7 @@ export default function CollegeSlugPage({
     )();
   }, [slug]);
 
-  //load the reviews from the backend
+  //load the reviews from the backend (non-blocking: college page renders immediately)
   useEffect(() => {
     if (!FEATURE_FLAGS.isCollegePageBackendEnabled) return;
     loadData(
@@ -77,7 +86,7 @@ export default function CollegeSlugPage({
         setFilteredReviews(reviews);
         setCurrentPage(1); // Reset to first page when reviews load
       },
-      setError,
+      setReviewsError,
       setLoadingReviews,
       "Failed to load college reviews.",
     )();
@@ -123,7 +132,7 @@ export default function CollegeSlugPage({
 
   return (
     <>
-      {loading ? (
+      {loadingCollege ? (
         //While data is loading show loading symbol
         <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
           <CircularProgress
@@ -180,179 +189,97 @@ export default function CollegeSlugPage({
               </Alert>
             )}
 
-          {college.child_colleges && college.child_colleges.length > 0 && (
-            <Box
-              component="section"
-              aria-labelledby="affiliated-campuses-heading"
-              sx={{
-                my: 3,
-                p: 2.5,
-                borderRadius: 2,
-                bgcolor: "#F8F9FA",
-                border: "1px solid #E0E0E0",
-              }}
-            >
-              <Typography
-                id="affiliated-campuses-heading"
-                variant="h6"
-                component="h2"
-                sx={{ fontWeight: 700, mb: 1.5 }}
-              >
-                Campuses &amp; Affiliated Schools
-              </Typography>
-              <Box
-                component="ul"
-                sx={{
-                  listStyle: "none",
-                  p: 0,
-                  m: 0,
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: 2,
-                }}
-              >
-                {college.child_colleges.map((child) => (
-                  <Box component="li" key={child.slug}>
-                    <TextLink
-                      href={`/colleges/${encodeURIComponent(child.slug)}`}
-                    >
-                      {child.name}
-                    </TextLink>
-                    {(child.city || child.state) && (
-                      <Typography
-                        component="span"
-                        variant="body2"
-                        color="text.secondary"
-                      >
-                        {" "}
-                        ({[child.city, child.state].filter(Boolean).join(", ")})
-                      </Typography>
-                    )}
-                  </Box>
-                ))}
-              </Box>
-            </Box>
-          )}
-
-          <PageSections>
-            {/**University Summary Section (Campus Overview) */}
-            <UniversitySummarySection
-              summary={college.university_summary}
-              checkedAt={college.sources?.scorecard?.checked_at}
-              brandColor={college.brand_color}
-            />
-
-            {/**Accessibility Information Section */}
-            <AccessibilityInfoSection
-              info={college.accessibility_info}
-              cedarSource={college.sources?.cedar}
-              collegeUpdatedAt={college.sources?.college?.checked_at}
-              brandColor={college.brand_color}
-            />
-
-            <IdProgramSection sources={college.sources} />
-            <DisabilityCommunitySection sources={college.sources} />
-            <LegalCasesSection sources={college.sources} />
-            <WebAccessibilitySection sources={college.sources} />
-            <TransSafetySection
-              state={college.state}
-              sources={college.sources}
-            />
-
-            <Typography sx={{ mb: 2 }}>
-              Work here?{" "}
-              <TextLink
-                href={`/colleges/${encodeURIComponent(college.slug)}/edit`}
-              >
-                Update this college&rsquo;s information
-              </TextLink>
-            </Typography>
-
-            <Typography sx={{ mb: 2 }}>
-              Looking for more?{" "}
-              <TextLink href="/resources">
-                See other sites that can help you choose a college
-              </TextLink>
-            </Typography>
-
-            {/**City Overview Section (transit, diversity, DHH community, air quality, terrain/walkability) */}
-            {college.accessibility_info?.city_overview && (
-              <CityOverviewSection
-                data={college.accessibility_info.city_overview}
-                diversityCheckedAt={college.sources?.census?.checked_at}
-                airQualityCheckedAt={college.sources?.air_quality?.checked_at}
-                airQualitySourceUrl={college.sources?.air_quality?.url}
-                terrainCheckedAt={college.sources?.terrain?.checked_at}
-                terrainSourceUrl={college.sources?.terrain?.url}
-                walkabilityCheckedAt={college.sources?.walkability?.checked_at}
-                walkabilitySourceUrl={college.sources?.walkability?.url}
-                sidewalkMapsCheckedAt={
-                  college.sources?.sidewalk_maps?.checked_at
-                }
-                city={college.city}
-                state={college.state}
+          <PageSections collegeName={college.name} collegeSlug={college.slug}>
+            {/**1. Accessibility & Support (Disability-first!) */}
+            {!isHidden("accessibility_support") && (
+              <AccessibilityInfoSection
+                info={college.accessibility_info}
+                cedarSource={college.sources?.cedar}
+                collegeUpdatedAt={college.sources?.college?.checked_at}
                 brandColor={college.brand_color}
+                collegeName={college.name}
+                collegeSlug={college.slug}
+                hasDccDetails={
+                  !isHidden("disability_community") &&
+                  Boolean(college.sources?.dcc)
+                }
+                hasSdsDetails={
+                  !isHidden("disability_community") &&
+                  Boolean(college.sources?.sds?.programs?.length)
+                }
+                hasIdProgramDetails={
+                  !isHidden("id_programs") &&
+                  Boolean(
+                    college.sources?.ctp ||
+                    college.sources?.ihea ||
+                    college.sources?.thinkcollege,
+                  )
+                }
               />
             )}
 
-            {/**College-level anonymous identity totals (shown only when groups meet minimum threshold) */}
-            {college.scores_unlocked && college.identity_summary && (
-              <IdentitySummarySection
-                summary={college.identity_summary}
-                minGroupSize={college.min_reviews_for_identity_group}
-              />
+            {/**2. Disability Community, Programs & Digital/Legal Accessibility */}
+            {!isHidden("disability_community") && (
+              <DisabilityCommunitySection sources={college.sources} />
+            )}
+            {!isHidden("id_programs") && (
+              <IdProgramSection sources={college.sources} />
+            )}
+            {!isHidden("web_accessibility") && (
+              <WebAccessibilitySection sources={college.sources} />
+            )}
+            {!isHidden("legal_cases") && (
+              <LegalCasesSection sources={college.sources} />
             )}
 
-            <Grid container spacing={3} py={3} alignItems="start">
-              <Grid size={12}>
-                {(() => {
-                  const minRequired = college.min_reviews_required ?? 10;
-                  const collected = college.num_reviews ?? 0;
-                  const needed = minRequired - collected;
-                  const isBelowThreshold =
-                    college.scores_unlocked === false ||
-                    (collected < minRequired && allReviews.length === 0);
+            {/**3. Student Reviews & Anonymous Reviewer Community Summary (only when unlocked) */}
+            {!isHidden("reviews") &&
+              college.scores_unlocked &&
+              college.identity_summary && (
+                <IdentitySummarySection
+                  summary={college.identity_summary}
+                  minGroupSize={college.min_reviews_for_identity_group}
+                />
+              )}
 
-                  if (isBelowThreshold) {
-                    return (
-                      <Box
-                        sx={{
-                          p: 4,
-                          borderRadius: 2,
-                          bgcolor: "#F8F9FA",
-                          border: "1px solid #E0E0E0",
-                          textAlign: "center",
-                        }}
-                      >
-                        <Typography
-                          id="reviews-header"
-                          data-section="Reviews"
-                          variant="h5"
-                          component="h2"
-                          sx={{ fontWeight: 700, mb: 1.5 }}
-                        >
-                          Protecting Student Privacy
-                        </Typography>
-                        <Typography
-                          variant="body1"
-                          color="text.secondary"
-                          sx={{ maxWidth: 640, mx: "auto", mb: 3 }}
-                        >
-                          {/* Scores can unlock a little after the last review */}
-                          {needed > 0
-                            ? `${needed} more ${needed === 1 ? "review" : "reviews"} needed to unlock ratings`
-                            : "Ratings will unlock soon"}
-                        </Typography>
-                        <AddReviewButton
-                          text="Help Unlock Reviews for This School"
-                          schoolSlug={college.slug}
-                        />
-                      </Box>
-                    );
-                  }
+            {!isHidden("reviews") &&
+              (() => {
+                const minRequired = college.min_reviews_required ?? 10;
+                const collected = college.num_reviews ?? 0;
+                const isBelowThreshold =
+                  college.scores_unlocked === false ||
+                  (!loadingReviews &&
+                    collected < minRequired &&
+                    allReviews.length === 0);
 
+                if (isBelowThreshold) {
+                  return null;
+                }
+
+                if (loadingReviews) {
                   return (
-                    <>
+                    <Box
+                      sx={{ display: "flex", justifyContent: "center", py: 4 }}
+                    >
+                      <CircularProgress
+                        size={28}
+                        aria-label="Loading college reviews"
+                      />
+                    </Box>
+                  );
+                }
+
+                if (reviewsError) {
+                  return (
+                    <Typography role="alert" color="error" sx={{ py: 2 }}>
+                      {reviewsError}
+                    </Typography>
+                  );
+                }
+
+                return (
+                  <Grid container spacing={3} py={3} alignItems="start">
+                    <Grid size={12}>
                       <Box
                         sx={{
                           mb: 4,
@@ -476,11 +403,136 @@ export default function CollegeSlugPage({
                           </IconButton>
                         </Box>
                       )}
-                    </>
-                  );
-                })()}
-              </Grid>
-            </Grid>
+                    </Grid>
+                  </Grid>
+                );
+              })()}
+
+            {/**4. City & Regional Context (transit, terrain/walkability, DHH community, air quality, diversity, state safety) */}
+            {college.accessibility_info?.city_overview && (
+              <CityOverviewSection
+                data={college.accessibility_info.city_overview}
+                diversityCheckedAt={college.sources?.census?.checked_at}
+                airQualityCheckedAt={college.sources?.air_quality?.checked_at}
+                airQualitySourceUrl={college.sources?.air_quality?.url}
+                terrainCheckedAt={college.sources?.terrain?.checked_at}
+                terrainSourceUrl={college.sources?.terrain?.url}
+                walkabilityCheckedAt={college.sources?.walkability?.checked_at}
+                walkabilitySourceUrl={college.sources?.walkability?.url}
+                sidewalkMapsCheckedAt={
+                  college.sources?.sidewalk_maps?.checked_at
+                }
+                city={college.city}
+                state={college.state}
+                brandColor={college.brand_color}
+                hiddenTabs={hiddenCityTabs}
+              />
+            )}
+
+            {!isHidden("trans_safety") && (
+              <TransSafetySection
+                state={college.state}
+                sources={college.sources}
+              />
+            )}
+
+            {/**5. General Campus Overview (College Scorecard & IPEDS offerings) */}
+            {!isHidden("campus_info") && (
+              <UniversitySummarySection
+                summary={college.university_summary}
+                ipedsIc={college.accessibility_info?.ipeds_ic}
+                checkedAt={college.sources?.scorecard?.checked_at}
+                brandColor={college.brand_color}
+                hideKeyStats
+              />
+            )}
+
+            {!isHidden("affiliated_campuses") &&
+              college.child_colleges &&
+              college.child_colleges.length > 0 && (
+                <Box
+                  component="section"
+                  aria-labelledby="affiliated-campuses-heading"
+                  sx={{
+                    my: 3,
+                    p: 2.5,
+                    borderRadius: 2,
+                    bgcolor: "#F8F9FA",
+                    border: "1px solid #E0E0E0",
+                  }}
+                >
+                  <Typography
+                    id="affiliated-campuses-heading"
+                    variant="h6"
+                    component="h2"
+                    sx={{ fontWeight: 700, mb: 1.5 }}
+                  >
+                    Campuses &amp; Affiliated Schools
+                  </Typography>
+                  <Box
+                    component="ul"
+                    sx={{
+                      listStyle: "none",
+                      p: 0,
+                      m: 0,
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: 2,
+                    }}
+                  >
+                    {college.child_colleges.map((child) => (
+                      <Box component="li" key={child.slug}>
+                        <TextLink
+                          href={`/colleges/${encodeURIComponent(child.slug)}`}
+                        >
+                          {child.name}
+                        </TextLink>
+                        {(child.city || child.state) && (
+                          <Typography
+                            component="span"
+                            variant="body2"
+                            color="text.secondary"
+                          >
+                            {" "}
+                            (
+                            {[child.city, child.state]
+                              .filter(Boolean)
+                              .join(", ")}
+                            )
+                          </Typography>
+                        )}
+                      </Box>
+                    ))}
+                  </Box>
+                </Box>
+              )}
+
+            <Box sx={{ mt: 4, pt: 3, borderTop: "1px solid #E0E0E0" }}>
+              {preferences.hiddenSections.length > 0 && (
+                <Typography sx={{ mb: 1.5 }} color="text.secondary">
+                  Some sections are hidden by your display settings.{" "}
+                  <TextLink href="/account?tab=settings">
+                    Manage display settings
+                  </TextLink>
+                  .
+                </Typography>
+              )}
+              <Typography sx={{ mb: 1.5 }}>
+                Work here?{" "}
+                <TextLink
+                  href={`/colleges/${encodeURIComponent(college.slug)}/edit`}
+                >
+                  Update this college&rsquo;s information
+                </TextLink>
+              </Typography>
+
+              <Typography>
+                Looking for more?{" "}
+                <TextLink href="/resources">
+                  See other sites that can help you choose a college
+                </TextLink>
+              </Typography>
+            </Box>
           </PageSections>
         </Container>
       )}

@@ -17,6 +17,9 @@ import {
   Grid,
   Pagination,
   Stack,
+  Paper,
+  FormControl,
+  Select,
 } from "@mui/material";
 import NotFound from "../not-found";
 import { FEATURE_FLAGS } from "@/config/flag";
@@ -30,11 +33,12 @@ import {
 import BasicButton from "@/components/common/BasicButton";
 import CollegeCard from "@/components/common/CollegeCard";
 import { College } from "@/types/college";
-import { SearchFilters } from "@/types/search_filters";
+import { SearchFilters, SORT_OPTIONS } from "@/types/search_filters";
 import ScreenReaderAnnouncement from "@/components/common/ScreenReaderAnnouncement";
 import { filterColleges, getFilteredCollegesCount } from "@/lib/api";
 import { useColleges } from "@/lib/useColleges";
 import { RESULTS_HEADING_ID } from "@/lib/useCollegeSearch";
+import { useUserPreferences } from "@/lib/userPreferences";
 
 const PAGE_SIZE = 12;
 
@@ -62,9 +66,20 @@ function SearchContent() {
   const compareSlugs = parseCompareSlugs(searchParams?.get("compare"));
   const details = useColleges(compareSlugs);
 
+  const { preferences } = useUserPreferences();
+  const lookingFor = preferences.lookingFor;
+
   // Parse URL params into a stable object, so that Compare clicks don't load the results again
   const q = searchParams?.get("q")?.trim() || "";
-  const sort_by = searchParams?.get("sort_by") || "a11y_high_low";
+  const defaultSort =
+    lookingFor.length > 0 && preferences.defaultSortBy === "a11y_high_low"
+      ? "looking_for"
+      : preferences.defaultSortBy || "a11y_high_low";
+  const askedSort = searchParams?.get("sort_by") || defaultSort;
+  const sort_by =
+    askedSort === "looking_for" && lookingFor.length === 0
+      ? "a11y_high_low"
+      : askedSort;
   const state = searchParams?.get("state") || "";
   const has_detailed_info = searchParams?.get("has_detailed_info") === "true";
   const school_type = searchParams?.get("school_type") || "";
@@ -94,6 +109,15 @@ function SearchContent() {
     searchParams?.get("has_disability_tutoring") === "true";
   const has_disability_testing =
     searchParams?.get("has_disability_testing") === "true";
+  const accommodations = searchParams?.get("accommodations") || "";
+  const services = searchParams?.get("services") || "";
+  const counseling = searchParams?.get("counseling") || "";
+  const campus_services = searchParams?.get("campus_services") || "";
+  const terrain = searchParams?.get("terrain") || "";
+  const min_transit = Number(searchParams?.get("min_transit")) || 0;
+  const min_walkability = Number(searchParams?.get("min_walkability")) || 0;
+  const good_air_quality = searchParams?.get("good_air_quality") === "true";
+  const has_sidewalk_map = searchParams?.get("has_sidewalk_map") === "true";
   const min_a11y = Number(searchParams?.get("min_a11y")) || 0;
   const min_safety = Number(searchParams?.get("min_safety")) || 0;
   const min_inclusivity = Number(searchParams?.get("min_inclusivity")) || 0;
@@ -118,6 +142,15 @@ function SearchContent() {
       has_disability_coaching,
       has_disability_tutoring,
       has_disability_testing,
+      accommodations,
+      services,
+      counseling,
+      campus_services,
+      terrain,
+      min_transit,
+      min_walkability,
+      good_air_quality,
+      has_sidewalk_map,
       min_a11y,
       min_safety,
       min_inclusivity,
@@ -142,6 +175,15 @@ function SearchContent() {
       has_disability_coaching,
       has_disability_tutoring,
       has_disability_testing,
+      accommodations,
+      services,
+      counseling,
+      campus_services,
+      terrain,
+      min_transit,
+      min_walkability,
+      good_air_quality,
+      has_sidewalk_map,
       min_a11y,
       min_safety,
       min_inclusivity,
@@ -158,7 +200,13 @@ function SearchContent() {
     setAnnouncement("");
     try {
       const [data, count] = await Promise.all([
-        filterColleges({ ...currentFilters, q, page, limit: PAGE_SIZE }),
+        filterColleges({
+          ...currentFilters,
+          looking_for: sort_by === "looking_for" ? lookingFor.join(",") : "",
+          q,
+          page,
+          limit: PAGE_SIZE,
+        }),
         getFilteredCollegesCount({ ...currentFilters, q }),
       ]);
       // Someone may have moved on to another page or filter by now
@@ -180,7 +228,7 @@ function SearchContent() {
     } finally {
       if (request === latestRequest.current) setLoading(false);
     }
-  }, [currentFilters, q, page]);
+  }, [currentFilters, sort_by, lookingFor, q, page]);
 
   useEffect(() => {
     if (!FEATURE_FLAGS.isSearchEnabled) return;
@@ -278,9 +326,59 @@ function SearchContent() {
       <ScreenReaderAnnouncement message={compareAnnouncement} />
 
       <Grid container spacing={4} sx={{ mt: 3 }}>
-        {/* Left Side: URL-synced Filter Sidebar */}
+        {/* Left Side: Rank By, Compare (when 2+ selected), and URL-synced Filter Sidebar */}
         <Grid size={{ xs: 12, md: 3 }}>
-          <CompareBox picks={picks} onRemove={handleRemovePick} />
+          <Paper
+            component="section"
+            aria-labelledby="rank-by-title"
+            elevation={0}
+            sx={{
+              p: 3,
+              mb: 3,
+              borderRadius: 2,
+              border: "1px solid",
+              borderColor: "divider",
+            }}
+          >
+            <Typography
+              id="rank-by-title"
+              variant="h6"
+              component="h2"
+              sx={{ mb: 1.5, fontWeight: 700 }}
+            >
+              Rank By
+            </Typography>
+            <FormControl fullWidth>
+              <Select
+                native
+                inputProps={{
+                  id: "sort-by-select",
+                  "aria-labelledby": "rank-by-title",
+                }}
+                value={sort_by}
+                onChange={(e) =>
+                  handleApplyFilters({
+                    ...currentFilters,
+                    sort_by: e.target.value,
+                  })
+                }
+              >
+                {lookingFor.length > 0 && (
+                  <option value="looking_for">
+                    What I&rsquo;m looking for first
+                  </option>
+                )}
+                {SORT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            </FormControl>
+          </Paper>
+          {picks.length >= 2 && (
+            <CompareBox picks={picks} onRemove={handleRemovePick} />
+          )}
           <FilterSidebar
             currentFilters={currentFilters}
             onApply={handleApplyFilters}
@@ -310,6 +408,12 @@ function SearchContent() {
                 ? "Colleges could not be loaded"
                 : `${describeCount(total)}${q ? ` for “${q}”` : ""}`}
           </Typography>
+          {sort_by === "looking_for" && total > 0 && !loading && !error && (
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              Colleges we know have what you&rsquo;re looking for are first.
+              Others may have it too.
+            </Typography>
+          )}
           {q && (
             <BasicButton
               text="Clear search"

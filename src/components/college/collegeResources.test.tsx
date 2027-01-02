@@ -124,7 +124,7 @@ it("says which campus a program is at", async () => {
   expect(await axeViolations(container)).toEqual([]);
 });
 
-it("uses the saved CeDaR address on the college's card", () => {
+it("does not show a CeDaR button in the hero header", () => {
   const college: College = {
     id: 1,
     slug: "a",
@@ -133,11 +133,7 @@ it("uses the saved CeDaR address on the college's card", () => {
     state: "WA",
   };
   const cedar_url = "https://www.cedardatabase.org/institution/a-0";
-  const { rerender } = render(
-    <CollegeCard variant="hero" college={{ ...college, cedar_url }} />,
-  );
-  expect(href(/CeDaR/)).toBe(cedar_url);
-  rerender(<CollegeCard variant="hero" college={college} />);
+  render(<CollegeCard variant="hero" college={{ ...college, cedar_url }} />);
   expect(screen.queryByRole("link", { name: /CeDaR/ })).toBeNull();
 });
 
@@ -246,9 +242,7 @@ it("renders automated web accessibility snapshot with caveats and no axe violati
       }}
     />,
   );
-  expect(container.textContent).toContain(
-    "Automated Website Accessibility Check",
-  );
+  expect(container.textContent).toContain("University Website Accessibility");
   expect(container.textContent).toContain(
     "2 automated WCAG 2.1/2.2 AA issues detected (1 critical or serious)",
   );

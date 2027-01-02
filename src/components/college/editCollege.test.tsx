@@ -172,6 +172,6 @@ it("says when the college provided the information", () => {
     />,
   );
   expect(container.textContent).toContain(
-    "provided by the college and last updated in January 2027",
+    "Updated by the college in January 2027",
   );
 });
