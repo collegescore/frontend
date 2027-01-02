@@ -22,7 +22,7 @@ const Footer = () => {
           <Grid size={{ xs: 12, md: 4 }}>
             <Box>
               <Typography variant="h6" sx={{ fontWeight: 800, mb: 1 }}>
-                College Score
+                CollegeAlly
               </Typography>
               <Typography variant="body2" sx={{ mb: 3 }}>
                 Real reviews from real students. <br />
@@ -38,7 +38,7 @@ const Footer = () => {
                 Join Us?
               </Typography>
               <Typography variant="body2">
-                College Score is an open source project!
+                CollegeAlly is an open source project!
               </Typography>
               <Typography variant="body2">
                 Learn how to contribute{" "}

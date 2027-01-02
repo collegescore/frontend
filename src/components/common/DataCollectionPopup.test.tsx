@@ -30,12 +30,12 @@ describe("DataCollectionPopup", () => {
 
     render(<DataCollectionPopup />);
 
-    expect(screen.getByText("College Score Needs Your Help!")).toBeTruthy();
+    expect(screen.getByText("CollegeAlly Needs Your Help!")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Add a Review Now" }));
 
     await waitFor(() => {
-      expect(screen.queryByText("College Score Needs Your Help!")).toBeNull();
+      expect(screen.queryByText("CollegeAlly Needs Your Help!")).toBeNull();
     });
   });
 });

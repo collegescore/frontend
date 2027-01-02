@@ -20,7 +20,7 @@ export async function generateMetadata({
     const collegeName = college.name;
 
     return {
-      title: `${collegeName} - College Score`,
+      title: `${collegeName} - CollegeAlly`,
       description: `Read authentic student reviews and experiences about ${collegeName}. Learn about accessibility, disability support, and campus inclusion.`,
     };
   } catch (error) {

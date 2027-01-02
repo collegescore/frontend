@@ -60,6 +60,6 @@ export default function LoginView() {
     );
   }
   return (
-    <SignInPanel title="Sign in to College Score" initialError={initialError} />
+    <SignInPanel title="Sign in to CollegeAlly" initialError={initialError} />
   );
 }

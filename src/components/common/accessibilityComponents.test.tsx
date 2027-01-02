@@ -42,14 +42,14 @@ describe("GenericPopup", () => {
         open
         onClose={onClose}
         id="welcome"
-        title="Welcome to College Score"
+        title="Welcome to CollegeAlly"
       >
         <p>Help students find accessible campuses.</p>
       </GenericPopup>,
     );
 
     const dialog = screen.getByRole("dialog", {
-      name: "Welcome to College Score",
+      name: "Welcome to CollegeAlly",
     });
     expect(dialog.getAttribute("aria-describedby")).toBe("welcome-description");
     expect(await axeViolations(dialog)).toEqual([]);

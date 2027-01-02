@@ -29,7 +29,7 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function scanUrl(browser, url) {
   const context = await browser.newContext({
-    userAgent: "CollegeScoreA11yCheck/1.0 (+https://collegescore.org)",
+    userAgent: "CollegeAllyA11yCheck/1.0 (+https://collegeally.org)",
   });
   const page = await context.newPage();
   try {

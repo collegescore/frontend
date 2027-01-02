@@ -23,14 +23,14 @@ describe.each([
     const { container } = render(<Page />);
     for (const fact of [
       SITE.name,
-      "collegescore.org",
+      "collegeally.org",
       organization,
       SITE.contactEmail,
       `Last updated: ${SITE.legalUpdated}`,
     ]) {
       expect(container.textContent).toContain(fact);
     }
-    expect(metadata.title).toBe(`${title} - College Score`);
+    expect(metadata.title).toBe(`${title} - CollegeAlly`);
   });
 
   it("has one h1, with only h2 headings under it", () => {

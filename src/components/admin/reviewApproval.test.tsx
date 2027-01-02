@@ -100,7 +100,7 @@ it("turns away people who are not administrators", async () => {
   );
   render(<ReviewApproval />);
   expect((await screen.findByRole("alert")).textContent).toContain(
-    "only for College Score administrators",
+    "only for CollegeAlly administrators",
   );
 });
 
