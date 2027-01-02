@@ -81,16 +81,7 @@ const RatingsSection = (props: RatingsSectionProps) => {
 
   // Ratings start at 1, so an empty one means that nobody has rated it
   if (!overall.some(({ rating }) => rating)) {
-    if (variant === "card") return null;
-    return (
-      <Box sx={{ bgcolor: "grayscale.light", borderRadius: 3, p: 2, my: 2 }}>
-        <RatingLink college={college} showText>
-          <Typography sx={{ color: "text.secondary", textAlign: "center" }}>
-            No ratings yet
-          </Typography>
-        </RatingLink>
-      </Box>
-    );
+    return null;
   }
 
   const isCard = variant === "card";
