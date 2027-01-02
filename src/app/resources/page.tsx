@@ -66,6 +66,15 @@ export default function ResourcesPage() {
           colleges&rsquo; own answers about their disability services,
           accommodations, and campus access. Many answers are from 2019.
         </LegalText>
+        <LegalText>
+          <TextLink href="https://www.accessmap.app/">AccessMap</TextLink>{" "}
+          provides slope-aware and step-free pedestrian routing in supported
+          cities, and{" "}
+          <TextLink href="https://projectsidewalk.org/">
+            Project Sidewalk
+          </TextLink>{" "}
+          maps curb ramps, sidewalk obstacles, and surface issues.
+        </LegalText>
       </LegalSection>
 
       <LegalSection
@@ -101,6 +110,34 @@ export default function ResourcesPage() {
           </TextLink>{" "}
           publishes rulings, filings, and settlement agreements involving
           higher-education digital and material accessibility.
+        </LegalText>
+      </LegalSection>
+
+      <LegalSection
+        id="trans-safety"
+        heading="Transgender and LGBTQ+ safety and campus policies"
+      >
+        <LegalText>
+          <TextLink href="https://www.gennyb.com/">
+            Genny Beemyn&rsquo;s Trans-Supportive Campus Policies
+          </TextLink>{" "}
+          tracks colleges with trans-inclusive nondiscrimination policies,
+          chosen name and pronoun options, gender-inclusive housing, all-gender
+          restrooms, and trans-inclusive student health insurance.
+        </LegalText>
+        <LegalText>
+          <TextLink href="https://www.lgbtmap.org/equality-maps">
+            Movement Advancement Project (MAP) Equality Maps
+          </TextLink>{" "}
+          tracks state-by-state gender identity and LGBTQ+ laws and protections.
+        </LegalText>
+        <LegalText>
+          <TextLink href="https://www.erininthemorning.com/">
+            Erin in the Morning&rsquo;s Anti-Trans Legislative Risk Assessment
+            Map
+          </TextLink>{" "}
+          provides regularly updated state-by-state legislative risk ratings for
+          transgender adults and youth.
         </LegalText>
       </LegalSection>
     </Container>

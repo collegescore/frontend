@@ -182,11 +182,74 @@ const Footer = () => {
             sx={{ color: "rgba(255, 255, 255, 0.9)" }}
           >
             <strong>Data sources:</strong> Campus facts and student demographics
-            are from the U.S. Department of Education&apos;s College Scorecard;
-            city data is from the U.S. Census Bureau; disability services and
-            programs are from CeDaR, Think College, Federal Student Aid, and
-            college updates; ratings come from community reviews. Exact dates
-            appear on each college&apos;s page.{" "}
+            are from the U.S. Department of Education&apos;s{" "}
+            <MuiLink
+              href="https://collegescorecard.ed.gov/"
+              target="_blank"
+              rel="noopener noreferrer"
+              sx={{
+                color: "common.white",
+                textDecoration: "underline",
+                textUnderlineOffset: "2px",
+              }}
+            >
+              College Scorecard
+            </MuiLink>
+            ; city data is from the{" "}
+            <MuiLink
+              href="https://www.census.gov/programs-surveys/acs"
+              target="_blank"
+              rel="noopener noreferrer"
+              sx={{
+                color: "common.white",
+                textDecoration: "underline",
+                textUnderlineOffset: "2px",
+              }}
+            >
+              U.S. Census Bureau
+            </MuiLink>
+            ; disability services and programs are from{" "}
+            <MuiLink
+              href="https://www.cedardatabase.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              sx={{
+                color: "common.white",
+                textDecoration: "underline",
+                textUnderlineOffset: "2px",
+              }}
+            >
+              CeDaR
+            </MuiLink>
+            ,{" "}
+            <MuiLink
+              href="https://thinkcollege.net/college-search"
+              target="_blank"
+              rel="noopener noreferrer"
+              sx={{
+                color: "common.white",
+                textDecoration: "underline",
+                textUnderlineOffset: "2px",
+              }}
+            >
+              Think College
+            </MuiLink>
+            ,{" "}
+            <MuiLink
+              href="https://studentaid.gov/understand-aid/eligibility/requirements/intellectual-disabilities"
+              target="_blank"
+              rel="noopener noreferrer"
+              sx={{
+                color: "common.white",
+                textDecoration: "underline",
+                textUnderlineOffset: "2px",
+              }}
+            >
+              Federal Student Aid
+            </MuiLink>
+            , and individual colleges inputs; ratings come from community
+            reviews. Data lineage and recency are shown on each college&apos;s
+            page.{" "}
             <MuiLink
               component={NextLink}
               href="/resources"

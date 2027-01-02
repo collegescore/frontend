@@ -23,20 +23,27 @@ import DirectionsTransitIcon from "@mui/icons-material/DirectionsTransit";
 import PeopleIcon from "@mui/icons-material/People";
 import HearingIcon from "@mui/icons-material/Hearing";
 import AirIcon from "@mui/icons-material/Air";
-import SourceNote from "./SourceNote";
+import TerrainIcon from "@mui/icons-material/Terrain";
+import SourceNote, { formatMonth } from "./SourceNote";
 import AccessibleProgressBar from "@/components/common/AccessibleProgressBar";
+import TextLink from "@/components/common/TextLink";
 
 interface CityOverviewSectionProps {
   data?: CityOverview;
   diversityCheckedAt?: string;
   airQualityCheckedAt?: string;
   airQualitySourceUrl?: string;
+  terrainCheckedAt?: string;
+  terrainSourceUrl?: string;
+  walkabilityCheckedAt?: string;
+  walkabilitySourceUrl?: string;
+  sidewalkMapsCheckedAt?: string;
   city?: string;
   state?: string;
   brandColor?: string;
 }
 
-type CityTabKey = "transit" | "diversity" | "dhh" | "air_quality";
+type CityTabKey = "transit" | "diversity" | "dhh" | "air_quality" | "mobility";
 
 function getAqiCategory(aqi: number): { label: string; color: string } {
   if (aqi <= 50) return { label: "Good", color: "#2E7D32" };
@@ -53,6 +60,11 @@ export default function CityOverviewSection({
   diversityCheckedAt,
   airQualityCheckedAt,
   airQualitySourceUrl,
+  terrainCheckedAt,
+  terrainSourceUrl,
+  walkabilityCheckedAt,
+  walkabilitySourceUrl,
+  sidewalkMapsCheckedAt,
   city,
   state,
   brandColor,
@@ -71,6 +83,7 @@ export default function CityOverviewSection({
     data.diversity ? "diversity" : null,
     data.dhh_community ? "dhh" : null,
     data.air_quality ? "air_quality" : null,
+    data.terrain || data.walkability || data.sidewalk_maps ? "mobility" : null,
   ].filter(Boolean) as CityTabKey[];
   if (tabs.length === 0) {
     return null;
@@ -143,6 +156,10 @@ export default function CityOverviewSection({
               air_quality: {
                 label: "Air Quality",
                 icon: <AirIcon sx={{ mr: 1 }} aria-hidden="true" />,
+              },
+              mobility: {
+                label: "Terrain & Walkability",
+                icon: <TerrainIcon sx={{ mr: 1 }} aria-hidden="true" />,
               },
             };
             const { label, icon } = tabConfig[key];
@@ -971,6 +988,279 @@ export default function CityOverviewSection({
               </Typography>
             </Box>
           )}
+        </Box>
+      )}
+
+      {/* TERRAIN & WALKABILITY TAB */}
+      {(data.terrain || data.walkability || data.sidewalk_maps) && (
+        <Box
+          role="tabpanel"
+          id="city-tabpanel-mobility"
+          aria-labelledby="city-tab-mobility"
+          hidden={activeKey !== "mobility"}
+        >
+          <Typography
+            variant="body2"
+            sx={{
+              color: "text.secondary",
+              mb: 2,
+              fontSize: "0.9375rem",
+            }}
+          >
+            Physical terrain hilliness and surrounding walkability/transit
+            context for {city}, {state}. Helpful for wheelchair, mobility-aid,
+            and non-driving students.
+          </Typography>
+
+          {data.terrain && (
+            <Box sx={{ mb: 3 }}>
+              <SourceNote
+                name={
+                  data.terrain.source || "Open-Meteo Elevation (Copernicus DEM)"
+                }
+                url={
+                  terrainSourceUrl ||
+                  "https://open-meteo.com/en/docs/elevation-api"
+                }
+                checkedAt={terrainCheckedAt}
+              />
+              <Grid container spacing={2}>
+                {data.terrain.hilliness_label && (
+                  <Grid size={{ xs: 12, sm: 4 }}>
+                    <Card variant="outlined" sx={{ height: "100%" }}>
+                      <CardContent>
+                        <Typography
+                          variant="caption"
+                          component="h3"
+                          sx={{
+                            color: "text.secondary",
+                            fontWeight: 600,
+                            textTransform: "uppercase",
+                            display: "block",
+                            mb: 1,
+                          }}
+                        >
+                          Campus Terrain
+                        </Typography>
+                        <Typography
+                          variant="h5"
+                          component="p"
+                          sx={{
+                            fontWeight: 700,
+                            color: "text.primary",
+                            mb: 0.5,
+                          }}
+                        >
+                          {data.terrain.hilliness_label}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          Within {data.terrain.radius_m || 500} m of campus
+                          center
+                        </Typography>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                )}
+
+                {typeof data.terrain.avg_grade_percent === "number" && (
+                  <Grid size={{ xs: 12, sm: 4 }}>
+                    <Card variant="outlined" sx={{ height: "100%" }}>
+                      <CardContent>
+                        <Typography
+                          variant="caption"
+                          component="h3"
+                          sx={{
+                            color: "text.secondary",
+                            fontWeight: 600,
+                            textTransform: "uppercase",
+                            display: "block",
+                            mb: 1,
+                          }}
+                        >
+                          Typical Slope Grade
+                        </Typography>
+                        <Typography
+                          variant="h5"
+                          component="p"
+                          sx={{
+                            fontWeight: 700,
+                            color: "text.primary",
+                            mb: 0.5,
+                          }}
+                        >
+                          {data.terrain.avg_grade_percent.toFixed(1)}%
+                        </Typography>
+                        {typeof data.terrain.max_grade_percent === "number" && (
+                          <Typography variant="body2" color="text.secondary">
+                            Steepest sampled slope:{" "}
+                            {data.terrain.max_grade_percent.toFixed(1)}%
+                          </Typography>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                )}
+
+                {typeof data.terrain.elevation_relief_m === "number" && (
+                  <Grid size={{ xs: 12, sm: 4 }}>
+                    <Card variant="outlined" sx={{ height: "100%" }}>
+                      <CardContent>
+                        <Typography
+                          variant="caption"
+                          component="h3"
+                          sx={{
+                            color: "text.secondary",
+                            fontWeight: 600,
+                            textTransform: "uppercase",
+                            display: "block",
+                            mb: 1,
+                          }}
+                        >
+                          Elevation Change
+                        </Typography>
+                        <Typography
+                          variant="h5"
+                          component="p"
+                          sx={{
+                            fontWeight: 700,
+                            color: "text.primary",
+                            mb: 0.5,
+                          }}
+                        >
+                          {Math.round(data.terrain.elevation_relief_m * 3.281)}{" "}
+                          ft
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          ({data.terrain.elevation_relief_m.toFixed(1)} m total
+                          relief)
+                        </Typography>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                )}
+              </Grid>
+            </Box>
+          )}
+
+          {data.walkability && (
+            <Box>
+              <SourceNote
+                name={data.walkability.source || "Walk Score"}
+                url={walkabilitySourceUrl || "https://www.walkscore.com/"}
+                checkedAt={walkabilityCheckedAt}
+              />
+              <Grid container spacing={2}>
+                {[
+                  {
+                    label: "Walk Score",
+                    value: data.walkability.walk_score,
+                    desc: data.walkability.walk_description,
+                  },
+                  {
+                    label: "Transit Score",
+                    value: data.walkability.transit_score,
+                    desc: data.walkability.transit_description,
+                  },
+                  {
+                    label: "Bike Score",
+                    value: data.walkability.bike_score,
+                    desc: data.walkability.bike_description,
+                  },
+                ]
+                  .filter((item) => typeof item.value === "number")
+                  .map((item) => (
+                    <Grid size={{ xs: 12, sm: 4 }} key={item.label}>
+                      <Card variant="outlined" sx={{ height: "100%" }}>
+                        <CardContent>
+                          <Typography
+                            variant="caption"
+                            component="h3"
+                            sx={{
+                              color: "text.secondary",
+                              fontWeight: 600,
+                              textTransform: "uppercase",
+                              display: "block",
+                              mb: 1,
+                            }}
+                          >
+                            {item.label}
+                          </Typography>
+                          <Typography
+                            variant="h5"
+                            component="p"
+                            sx={{
+                              fontWeight: 700,
+                              color: "text.primary",
+                              mb: 0.5,
+                            }}
+                          >
+                            {item.value} / 100
+                          </Typography>
+                          {item.desc && (
+                            <Typography variant="body2" color="text.secondary">
+                              {item.desc}
+                            </Typography>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  ))}
+              </Grid>
+            </Box>
+          )}
+
+          {data.sidewalk_maps &&
+            (data.sidewalk_maps.accessmap ||
+              data.sidewalk_maps.project_sidewalk) && (
+              <Box
+                sx={{
+                  mt: 3,
+                  p: 2.5,
+                  backgroundColor: "#F5F5F5",
+                  borderRadius: 1,
+                  borderLeft: `4px solid ${accentColor}`,
+                }}
+              >
+                <Typography
+                  variant="subtitle2"
+                  component="h3"
+                  sx={{ fontWeight: 700, mb: 1, color: "text.primary" }}
+                >
+                  Interactive Sidewalk &amp; Pedestrian Accessibility Maps
+                </Typography>
+                <Box
+                  component="ul"
+                  sx={{ m: 0, mb: 1, pl: 3, listStyle: "disc" }}
+                >
+                  {data.sidewalk_maps.accessmap && (
+                    <Typography component="li" variant="body2" sx={{ mb: 0.5 }}>
+                      <TextLink href={data.sidewalk_maps.accessmap.url}>
+                        Open AccessMap for{" "}
+                        {data.sidewalk_maps.accessmap.region_name}
+                      </TextLink>{" "}
+                      — customizable step-free and slope-aware pedestrian
+                      routing around campus.
+                    </Typography>
+                  )}
+                  {data.sidewalk_maps.project_sidewalk && (
+                    <Typography component="li" variant="body2">
+                      <TextLink href={data.sidewalk_maps.project_sidewalk.url}>
+                        Explore Project Sidewalk in{" "}
+                        {data.sidewalk_maps.project_sidewalk.city_name}
+                      </TextLink>{" "}
+                      — crowdsourced curb-ramp, sidewalk obstacle, and surface
+                      accessibility data.
+                    </Typography>
+                  )}
+                </Box>
+                {sidewalkMapsCheckedAt && (
+                  <Typography variant="caption" color="text.secondary">
+                    Coverage last checked in{" "}
+                    {formatMonth(sidewalkMapsCheckedAt)}.
+                  </Typography>
+                )}
+              </Box>
+            )}
         </Box>
       )}
     </Box>
