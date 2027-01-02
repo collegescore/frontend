@@ -6,7 +6,7 @@ import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "404 - Page Not Found | College Score",
+  title: "404 - Page Not Found | CollegeAlly",
   description: "The page you are looking for could not be found.",
 };
 

@@ -8,7 +8,7 @@ import Footer from "@/components/layout/footer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "College Score - Find The College That Fits You",
+  title: "CollegeAlly - Find The College That Fits You",
   description:
     "Discover and review colleges based on real student experiences. Make informed decisions about your education.",
   icons: {

@@ -70,7 +70,7 @@ export default function AdminPage({
       {state === "loading" && <Box role="status">Loading...</Box>}
       {state === "forbidden" && (
         <Alert severity="error">
-          This page is only for College Score administrators. You are signed in
+          This page is only for CollegeAlly administrators. You are signed in
           with an account that is not one.{" "}
           <Button
             color="inherit"

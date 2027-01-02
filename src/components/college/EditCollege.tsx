@@ -122,7 +122,7 @@ export default function EditCollege({ slug }: { slug: string }) {
           {status === "approved" && !saved && (
             <>
               <Typography sx={{ mb: 3 }}>
-                This is what College Score shows for {collegeLink} now. Please
+                This is what CollegeAlly shows for {collegeLink} now. Please
                 check all of it, because saving marks everything as provided by
                 the college today. Anything you leave empty will not be shown.
               </Typography>

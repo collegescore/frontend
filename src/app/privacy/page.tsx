@@ -10,9 +10,9 @@ import PrivacyPublicDetails from "@/components/legal/PrivacyPublicDetails";
 import { SITE } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy - College Score",
+  title: "Privacy Policy - CollegeAlly",
   description:
-    "What College Score collects, what appears publicly, how Google sign-in data is used, and how to delete your data.",
+    "What CollegeAlly collects, what appears publicly, how Google sign-in data is used, and how to delete your data.",
 };
 
 const contact = (
@@ -23,10 +23,10 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy">
       <LegalText>
-        College Score (<TextLink href={SITE.url}>collegescore.org</TextLink>) is
-        a website where people can learn about and review colleges regarding
-        their accessibility, safety, and inclusivity. It is an open-source
-        project that began at{" "}
+        CollegeAlly (<TextLink href={SITE.url}>collegeally.org</TextLink>) is a
+        website where people can learn about and review colleges regarding their
+        accessibility, safety, and inclusivity. It is an open-source project
+        that began at{" "}
         <TextLink href="https://create.uw.edu">UW CREATE</TextLink>. This policy
         explains what data we collect. If you have questions, email {contact}.
       </LegalText>
@@ -73,7 +73,7 @@ export default function PrivacyPage() {
           Each review is stored with the ID of the account that wrote it, so
           that we can prevent spam and find your reviews if you ask us to delete
           them. This means reviews are not anonymous to the people who run
-          College Score, even though we do not show the public who wrote them.
+          CollegeAlly, even though we do not show the public who wrote them.
         </LegalText>
         <LegalText>
           Your browser also stores two things for us: your sign-in, so that you
@@ -115,7 +115,7 @@ export default function PrivacyPage() {
               else in your Google account.
             </>,
             <>
-              <strong>How we use it:</strong> only to support College Score
+              <strong>How we use it:</strong> only to support CollegeAlly
               features, by creating your account and recognizing you when you
               come back. We do not use your name or picture for anything else.
               We do not use Google user data for advertising, for research, or
@@ -123,7 +123,7 @@ export default function PrivacyPage() {
             </>,
             <>
               <strong>Who we share it with:</strong> only the services that run
-              College Score, which are listed under &ldquo;Who else handles your
+              CollegeAlly, which are listed under &ldquo;Who else handles your
               information&rdquo;. We never sell it.
             </>,
             <>
@@ -138,8 +138,8 @@ export default function PrivacyPage() {
             </>,
             <>
               <strong>How to delete it:</strong> email {contact} and ask us to
-              delete your account. You can also stop College Score from using
-              your Google account on{" "}
+              delete your account. You can also stop CollegeAlly from using your
+              Google account on{" "}
               <TextLink href="https://myaccount.google.com/permissions">
                 Google&rsquo;s permissions page
               </TextLink>
@@ -149,7 +149,7 @@ export default function PrivacyPage() {
           ]}
         />
         <LegalText>
-          College Score&rsquo;s use and transfer to any other app of information
+          CollegeAlly&rsquo;s use and transfer to any other app of information
           received from Google APIs will adhere to the{" "}
           <TextLink href="https://developers.google.com/terms/api-services-user-data-policy">
             Google API Services User Data Policy
@@ -159,7 +159,7 @@ export default function PrivacyPage() {
       </LegalSection>
       <LegalSection id="who-else" heading="Who else handles your information">
         <LegalText>
-          We use these companies to run College Score. They handle your
+          We use these companies to run CollegeAlly. They handle your
           information only to provide their service to us:
         </LegalText>
         <LegalList

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ReviewApproval from "@/components/admin/ReviewApproval";
 
 export const metadata: Metadata = {
-  title: "Approve Reviews - College Score",
+  title: "Approve Reviews - CollegeAlly",
   robots: { index: false },
 };
 

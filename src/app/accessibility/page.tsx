@@ -9,9 +9,9 @@ import {
 import { SITE } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Accessibility Statement - College Score",
+  title: "Accessibility Statement - CollegeAlly",
   description:
-    "College Score's accessibility commitment, WCAG 2.2 Level AA target, known limitations, and how to report an accessibility barrier.",
+    "CollegeAlly's accessibility commitment, WCAG 2.2 Level AA target, known limitations, and how to report an accessibility barrier.",
 };
 
 const contact = (
@@ -22,8 +22,8 @@ export default function AccessibilityPage() {
   return (
     <LegalPage title="Accessibility Statement">
       <LegalText>
-        College Score (<TextLink href={SITE.url}>collegescore.org</TextLink>) is
-        an open-source project from{" "}
+        CollegeAlly (<TextLink href={SITE.url}>collegeally.org</TextLink>) is an
+        open-source project from{" "}
         <TextLink href="https://create.uw.edu">UW CREATE</TextLink> (the Center
         for Research and Education on Accessible Technology and Experiences). We
         are committed to making this website accessible to disabled students,
@@ -62,7 +62,7 @@ export default function AccessibilityPage() {
       </LegalSection>
       <LegalSection id="feedback" heading="Report an accessibility barrier">
         <LegalText>
-          If anything on College Score is difficult or impossible to use, please
+          If anything on CollegeAlly is difficult or impossible to use, please
           let us know. You can report a barrier in whichever way works best for
           you:
         </LegalText>

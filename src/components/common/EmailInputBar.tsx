@@ -56,7 +56,7 @@ export default function EmailInputBar({
         mt: isField ? 0 : 2,
       }}
       id={isField ? undefined : formId}
-      aria-label={isField ? undefined : "Stay up to date with College Score"}
+      aria-label={isField ? undefined : "Stay up to date with CollegeAlly"}
     >
       <Stack direction="row" spacing={0}>
         <TextField
