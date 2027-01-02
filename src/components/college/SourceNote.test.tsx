@@ -205,4 +205,52 @@ describe("CityOverviewSection DHH community and air quality tabs", () => {
     expect(container.textContent).toContain("Main pollutant: PM2.5");
     expect(await axeViolations(container)).toEqual([]);
   });
+
+  it("renders terrain and walkability stats and passes axe checks", async () => {
+    const { container } = render(
+      <CityOverviewSection
+        data={{
+          terrain: {
+            hilliness_label: "Moderately hilly",
+            avg_grade_percent: 4.5,
+            max_grade_percent: 9.2,
+            elevation_relief_m: 45,
+            radius_m: 500,
+          },
+          walkability: {
+            walk_score: 88,
+            walk_description: "Very Walkable",
+            transit_score: 72,
+            transit_description: "Excellent Transit",
+            source: "Walk Score",
+          },
+          sidewalk_maps: {
+            accessmap: {
+              region_key: "wa.seattle",
+              region_name: "Seattle, WA",
+              url: "https://www.accessmap.app/?region=wa.seattle",
+            },
+            project_sidewalk: {
+              city_id: "seattle-wa",
+              city_name: "Seattle, WA",
+              url: "https://sidewalk-sea.cs.washington.edu",
+            },
+          },
+        }}
+        terrainCheckedAt="2027-01-01T12:00:00Z"
+        walkabilityCheckedAt="2027-01-01T12:00:00Z"
+        sidewalkMapsCheckedAt="2027-01-01T12:00:00Z"
+        city="Seattle"
+        state="WA"
+      />,
+    );
+    expect(container.textContent).toContain("Terrain & Walkability");
+    expect(container.textContent).toContain("Moderately hilly");
+    expect(container.textContent).toContain("88 / 100");
+    expect(container.textContent).toContain("Open AccessMap for Seattle, WA");
+    expect(container.textContent).toContain(
+      "Explore Project Sidewalk in Seattle, WA",
+    );
+    expect(await axeViolations(container)).toEqual([]);
+  });
 });

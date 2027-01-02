@@ -25,6 +25,8 @@ import {
   DisabilityCommunitySection,
   IdProgramSection,
   LegalCasesSection,
+  TransSafetySection,
+  WebAccessibilitySection,
 } from "@/components/college/CollegeResources";
 import IdentitySummarySection from "@/components/college/IdentitySummarySection";
 import UniversitySummarySection from "@/components/college/UniversitySummarySection";
@@ -249,6 +251,8 @@ export default function CollegeSlugPage({
           <IdProgramSection sources={college.sources} />
           <DisabilityCommunitySection sources={college.sources} />
           <LegalCasesSection sources={college.sources} />
+          <WebAccessibilitySection sources={college.sources} />
+          <TransSafetySection state={college.state} sources={college.sources} />
 
           <Typography sx={{ mb: 2 }}>
             Work here?{" "}
@@ -266,13 +270,18 @@ export default function CollegeSlugPage({
             </TextLink>
           </Typography>
 
-          {/**City Overview Section (transit, diversity, DHH community, air quality) */}
+          {/**City Overview Section (transit, diversity, DHH community, air quality, terrain/walkability) */}
           {college.accessibility_info?.city_overview && (
             <CityOverviewSection
               data={college.accessibility_info.city_overview}
               diversityCheckedAt={college.sources?.census?.checked_at}
               airQualityCheckedAt={college.sources?.air_quality?.checked_at}
               airQualitySourceUrl={college.sources?.air_quality?.url}
+              terrainCheckedAt={college.sources?.terrain?.checked_at}
+              terrainSourceUrl={college.sources?.terrain?.url}
+              walkabilityCheckedAt={college.sources?.walkability?.checked_at}
+              walkabilitySourceUrl={college.sources?.walkability?.url}
+              sidewalkMapsCheckedAt={college.sources?.sidewalk_maps?.checked_at}
               city={college.city}
               state={college.state}
               brandColor={college.brand_color}

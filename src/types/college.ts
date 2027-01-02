@@ -83,11 +83,49 @@ export interface AirQuality {
   source?: string;
 }
 
+export interface CampusTerrain {
+  elevation_min_m?: number;
+  elevation_max_m?: number;
+  elevation_relief_m?: number;
+  avg_grade_percent?: number;
+  max_grade_percent?: number;
+  hilliness_label?: string;
+  radius_m?: number;
+  source?: string;
+}
+
+export interface WalkabilityInfo {
+  walk_score?: number;
+  walk_description?: string;
+  transit_score?: number;
+  transit_description?: string;
+  bike_score?: number;
+  bike_description?: string;
+  alltransit_score?: number;
+  source?: string;
+}
+
+export interface SidewalkMapsInfo {
+  accessmap?: {
+    region_key: string;
+    region_name: string;
+    url: string;
+  };
+  project_sidewalk?: {
+    city_id: string;
+    city_name: string;
+    url: string;
+  };
+}
+
 export interface CityOverview {
   transit_accessibility?: TransitAccessibility;
   diversity?: Diversity;
   dhh_community?: DhhCommunity;
   air_quality?: AirQuality;
+  terrain?: CampusTerrain;
+  walkability?: WalkabilityInfo;
+  sidewalk_maps?: SidewalkMapsInfo;
 }
 
 export interface AccessibilityInfo {
@@ -164,6 +202,63 @@ export interface CollegeSources {
     url: string;
     cases: NfbCase[];
   };
+  terrain?: { checked_at: string; url?: string };
+  walkability?: { checked_at: string; url?: string };
+  sidewalk_maps?: { checked_at: string };
+  web_accessibility?: WebAccessibilitySource;
+  trans_safety?: TransSafetySource;
+}
+
+export interface TransSafetySource {
+  checked_at: string;
+  map_tier?: "high" | "medium" | "fair" | "low" | "negative";
+  map_score?: number;
+  map_url?: string;
+  erin_adult_tier?:
+    | "safest"
+    | "low_risk"
+    | "moderate_risk"
+    | "high_risk"
+    | "worst"
+    | "do_not_travel";
+  erin_youth_tier?:
+    | "safest"
+    | "low_risk"
+    | "moderate_risk"
+    | "high_risk"
+    | "worst"
+    | "do_not_travel";
+  erin_url?: string;
+  notes?: string;
+  policies?: {
+    bathrooms?: string;
+    healthcare_shield?: string;
+    nondiscrimination?: string;
+    identity_documents?: string;
+    regulating_gender?: string;
+    sports?: string;
+  };
+}
+
+export interface PageAccessibilityAudit {
+  url: string;
+  final_url?: string;
+  status?: number;
+  ok: boolean;
+  error?: string;
+  violations_total?: number;
+  critical?: number;
+  serious?: number;
+  moderate?: number;
+  minor?: number;
+  top_issues?: string[];
+}
+
+export interface WebAccessibilitySource {
+  checked_at: string;
+  url?: string;
+  homepage?: PageAccessibilityAudit;
+  dso?: PageAccessibilityAudit;
 }
 
 export interface DreamGroup {
