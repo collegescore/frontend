@@ -319,3 +319,212 @@ export function LegalCasesSection({ sources }: { sources?: CollegeSources }) {
     </Box>
   );
 }
+
+/**
+ * Automated WCAG 2.1/2.2 AA and link-health snapshot for a college's homepage
+ * and Disability Services Office page.
+ */
+export function WebAccessibilitySection({
+  sources,
+}: {
+  sources?: CollegeSources;
+}) {
+  const web = sources?.web_accessibility;
+  if (!web || (!web.dso && !web.homepage)) return null;
+
+  const pages = [
+    web.dso ? { label: "Disability Services page", audit: web.dso } : null,
+    web.homepage ? { label: "College homepage", audit: web.homepage } : null,
+  ].filter((p): p is NonNullable<typeof p> => p !== null);
+
+  return (
+    <Box
+      component="section"
+      aria-labelledby="web-a11y-heading"
+      sx={{ my: 4, "& p": { mb: 1, color: "text.primary" } }}
+    >
+      <Typography
+        id="web-a11y-heading"
+        variant="h5"
+        component="h2"
+        sx={headingSx}
+      >
+        Automated Website Accessibility Check
+      </Typography>
+      <Box component="ul" sx={{ m: 0, mb: 1.5, pl: 3, listStyle: "disc" }}>
+        {pages.map(({ label, audit }) => {
+          const seriousOrCritical =
+            (audit.critical ?? 0) + (audit.serious ?? 0);
+          return (
+            <Typography component="li" key={label} sx={{ mb: 0.75 }}>
+              <strong>{label}:</strong>{" "}
+              {!audit.ok ? (
+                <>
+                  Could not be reached (
+                  {audit.status
+                    ? `HTTP ${audit.status}`
+                    : audit.error || "connection error"}
+                  ).
+                </>
+              ) : typeof audit.violations_total === "number" ? (
+                <>
+                  {audit.violations_total} automated WCAG 2.1/2.2 AA issue
+                  {audit.violations_total === 1 ? "" : "s"} detected
+                  {seriousOrCritical > 0
+                    ? ` (${seriousOrCritical} critical or serious)`
+                    : ""}
+                  {audit.top_issues && audit.top_issues.length > 0
+                    ? `; most common: ${audit.top_issues.join(", ")}`
+                    : ""}
+                  .
+                </>
+              ) : (
+                <>Reachable (HTTP {audit.status ?? 200}).</>
+              )}
+            </Typography>
+          );
+        })}
+      </Box>
+      <Typography>
+        Checked with{" "}
+        <TextLink href={web.url || "https://www.deque.com/axe/"}>
+          axe-core
+        </TextLink>{" "}
+        in {formatMonth(web.checked_at)}. Automated tools only detect a subset
+        of accessibility barriers (typically 30–50%) and only test landing
+        pages—not internal portals, PDFs, or learning management systems.
+      </Typography>
+    </Box>
+  );
+}
+
+const MAP_TIER_LABELS: Record<string, string> = {
+  high: "High gender identity policy equality",
+  medium: "Medium gender identity policy equality",
+  fair: "Fair gender identity policy equality",
+  low: "Low gender identity policy equality",
+  negative: "Negative gender identity policy tally",
+};
+
+const ERIN_TIER_LABELS: Record<string, string> = {
+  safest: "Safest state (shield / refuge protections)",
+  low_risk: "Low legislative risk",
+  moderate_risk: "Moderate legislative risk",
+  high_risk: "High legislative risk",
+  worst: "Worst active laws",
+  do_not_travel: "Do Not Travel advisory",
+};
+
+const POLICY_LABELS: {
+  key: keyof NonNullable<
+    NonNullable<CollegeSources["trans_safety"]>["policies"]
+  >;
+  label: string;
+}[] = [
+  { key: "bathrooms", label: "Public bathrooms & facilities" },
+  { key: "healthcare_shield", label: "Transgender health care shield law" },
+  { key: "nondiscrimination", label: "State nondiscrimination law" },
+  { key: "identity_documents", label: "Identity documents (IDs)" },
+  { key: "regulating_gender", label: "State gender definitions" },
+  { key: "sports", label: "Sports participation" },
+];
+
+/**
+ * State-level transgender safety & policy context from Movement Advancement
+ * Project (MAP) and/or Erin in the Morning's Legislative Risk Assessment Map.
+ */
+export function TransSafetySection({
+  state,
+  sources,
+}: {
+  state?: string;
+  sources?: CollegeSources;
+}) {
+  const ts = sources?.trans_safety;
+  const hasPolicies = Boolean(
+    ts?.policies && Object.values(ts.policies).some(Boolean),
+  );
+  if (
+    !ts ||
+    (!ts.map_tier && !ts.erin_adult_tier && !ts.erin_youth_tier && !hasPolicies)
+  ) {
+    return null;
+  }
+
+  return (
+    <Box
+      component="section"
+      aria-labelledby="trans-safety-heading"
+      sx={{ my: 4, "& p": { mb: 1, color: "text.primary" } }}
+    >
+      <Typography
+        id="trans-safety-heading"
+        variant="h5"
+        component="h2"
+        sx={headingSx}
+      >
+        State Transgender Safety &amp; Policy Context
+        {state ? ` (${state})` : ""}
+      </Typography>
+      <Box component="ul" sx={{ m: 0, mb: 1.5, pl: 3, listStyle: "disc" }}>
+        {ts.map_tier && (
+          <Typography component="li" sx={{ mb: 0.75 }}>
+            <strong>Movement Advancement Project (MAP):</strong>{" "}
+            {MAP_TIER_LABELS[ts.map_tier] || ts.map_tier}
+            {typeof ts.map_score === "number"
+              ? ` (score: ${ts.map_score})`
+              : ""}
+            .{" "}
+            {ts.map_url && (
+              <TextLink href={ts.map_url}>
+                View {state || "state"} policy profile on MAP
+              </TextLink>
+            )}
+          </Typography>
+        )}
+        {(ts.erin_adult_tier || ts.erin_youth_tier) && (
+          <Typography component="li" sx={{ mb: 0.75 }}>
+            <strong>
+              Erin in the Morning (Anti-Trans Legislative Risk Map):
+            </strong>{" "}
+            {ts.erin_adult_tier
+              ? `Adults: ${ERIN_TIER_LABELS[ts.erin_adult_tier] || ts.erin_adult_tier}`
+              : ""}
+            {ts.erin_adult_tier && ts.erin_youth_tier ? "; " : ""}
+            {ts.erin_youth_tier
+              ? `Youth: ${ERIN_TIER_LABELS[ts.erin_youth_tier] || ts.erin_youth_tier}`
+              : ""}
+            .{" "}
+            {ts.erin_url && (
+              <TextLink href={ts.erin_url}>
+                See latest risk assessment map
+              </TextLink>
+            )}
+          </Typography>
+        )}
+        {POLICY_LABELS.map(({ key, label }) => {
+          const desc = ts.policies?.[key];
+          if (!desc) return null;
+          return (
+            <Typography component="li" key={key} sx={{ mb: 0.75 }}>
+              <strong>{label}:</strong> {desc}
+            </Typography>
+          );
+        })}
+      </Box>
+      {ts.notes && <Typography>{ts.notes}</Typography>}
+      <Typography>
+        Source:{" "}
+        <TextLink href={ts.map_url || "https://www.lgbtmap.org/equality-maps"}>
+          Movement Advancement Project ({state || "state"} profile)
+        </TextLink>
+        , as of {formatMonth(ts.checked_at)}. State laws can change quickly and
+        may differ from local city protections or campus policies—check{" "}
+        <TextLink href="https://www.gennyb.com/">
+          Genny Beemyn&rsquo;s Trans-Supportive Campus Policies
+        </TextLink>{" "}
+        for campus-specific housing, restroom, name, and healthcare policies.
+      </Typography>
+    </Box>
+  );
+}
