@@ -3,18 +3,15 @@ import { expect, it } from "vitest";
 import { axeViolations } from "@/test/axe";
 import RatingsSection from "./RatingsSection";
 
-it("says so when a college has no ratings, instead of showing 0", async () => {
+it("shows nothing when a college has no ratings", () => {
   const { container } = render(
     <RatingsSection
-      ratings={{
-        a11y_overall: null,
-        safety_overall: null,
-        inclusivity_overall: null,
-      }}
+      ratings={{ a11y_overall: null, safety_overall: null }}
+      variant="full"
+      college={{ slug: "test-college-wa", name: "Test College" }}
     />,
   );
-  expect(container.textContent).toBe("No ratings yet");
-  expect(await axeViolations(container)).toEqual([]);
+  expect(container.textContent).toBe("");
 });
 
 it("shows the ratings there are, and marks a missing one", () => {
@@ -44,15 +41,3 @@ it.each(["card", "full"] as const)(
     expect(await axeViolations(container)).toEqual([]);
   },
 );
-
-it("offers the review form when a college has no ratings", () => {
-  render(
-    <RatingsSection
-      ratings={{}}
-      variant="full"
-      college={{ slug: "test-college-wa", name: "Test College" }}
-    />,
-  );
-  const link = screen.getByRole("link", { name: /No ratings yet.*Add your/ });
-  expect(link.getAttribute("href")).toBe("/review/test-college-wa");
-});

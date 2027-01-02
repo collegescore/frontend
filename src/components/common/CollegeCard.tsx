@@ -14,7 +14,9 @@ import type { SearchFilters } from "@/types/search_filters";
 import RatingsSection from "./RatingsSection";
 import AddReviewButton from "./AddReviewButton";
 import SaveButton from "./SaveButton";
+import { cardButton, WideOnly } from "./cardButton";
 import CampusLinks from "./CampusLinks";
+import StarBorderIcon from "@mui/icons-material/StarBorder";
 import { FEATURE_FLAGS } from "@/config/flag";
 import {
   getAccessibilityHighlights,
@@ -215,7 +217,19 @@ const CollegeCard = (props: CollegeCardProps) => {
           </Box>
           {isCard && <CampusLinks college={college} variant="icons" />}
         </Box>
-        {!isCard && <CampusLinks college={college} variant="buttons" />}
+        {!isCard && (
+          <CampusLinks college={college} variant="buttons">
+            <AddReviewButton schoolSlug={college.slug} />
+            <SaveButton college={college} />
+            {FEATURE_FLAGS.isCedarLinked && college.cedar_url && (
+              <BasicButton
+                color="secondary"
+                text="CeDaR"
+                href={college.cedar_url}
+              />
+            )}
+          </CampusLinks>
+        )}
 
         {/* Card-only compact details: accessibility badges, metrics, diversity bar */}
         {isCard && hasCardDetails && (
@@ -339,8 +353,8 @@ const CollegeCard = (props: CollegeCardProps) => {
         )}
 
         {/* Ratings Section */}
-        {(!isCard || hasRatings) && (
-          <Box sx={{ mt: isCard ? 1 : 2, mb: isCard ? 0 : 2 }}>
+        {hasRatings && (
+          <Box sx={{ mt: 1 }}>
             <RatingsSection
               ratings={college.ratings || {}}
               categoryRatings={college.category_rating_averages}
@@ -351,19 +365,19 @@ const CollegeCard = (props: CollegeCardProps) => {
         )}
 
         {/* Footer with reviews count / empty rating status and actions */}
-        <Box
-          component={variant === "hero" ? "div" : "footer"}
-          sx={{
-            mt: isCard ? "auto" : 0,
-            pt: isCard ? 1.25 : 3,
-            display: "flex",
-            justifyContent: variant === "hero" ? "flex-start" : "space-between",
-            alignItems: "center",
-            gap: 1,
-            flexWrap: "wrap",
-          }}
-        >
-          {isCard && (
+        {isCard && (
+          <Box
+            component="footer"
+            sx={{
+              mt: "auto",
+              pt: 1.25,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 1,
+              flexWrap: "wrap",
+            }}
+          >
             <Typography
               variant="caption"
               sx={{ color: "text.secondary", fontSize: "0.8125rem" }}
@@ -374,9 +388,7 @@ const CollegeCard = (props: CollegeCardProps) => {
                   ? "Rated"
                   : "No ratings yet"}
             </Typography>
-          )}
 
-          {isCard ? (
             <Box
               sx={{
                 position: "relative",
@@ -384,30 +396,34 @@ const CollegeCard = (props: CollegeCardProps) => {
                 display: "flex",
                 flexWrap: "wrap",
                 justifyContent: "flex-end",
-                gap: 1,
+                gap: 0.75,
                 ml: "auto",
               }}
             >
               <AddReviewButton
-                text="Add rating"
-                ariaLabel={`Add rating for ${college.name}`}
+                text={<WideOnly>Rate</WideOnly>}
+                ariaLabel={`Rate ${college.name}`}
+                startIcon={<StarBorderIcon aria-hidden="true" />}
                 variant="outlined"
                 schoolSlug={college.slug}
-                sx={{ fontSize: "0.875rem", px: 1, py: 0.4 }}
+                sx={cardButton}
               />
               <SaveButton college={college} size="small" />
               {onCompareToggle && (
                 <BasicButton
-                  text={isSelected ? "✓ Compare" : "+ Compare"}
+                  text={
+                    <>
+                      {isSelected ? "✓" : "+"}
+                      <WideOnly>&nbsp;Compare</WideOnly>
+                    </>
+                  }
                   onClick={() => onCompareToggle(college)}
                   disabled={!isSelected && isCompareDisabled}
                   // aria-pressed says whether it is selected
                   ariaLabel={`Compare ${college.name}`}
                   aria-pressed={isSelected}
                   sx={{
-                    fontSize: "0.875rem",
-                    px: 1,
-                    py: 0.4,
+                    ...cardButton,
                     bgcolor: isSelected ? "primary.main" : "inherit",
                     color: isSelected ? "white" : "primary.main",
                     border: "1px solid",
@@ -416,20 +432,8 @@ const CollegeCard = (props: CollegeCardProps) => {
                 />
               )}
             </Box>
-          ) : (
-            <>
-              <AddReviewButton schoolSlug={college.slug} />
-              <SaveButton college={college} />
-              {FEATURE_FLAGS.isCedarLinked && college.cedar_url && (
-                <BasicButton
-                  color="secondary"
-                  text="CeDaR"
-                  href={college.cedar_url}
-                />
-              )}
-            </>
-          )}
-        </Box>
+          </Box>
+        )}
       </CardContent>
     </Card>
   );

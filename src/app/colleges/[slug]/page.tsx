@@ -29,6 +29,7 @@ import {
   WebAccessibilitySection,
 } from "@/components/college/CollegeResources";
 import IdentitySummarySection from "@/components/college/IdentitySummarySection";
+import PageSections from "@/components/college/PageSections";
 import UniversitySummarySection from "@/components/college/UniversitySummarySection";
 import CityOverviewSection from "@/components/college/CityOverviewSection";
 import { FEATURE_FLAGS } from "@/config/flag";
@@ -233,245 +234,254 @@ export default function CollegeSlugPage({
             </Box>
           )}
 
-          {/**University Summary Section (Campus Overview) */}
-          <UniversitySummarySection
-            summary={college.university_summary}
-            checkedAt={college.sources?.scorecard?.checked_at}
-            brandColor={college.brand_color}
-          />
-
-          {/**Accessibility Information Section */}
-          <AccessibilityInfoSection
-            info={college.accessibility_info}
-            cedarSource={college.sources?.cedar}
-            collegeUpdatedAt={college.sources?.college?.checked_at}
-            brandColor={college.brand_color}
-          />
-
-          <IdProgramSection sources={college.sources} />
-          <DisabilityCommunitySection sources={college.sources} />
-          <LegalCasesSection sources={college.sources} />
-          <WebAccessibilitySection sources={college.sources} />
-          <TransSafetySection state={college.state} sources={college.sources} />
-
-          <Typography sx={{ mb: 2 }}>
-            Work here?{" "}
-            <TextLink
-              href={`/colleges/${encodeURIComponent(college.slug)}/edit`}
-            >
-              Update this college&rsquo;s information
-            </TextLink>
-          </Typography>
-
-          <Typography sx={{ mb: 2 }}>
-            Looking for more?{" "}
-            <TextLink href="/resources">
-              See other sites that can help you choose a college
-            </TextLink>
-          </Typography>
-
-          {/**City Overview Section (transit, diversity, DHH community, air quality, terrain/walkability) */}
-          {college.accessibility_info?.city_overview && (
-            <CityOverviewSection
-              data={college.accessibility_info.city_overview}
-              diversityCheckedAt={college.sources?.census?.checked_at}
-              airQualityCheckedAt={college.sources?.air_quality?.checked_at}
-              airQualitySourceUrl={college.sources?.air_quality?.url}
-              terrainCheckedAt={college.sources?.terrain?.checked_at}
-              terrainSourceUrl={college.sources?.terrain?.url}
-              walkabilityCheckedAt={college.sources?.walkability?.checked_at}
-              walkabilitySourceUrl={college.sources?.walkability?.url}
-              sidewalkMapsCheckedAt={college.sources?.sidewalk_maps?.checked_at}
-              city={college.city}
-              state={college.state}
+          <PageSections>
+            {/**University Summary Section (Campus Overview) */}
+            <UniversitySummarySection
+              summary={college.university_summary}
+              checkedAt={college.sources?.scorecard?.checked_at}
               brandColor={college.brand_color}
             />
-          )}
 
-          {/**College-level anonymous identity totals (shown only when groups meet minimum threshold) */}
-          {college.scores_unlocked && college.identity_summary && (
-            <IdentitySummarySection
-              summary={college.identity_summary}
-              minGroupSize={college.min_reviews_for_identity_group}
+            {/**Accessibility Information Section */}
+            <AccessibilityInfoSection
+              info={college.accessibility_info}
+              cedarSource={college.sources?.cedar}
+              collegeUpdatedAt={college.sources?.college?.checked_at}
+              brandColor={college.brand_color}
             />
-          )}
 
-          <Grid container spacing={3} py={3} alignItems="start">
-            <Grid size={12}>
-              {(() => {
-                const minRequired = college.min_reviews_required ?? 10;
-                const collected = college.num_reviews ?? 0;
-                const needed = minRequired - collected;
-                const isBelowThreshold =
-                  college.scores_unlocked === false ||
-                  (collected < minRequired && allReviews.length === 0);
+            <IdProgramSection sources={college.sources} />
+            <DisabilityCommunitySection sources={college.sources} />
+            <LegalCasesSection sources={college.sources} />
+            <WebAccessibilitySection sources={college.sources} />
+            <TransSafetySection
+              state={college.state}
+              sources={college.sources}
+            />
 
-                if (isBelowThreshold) {
-                  return (
-                    <Box
-                      sx={{
-                        p: 4,
-                        borderRadius: 2,
-                        bgcolor: "#F8F9FA",
-                        border: "1px solid #E0E0E0",
-                        textAlign: "center",
-                      }}
-                    >
-                      <Typography
-                        id="reviews-header"
-                        variant="h5"
-                        component="h2"
-                        sx={{ fontWeight: 700, mb: 1.5 }}
-                      >
-                        Protecting Student Privacy
-                      </Typography>
-                      <Typography
-                        variant="body1"
-                        color="text.secondary"
-                        sx={{ maxWidth: 640, mx: "auto", mb: 3 }}
-                      >
-                        {/* Scores can unlock a little after the last review */}
-                        {needed > 0
-                          ? `${needed} more ${needed === 1 ? "review" : "reviews"} needed to unlock ratings`
-                          : "Ratings will unlock soon"}
-                      </Typography>
-                      <AddReviewButton
-                        text="Help Unlock Reviews for This School"
-                        schoolSlug={college.slug}
-                      />
-                    </Box>
-                  );
+            <Typography sx={{ mb: 2 }}>
+              Work here?{" "}
+              <TextLink
+                href={`/colleges/${encodeURIComponent(college.slug)}/edit`}
+              >
+                Update this college&rsquo;s information
+              </TextLink>
+            </Typography>
+
+            <Typography sx={{ mb: 2 }}>
+              Looking for more?{" "}
+              <TextLink href="/resources">
+                See other sites that can help you choose a college
+              </TextLink>
+            </Typography>
+
+            {/**City Overview Section (transit, diversity, DHH community, air quality, terrain/walkability) */}
+            {college.accessibility_info?.city_overview && (
+              <CityOverviewSection
+                data={college.accessibility_info.city_overview}
+                diversityCheckedAt={college.sources?.census?.checked_at}
+                airQualityCheckedAt={college.sources?.air_quality?.checked_at}
+                airQualitySourceUrl={college.sources?.air_quality?.url}
+                terrainCheckedAt={college.sources?.terrain?.checked_at}
+                terrainSourceUrl={college.sources?.terrain?.url}
+                walkabilityCheckedAt={college.sources?.walkability?.checked_at}
+                walkabilitySourceUrl={college.sources?.walkability?.url}
+                sidewalkMapsCheckedAt={
+                  college.sources?.sidewalk_maps?.checked_at
                 }
+                city={college.city}
+                state={college.state}
+                brandColor={college.brand_color}
+              />
+            )}
 
-                return (
-                  <>
-                    <Box
-                      sx={{
-                        mb: 4,
-                      }}
-                    >
-                      <Typography
-                        id="reviews-header"
-                        tabIndex={-1}
-                        variant="h4"
-                        component="h2"
-                        sx={{ fontWeight: 800, mb: 3, scrollMarginTop: 96 }}
-                      >
-                        Reviews ({filteredReviews.length})
-                      </Typography>
-                      {FEATURE_FLAGS.isReviewSortEnabled && ( //show filter component
-                        <ReviewFilters
-                          reviews={allReviews}
-                          onFiltersChange={handleFiltersChange}
-                        />
-                      )}
-                    </Box>
-                    {displayedReviews.length > 0 ? (
+            {/**College-level anonymous identity totals (shown only when groups meet minimum threshold) */}
+            {college.scores_unlocked && college.identity_summary && (
+              <IdentitySummarySection
+                summary={college.identity_summary}
+                minGroupSize={college.min_reviews_for_identity_group}
+              />
+            )}
+
+            <Grid container spacing={3} py={3} alignItems="start">
+              <Grid size={12}>
+                {(() => {
+                  const minRequired = college.min_reviews_required ?? 10;
+                  const collected = college.num_reviews ?? 0;
+                  const needed = minRequired - collected;
+                  const isBelowThreshold =
+                    college.scores_unlocked === false ||
+                    (collected < minRequired && allReviews.length === 0);
+
+                  if (isBelowThreshold) {
+                    return (
                       <Box
-                        aria-labelledby="reviews-header"
-                        component="ul"
                         sx={{
-                          listStyle: "none",
-                          padding: 0,
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 2,
-                          minHeight: "400px", // Prevent layout shift when pagination changes
-                        }}
-                      >
-                        {/*Get reviews from backend as list items */}
-                        {displayedReviews.map((review) => (
-                          <Box component="li" key={review.id}>
-                            <ReviewCard review={review} />
-                          </Box>
-                        ))}
-                      </Box>
-                    ) : (
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "text.secondary",
-                          py: 3,
+                          p: 4,
+                          borderRadius: 2,
+                          bgcolor: "#F8F9FA",
+                          border: "1px solid #E0E0E0",
                           textAlign: "center",
                         }}
                       >
-                        No reviews match your current filters.
-                      </Typography>
-                    )}
+                        <Typography
+                          id="reviews-header"
+                          data-section="Reviews"
+                          variant="h5"
+                          component="h2"
+                          sx={{ fontWeight: 700, mb: 1.5 }}
+                        >
+                          Protecting Student Privacy
+                        </Typography>
+                        <Typography
+                          variant="body1"
+                          color="text.secondary"
+                          sx={{ maxWidth: 640, mx: "auto", mb: 3 }}
+                        >
+                          {/* Scores can unlock a little after the last review */}
+                          {needed > 0
+                            ? `${needed} more ${needed === 1 ? "review" : "reviews"} needed to unlock ratings`
+                            : "Ratings will unlock soon"}
+                        </Typography>
+                        <AddReviewButton
+                          text="Help Unlock Reviews for This School"
+                          schoolSlug={college.slug}
+                        />
+                      </Box>
+                    );
+                  }
 
-                    {/* Pagination Controls */}
-                    {totalPages > 1 && displayedReviews.length > 0 && (
+                  return (
+                    <>
                       <Box
-                        component="nav"
-                        aria-label="Review pages"
                         sx={{
-                          display: "flex",
-                          justifyContent: "center",
-                          alignItems: "center",
-                          gap: 2,
-                          mt: 4,
-                          pt: 3,
-                          borderTop: "1px solid #E0E0E0",
+                          mb: 4,
                         }}
                       >
-                        <IconButton
-                          onClick={handlePreviousPage}
-                          disabled={currentPage === 1}
-                          aria-label="Previous page"
+                        <Typography
+                          id="reviews-header"
+                          data-section="Reviews"
+                          tabIndex={-1}
+                          variant="h4"
+                          component="h2"
+                          sx={{ fontWeight: 800, mb: 3, scrollMarginTop: 96 }}
+                        >
+                          Reviews ({filteredReviews.length})
+                        </Typography>
+                        {FEATURE_FLAGS.isReviewSortEnabled && ( //show filter component
+                          <ReviewFilters
+                            reviews={allReviews}
+                            onFiltersChange={handleFiltersChange}
+                          />
+                        )}
+                      </Box>
+                      {displayedReviews.length > 0 ? (
+                        <Box
+                          aria-labelledby="reviews-header"
+                          component="ul"
                           sx={{
-                            color:
-                              currentPage === 1
-                                ? "action.disabled"
-                                : "primary.main",
-                            "&:hover": {
-                              bgcolor:
-                                currentPage === 1
-                                  ? "transparent"
-                                  : "action.hover",
-                            },
+                            listStyle: "none",
+                            padding: 0,
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 2,
+                            minHeight: "400px", // Prevent layout shift when pagination changes
                           }}
                         >
-                          <ArrowBackIcon aria-hidden="true" />
-                        </IconButton>
-
+                          {/*Get reviews from backend as list items */}
+                          {displayedReviews.map((review) => (
+                            <Box component="li" key={review.id}>
+                              <ReviewCard review={review} />
+                            </Box>
+                          ))}
+                        </Box>
+                      ) : (
                         <Typography
                           variant="body2"
                           sx={{
-                            fontWeight: 600,
-                            color: "text.primary",
-                            minWidth: "100px",
+                            color: "text.secondary",
+                            py: 3,
                             textAlign: "center",
                           }}
                         >
-                          Page {currentPage} of {totalPages}
+                          No reviews match your current filters.
                         </Typography>
+                      )}
 
-                        <IconButton
-                          onClick={handleNextPage}
-                          disabled={currentPage === totalPages}
-                          aria-label="Next page"
+                      {/* Pagination Controls */}
+                      {totalPages > 1 && displayedReviews.length > 0 && (
+                        <Box
+                          component="nav"
+                          aria-label="Review pages"
                           sx={{
-                            color:
-                              currentPage === totalPages
-                                ? "action.disabled"
-                                : "primary.main",
-                            "&:hover": {
-                              bgcolor:
-                                currentPage === totalPages
-                                  ? "transparent"
-                                  : "action.hover",
-                            },
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            gap: 2,
+                            mt: 4,
+                            pt: 3,
+                            borderTop: "1px solid #E0E0E0",
                           }}
                         >
-                          <ArrowForwardIcon aria-hidden="true" />
-                        </IconButton>
-                      </Box>
-                    )}
-                  </>
-                );
-              })()}
+                          <IconButton
+                            onClick={handlePreviousPage}
+                            disabled={currentPage === 1}
+                            aria-label="Previous page"
+                            sx={{
+                              color:
+                                currentPage === 1
+                                  ? "action.disabled"
+                                  : "primary.main",
+                              "&:hover": {
+                                bgcolor:
+                                  currentPage === 1
+                                    ? "transparent"
+                                    : "action.hover",
+                              },
+                            }}
+                          >
+                            <ArrowBackIcon aria-hidden="true" />
+                          </IconButton>
+
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontWeight: 600,
+                              color: "text.primary",
+                              minWidth: "100px",
+                              textAlign: "center",
+                            }}
+                          >
+                            Page {currentPage} of {totalPages}
+                          </Typography>
+
+                          <IconButton
+                            onClick={handleNextPage}
+                            disabled={currentPage === totalPages}
+                            aria-label="Next page"
+                            sx={{
+                              color:
+                                currentPage === totalPages
+                                  ? "action.disabled"
+                                  : "primary.main",
+                              "&:hover": {
+                                bgcolor:
+                                  currentPage === totalPages
+                                    ? "transparent"
+                                    : "action.hover",
+                              },
+                            }}
+                          >
+                            <ArrowForwardIcon aria-hidden="true" />
+                          </IconButton>
+                        </Box>
+                      )}
+                    </>
+                  );
+                })()}
+              </Grid>
             </Grid>
-          </Grid>
+          </PageSections>
         </Container>
       )}
     </>

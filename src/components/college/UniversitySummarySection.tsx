@@ -363,7 +363,7 @@ export default function UniversitySummarySection({
           label: "International students",
           value: demo.international_students_percentage,
         },
-        { label: "Completion rate", value: demo.completion_rate },
+        { label: "Graduate within 8 years", value: demo.completion_rate },
       ].filter(
         (m): m is { label: string; value: number } =>
           typeof m.value === "number" && Number.isFinite(m.value),

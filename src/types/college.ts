@@ -310,7 +310,7 @@ export interface UniversitySummary {
     other_percentage?: number;
     first_generation_percentage?: number;
     international_students_percentage?: number;
-    completion_rate?: number;
+    completion_rate?: number; // All students, within 8 years of starting
   };
 }
 

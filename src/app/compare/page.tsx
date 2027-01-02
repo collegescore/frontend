@@ -62,7 +62,7 @@ function CompareContent() {
 
       <Typography sx={{ mb: 2 }}>
         {slugs.length === 0
-          ? `Search for colleges, then choose “+ Compare” on up to ${MAX_COMPARE} of them.`
+          ? `Search for colleges, then choose “+” (compare) on up to ${MAX_COMPARE} of them.`
           : "To share or save this comparison, copy this page's web address."}
       </Typography>
       <BasicButton

@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Alert, Portal, Snackbar } from "@mui/material";
+import { Alert, Portal, Snackbar, Tooltip } from "@mui/material";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import BasicButton from "./BasicButton";
+import { cardButton } from "./cardButton";
 import TextLink from "./TextLink";
 import { rememberReturnPath } from "@/lib/returnPath";
 import { saveCollege, useSavedColleges } from "@/lib/savedColleges";
@@ -12,6 +13,7 @@ import type { SavedCollege } from "@/types/college";
 
 interface SaveButtonProps {
   college: SavedCollege;
+  /** Small is only a heart, for cards */
   size?: "small" | "medium";
 }
 
@@ -26,23 +28,35 @@ export default function SaveButton({
   const isSaved = colleges.some((c) => c.slug === college.slug);
   const { slug, name, city, state } = college;
 
+  const isSmall = size === "small";
   const look = {
     variant: "outlined" as const,
-    sx: size === "small" ? { fontSize: "0.875rem", px: 1, py: 0.4 } : {},
+    sx: isSmall
+      ? {
+          ...cardButton,
+          // Keeps the height of a button with words
+          "&::after": { content: '"\\200b"' },
+          "& .MuiButton-startIcon": { m: 0 },
+        }
+      : {},
   };
 
   if (status === "signed-out") {
     return (
-      <BasicButton
-        {...look}
-        text="Save"
-        href="/login"
-        ariaLabel={`Save ${name} (sign in first)`}
-        startIcon={<FavoriteBorderIcon aria-hidden="true" />}
-        onClick={() =>
-          rememberReturnPath(window.location.pathname + window.location.search)
-        }
-      />
+      <Tooltip title={isSmall ? "Save (sign in first)" : ""}>
+        <BasicButton
+          {...look}
+          text={isSmall ? "" : "Save"}
+          href="/login"
+          aria-label={`Save ${name} (sign in first)`}
+          startIcon={<FavoriteBorderIcon aria-hidden="true" />}
+          onClick={() =>
+            rememberReturnPath(
+              window.location.pathname + window.location.search,
+            )
+          }
+        />
+      </Tooltip>
     );
   }
 
@@ -59,27 +73,36 @@ export default function SaveButton({
       setIsBusy(false);
     }
   };
+  // A button that is off can't have a tooltip
+  const tip =
+    !isSmall || status === "loading"
+      ? ""
+      : isSaved
+        ? "Saved. Select to remove it."
+        : "Save";
   const worked = result === "saved" || result === "removed";
 
   return (
     <>
-      <BasicButton
-        {...look}
-        text={isSaved ? "Saved" : "Save"}
-        ariaLabel={
-          isSaved ? `Saved ${name}. Select to remove it.` : `Save ${name}`
-        }
-        aria-pressed={isSaved}
-        disabled={status === "loading"}
-        startIcon={
-          isSaved ? (
-            <FavoriteIcon aria-hidden="true" />
-          ) : (
-            <FavoriteBorderIcon aria-hidden="true" />
-          )
-        }
-        onClick={handleClick}
-      />
+      <Tooltip title={tip}>
+        <BasicButton
+          {...look}
+          text={isSmall ? "" : isSaved ? "Saved" : "Save"}
+          aria-label={
+            isSaved ? `Saved ${name}. Select to remove it.` : `Save ${name}`
+          }
+          aria-pressed={isSaved}
+          disabled={status === "loading"}
+          startIcon={
+            isSaved ? (
+              <FavoriteIcon aria-hidden="true" />
+            ) : (
+              <FavoriteBorderIcon aria-hidden="true" />
+            )
+          }
+          onClick={handleClick}
+        />
+      </Tooltip>
       {/* Cards cut off anything that is placed over them, so this goes outside */}
       <Portal>
         <Snackbar
