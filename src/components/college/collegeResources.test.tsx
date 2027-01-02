@@ -7,6 +7,8 @@ import {
   DisabilityCommunitySection,
   IdProgramSection,
   LegalCasesSection,
+  TransSafetySection,
+  WebAccessibilitySection,
 } from "./CollegeResources";
 
 vi.mock("@/lib/supabaseClient", () => ({
@@ -216,5 +218,69 @@ it("renders NFB legal cases with balanced context and no axe violations", async 
     "2020 — Accessible course materials (Settled):",
   );
   expect(href(/Read NFB case details/)).toBe("https://nfb.org/case-example");
+  expect(await axeViolations(container)).toEqual([]);
+});
+
+it("renders automated web accessibility snapshot with caveats and no axe violations", async () => {
+  const { container } = render(
+    <WebAccessibilitySection
+      sources={{
+        web_accessibility: {
+          checked_at: "2027-01-01T12:00:00+00:00",
+          url: "https://www.deque.com/axe/",
+          dso: {
+            url: "https://example.edu/dso",
+            status: 200,
+            ok: true,
+            violations_total: 2,
+            critical: 0,
+            serious: 1,
+            top_issues: ["color-contrast", "label"],
+          },
+          homepage: {
+            url: "https://example.edu/",
+            status: 404,
+            ok: false,
+          },
+        },
+      }}
+    />,
+  );
+  expect(container.textContent).toContain(
+    "Automated Website Accessibility Check",
+  );
+  expect(container.textContent).toContain(
+    "2 automated WCAG 2.1/2.2 AA issues detected (1 critical or serious)",
+  );
+  expect(container.textContent).toContain("Could not be reached (HTTP 404)");
+  expect(await axeViolations(container)).toEqual([]);
+});
+
+it("renders state trans safety context from MAP and Erin in the Morning with no axe violations", async () => {
+  const { container } = render(
+    <TransSafetySection
+      state="WA"
+      sources={{
+        trans_safety: {
+          checked_at: "2027-01-01T12:00:00+00:00",
+          map_tier: "high",
+          map_score: 21.5,
+          map_url: "https://www.lgbtmap.org/equality-maps/profile_state/WA",
+          erin_adult_tier: "safest",
+          erin_youth_tier: "safest",
+          erin_url: "https://www.erininthemorning.com/",
+        },
+      }}
+    />,
+  );
+  expect(container.textContent).toContain(
+    "State Transgender Safety & Policy Context (WA)",
+  );
+  expect(container.textContent).toContain(
+    "High gender identity policy equality (score: 21.5)",
+  );
+  expect(container.textContent).toContain(
+    "Adults: Safest state (shield / refuge protections)",
+  );
   expect(await axeViolations(container)).toEqual([]);
 });
