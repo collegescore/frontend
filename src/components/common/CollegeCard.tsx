@@ -217,7 +217,19 @@ const CollegeCard = (props: CollegeCardProps) => {
           </Box>
           {isCard && <CampusLinks college={college} variant="icons" />}
         </Box>
-        {!isCard && <CampusLinks college={college} variant="buttons" />}
+        {!isCard && (
+          <CampusLinks college={college} variant="buttons">
+            <AddReviewButton schoolSlug={college.slug} />
+            <SaveButton college={college} />
+            {FEATURE_FLAGS.isCedarLinked && college.cedar_url && (
+              <BasicButton
+                color="secondary"
+                text="CeDaR"
+                href={college.cedar_url}
+              />
+            )}
+          </CampusLinks>
+        )}
 
         {/* Card-only compact details: accessibility badges, metrics, diversity bar */}
         {isCard && hasCardDetails && (
@@ -341,8 +353,8 @@ const CollegeCard = (props: CollegeCardProps) => {
         )}
 
         {/* Ratings Section */}
-        {(!isCard || hasRatings) && (
-          <Box sx={{ mt: isCard ? 1 : 2, mb: isCard ? 0 : 2 }}>
+        {hasRatings && (
+          <Box sx={{ mt: 1 }}>
             <RatingsSection
               ratings={college.ratings || {}}
               categoryRatings={college.category_rating_averages}
@@ -353,19 +365,19 @@ const CollegeCard = (props: CollegeCardProps) => {
         )}
 
         {/* Footer with reviews count / empty rating status and actions */}
-        <Box
-          component={variant === "hero" ? "div" : "footer"}
-          sx={{
-            mt: isCard ? "auto" : 0,
-            pt: isCard ? 1.25 : 3,
-            display: "flex",
-            justifyContent: variant === "hero" ? "flex-start" : "space-between",
-            alignItems: "center",
-            gap: 1,
-            flexWrap: "wrap",
-          }}
-        >
-          {isCard && (
+        {isCard && (
+          <Box
+            component="footer"
+            sx={{
+              mt: "auto",
+              pt: 1.25,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 1,
+              flexWrap: "wrap",
+            }}
+          >
             <Typography
               variant="caption"
               sx={{ color: "text.secondary", fontSize: "0.8125rem" }}
@@ -376,9 +388,7 @@ const CollegeCard = (props: CollegeCardProps) => {
                   ? "Rated"
                   : "No ratings yet"}
             </Typography>
-          )}
 
-          {isCard ? (
             <Box
               sx={{
                 position: "relative",
@@ -422,20 +432,8 @@ const CollegeCard = (props: CollegeCardProps) => {
                 />
               )}
             </Box>
-          ) : (
-            <>
-              <AddReviewButton schoolSlug={college.slug} />
-              <SaveButton college={college} />
-              {FEATURE_FLAGS.isCedarLinked && college.cedar_url && (
-                <BasicButton
-                  color="secondary"
-                  text="CeDaR"
-                  href={college.cedar_url}
-                />
-              )}
-            </>
-          )}
-        </Box>
+          </Box>
+        )}
       </CardContent>
     </Card>
   );

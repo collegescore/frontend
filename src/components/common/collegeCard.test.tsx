@@ -228,3 +228,17 @@ it("links each card to the review form for that college", async () => {
   );
   expect(await axeViolations(container)).toEqual([]);
 });
+
+it("puts the college page's buttons together, without a box for no ratings", async () => {
+  const { container } = render(
+    <CollegeCard
+      variant="hero"
+      college={{ ...richCollege, inst_url: "www.uw.edu", ratings: {} }}
+    />,
+  );
+  const site = screen.getByRole("link", { name: /^College website/ });
+  const review = screen.getByRole("link", { name: "Add Review" });
+  expect(review.parentElement).toBe(site.parentElement);
+  expect(container.textContent).not.toContain("No ratings yet");
+  expect(await axeViolations(container)).toEqual([]);
+});

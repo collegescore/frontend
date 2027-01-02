@@ -21,10 +21,16 @@ interface CampusLinksProps {
   college: College;
   /** Icons on cards, and buttons with words on the college's own page */
   variant: "icons" | "buttons";
+  /** More buttons for the same row */
+  children?: React.ReactNode;
 }
 
 /** Links to the college's website and its disability office's website. */
-export default function CampusLinks({ college, variant }: CampusLinksProps) {
+export default function CampusLinks({
+  college,
+  variant,
+  children,
+}: CampusLinksProps) {
   const info = college.accessibility_info;
   const links = [
     {
@@ -42,7 +48,7 @@ export default function CampusLinks({ college, variant }: CampusLinksProps) {
       note: "may be out of date",
     },
   ].filter((link) => link.href);
-  if (links.length === 0) return null;
+  if (links.length === 0 && !children) return null;
 
   if (variant === "icons") {
     return (
@@ -88,7 +94,14 @@ export default function CampusLinks({ college, variant }: CampusLinksProps) {
     !!info && oldContactFields(info, cedar).includes("dso_url");
   return (
     <Box sx={{ mt: 2 }}>
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 1,
+          "& .MuiButton-root": { px: 2, py: 0.75 },
+        }}
+      >
         {links.map(({ name, href, Icon, note }) => (
           <Button
             key={name}
@@ -111,6 +124,7 @@ export default function CampusLinks({ college, variant }: CampusLinksProps) {
             </Box>
           </Button>
         ))}
+        {children}
       </Box>
       {isOfficeOld && (
         <Typography
