@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { Box, Link, Typography } from "@mui/material";
 import BasicButton from "@/components/common/BasicButton";
 import TextLink from "@/components/common/TextLink";
+import ReportErrorLink from "@/components/college/ReportErrorLink";
 import { preferredScrollBehavior } from "@/lib/utils";
 import { useUserPreferences } from "@/lib/userPreferences";
 
@@ -59,8 +60,12 @@ const goTo = (id: string) => {
  */
 export default function PageSections({
   children,
+  collegeName,
+  collegeSlug,
 }: {
   children: React.ReactNode;
+  collegeName?: string;
+  collegeSlug?: string;
 }) {
   const content = useRef<HTMLDivElement>(null);
   const [sections, setSections] = useState<Section[]>([]);
@@ -155,6 +160,12 @@ export default function PageSections({
               <TextLink href="/account?tab=settings">
                 Customize sections
               </TextLink>
+            </Typography>
+            <Typography variant="body2" sx={{ mt: 0.75 }}>
+              <ReportErrorLink
+                collegeName={collegeName}
+                collegeSlug={collegeSlug}
+              />
             </Typography>
           </Box>
         </Box>

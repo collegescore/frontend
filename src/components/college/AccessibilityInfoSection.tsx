@@ -7,6 +7,7 @@
 
 import {
   Box,
+  Chip,
   Typography,
   Link,
   Paper,
@@ -14,6 +15,7 @@ import {
   AccordionSummary,
   AccordionDetails,
 } from "@mui/material";
+import TextLink from "@/components/common/TextLink";
 import { AccessibilityInfo, CedarSource } from "@/types/college";
 import {
   CedarSourceNote,
@@ -32,6 +34,8 @@ interface AccessibilityInfoSectionProps {
   cedarSource?: CedarSource;
   collegeUpdatedAt?: string;
   brandColor?: string;
+  collegeName?: string;
+  collegeSlug?: string;
   /** True when DisabilityCommunitySection already shows detailed DCC info */
   hasDccDetails?: boolean;
   /** True when DisabilityCommunitySection already shows detailed SDS Disability Studies info */
@@ -45,6 +49,8 @@ export default function AccessibilityInfoSection({
   cedarSource,
   collegeUpdatedAt,
   brandColor,
+  collegeName,
+  collegeSlug,
   hasDccDetails = false,
   hasSdsDetails = false,
   hasIdProgramDetails = false,
@@ -87,8 +93,26 @@ export default function AccessibilityInfoSection({
       : [];
 
   const hasContact = Boolean(info.dso_phone || info.dso_email || info.dso_url);
+  const ipeds = info.ipeds_ic;
+  const ipedsHighlights = [
+    ipeds?.offers_on_campus_housing && "On-campus housing",
+    ipeds?.exclusively_distance
+      ? "Exclusively online"
+      : ipeds?.offers_distance_programs
+        ? "Online degree programs"
+        : ipeds?.offers_distance_courses
+          ? "Online courses available"
+          : null,
+    ipeds?.offers_academic_counseling && "Academic & career counseling",
+    ipeds?.offers_remedial_services && "Remedial academic support",
+    ipeds?.offers_on_campus_daycare && "On-campus child care",
+  ].filter(Boolean) as string[];
+  const hasIpeds = Boolean(
+    ipeds?.disabled_undergrad_label || ipedsHighlights.length > 0,
+  );
   const hasVisibleContent =
     hasContact ||
+    hasIpeds ||
     programItems.length > 0 ||
     accommodationsList.length > 0 ||
     Boolean(info.campus_accessibility_notes) ||
@@ -105,14 +129,14 @@ export default function AccessibilityInfoSection({
     oldContacts.includes(field) ? "old-contact-warning" : undefined;
 
   return (
-    <Box component="section" sx={{ py: 4 }}>
+    <Box component="section" sx={{ py: 2.5 }}>
       <Typography
         variant="h4"
         component="h2"
         sx={{
           fontWeight: 700,
-          mb: 3,
-          fontSize: { xs: "1.75rem", md: "2.125rem" },
+          mb: 1.5,
+          fontSize: { xs: "1.5rem", md: "1.75rem" },
           color: "text.primary",
         }}
       >
@@ -120,33 +144,32 @@ export default function AccessibilityInfoSection({
       </Typography>
 
       {collegeUpdatedAt && (
-        <Typography sx={{ mb: 3, color: "text.primary" }}>
-          This information was provided by the college and{" "}
-          <strong>last updated in {formatMonth(collegeUpdatedAt)}</strong>.
+        <Typography variant="body2" sx={{ mb: 1.5, color: "text.secondary" }}>
+          Updated by the college in{" "}
+          <strong>{formatMonth(collegeUpdatedAt)}</strong>.
         </Typography>
       )}
-      {cedarSource && <CedarSourceNote info={info} source={cedarSource} />}
 
-      {/* Disability Services Office - Always visible */}
+      {/* Disability Services Office - Compact horizontal row */}
       {(info.dso_phone || info.dso_email || info.dso_url) && (
         <Paper
           elevation={0}
           sx={{
-            p: 3.5,
+            p: 2,
             mb: 2,
             bgcolor: `${accentColor}08`,
-            borderLeft: `5px solid ${accentColor}`,
+            borderLeft: `4px solid ${accentColor}`,
             borderRadius: 1,
           }}
         >
           <Typography
-            variant="h6"
+            variant="subtitle2"
             component="h3"
             sx={{
-              fontWeight: 600,
-              mb: 2.5,
+              fontWeight: 700,
+              mb: 1,
               color: "text.primary",
-              fontSize: "1rem",
+              fontSize: "0.95rem",
             }}
           >
             Contact Disability Services
@@ -158,137 +181,175 @@ export default function AccessibilityInfoSection({
               checkedAt={cedarSource.checked_at}
             />
           )}
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <Box
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              columnGap: 3,
+              rowGap: 1,
+            }}
+          >
             {info.dso_phone && (
-              <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
+              <Box
+                sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
+              >
                 <PhoneIcon
                   aria-hidden="true"
-                  sx={{
-                    color: accentColor,
-                    mt: 0.5,
-                    flexShrink: 0,
-                    fontSize: "1.25rem",
-                  }}
+                  sx={{ color: accentColor, fontSize: "1.1rem", flexShrink: 0 }}
                 />
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      color: "text.secondary",
-                      display: "block",
-                      fontWeight: 600,
-                      fontSize: "0.875rem",
-                      mb: 0.5,
-                      textTransform: "uppercase",
-                      letterSpacing: 0.3,
-                    }}
-                  >
-                    Phone
-                  </Typography>
-                  <Link
-                    href={`tel:${info.dso_phone}`}
-                    aria-describedby={warningFor("dso_phone")}
-                    sx={{
-                      textDecoration: "underline",
-                      fontWeight: 500,
-                      color: "primary.main",
-                      fontSize: "0.9375rem",
-                    }}
-                  >
-                    {info.dso_phone}
-                  </Link>
-                </Box>
+                <Link
+                  href={`tel:${info.dso_phone}`}
+                  aria-describedby={warningFor("dso_phone")}
+                  sx={{
+                    textDecoration: "underline",
+                    fontWeight: 500,
+                    color: "primary.main",
+                    fontSize: "0.9375rem",
+                  }}
+                >
+                  {info.dso_phone}
+                </Link>
               </Box>
             )}
             {info.dso_email && (
-              <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
+              <Box
+                sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
+              >
                 <EmailIcon
                   aria-hidden="true"
-                  sx={{
-                    color: accentColor,
-                    mt: 0.5,
-                    flexShrink: 0,
-                    fontSize: "1.25rem",
-                  }}
+                  sx={{ color: accentColor, fontSize: "1.1rem", flexShrink: 0 }}
                 />
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      color: "text.secondary",
-                      display: "block",
-                      fontWeight: 600,
-                      fontSize: "0.875rem",
-                      mb: 0.5,
-                      textTransform: "uppercase",
-                      letterSpacing: 0.3,
-                    }}
-                  >
-                    Email
-                  </Typography>
-                  <Link
-                    href={`mailto:${info.dso_email}`}
-                    aria-describedby={warningFor("dso_email")}
-                    sx={{
-                      textDecoration: "underline",
-                      fontWeight: 500,
-                      color: "primary.main",
-                      fontSize: "0.9375rem",
-                    }}
-                  >
-                    {info.dso_email}
-                  </Link>
-                </Box>
+                <Link
+                  href={`mailto:${info.dso_email}`}
+                  aria-describedby={warningFor("dso_email")}
+                  sx={{
+                    textDecoration: "underline",
+                    fontWeight: 500,
+                    color: "primary.main",
+                    fontSize: "0.9375rem",
+                  }}
+                >
+                  {info.dso_email}
+                </Link>
               </Box>
             )}
             {info.dso_url && (
-              <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
+              <Box
+                sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
+              >
                 <LinkIcon
                   aria-hidden="true"
-                  sx={{
-                    color: accentColor,
-                    mt: 0.5,
-                    flexShrink: 0,
-                    fontSize: "1.25rem",
-                  }}
+                  sx={{ color: accentColor, fontSize: "1.1rem", flexShrink: 0 }}
                 />
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      color: "text.secondary",
-                      display: "block",
-                      fontWeight: 600,
-                      fontSize: "0.875rem",
-                      mb: 0.5,
-                      textTransform: "uppercase",
-                      letterSpacing: 0.3,
-                    }}
-                  >
-                    Website
-                  </Typography>
-                  <Link
-                    href={info.dso_url}
-                    aria-describedby={warningFor("dso_url")}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    sx={{
-                      textDecoration: "underline",
-                      fontWeight: 500,
-                      color: "primary.main",
-                      fontSize: "0.9375rem",
-                    }}
-                  >
-                    Disability Services Office
-                    <Box component="span" className="sr-only">
-                      {" "}
-                      (opens in a new tab)
-                    </Box>
-                  </Link>
-                </Box>
+                <Link
+                  href={info.dso_url}
+                  aria-describedby={warningFor("dso_url")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  sx={{
+                    textDecoration: "underline",
+                    fontWeight: 500,
+                    color: "primary.main",
+                    fontSize: "0.9375rem",
+                  }}
+                >
+                  Disability Services Office
+                  <Box component="span" className="sr-only">
+                    {" "}
+                    (opens in a new tab)
+                  </Box>
+                </Link>
               </Box>
             )}
           </Box>
+          {cedarSource && (
+            <Box sx={{ mt: 1, "& p": { mb: 0, fontSize: "0.8125rem" } }}>
+              <CedarSourceNote
+                info={info}
+                source={cedarSource}
+                collegeName={collegeName}
+                collegeSlug={collegeSlug}
+              />
+            </Box>
+          )}
+        </Paper>
+      )}
+      {!hasContact && cedarSource && (
+        <CedarSourceNote
+          info={info}
+          source={cedarSource}
+          collegeName={collegeName}
+          collegeSlug={collegeSlug}
+        />
+      )}
+
+      {/* IPEDS Registered Disabled Undergraduates & Campus Support */}
+      {hasIpeds && (
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 2,
+            mb: 2,
+            borderRadius: 1,
+          }}
+        >
+          {ipeds?.disabled_undergrad_label && (
+            <Box sx={{ mb: ipedsHighlights.length > 0 ? 1.5 : 0.75 }}>
+              <Typography
+                variant="caption"
+                component="h3"
+                sx={{
+                  color: "text.secondary",
+                  fontWeight: 600,
+                  textTransform: "uppercase",
+                  letterSpacing: 0.3,
+                  display: "block",
+                  mb: 0.5,
+                }}
+              >
+                Registered Disabled Undergraduates
+              </Typography>
+              <Typography
+                variant="h5"
+                component="p"
+                sx={{ fontWeight: 700, color: "text.primary", mb: 0.5 }}
+              >
+                {ipeds.disabled_undergrad_label}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Students formally registered with Disability Services (actual
+                disabled enrollment is typically higher).
+              </Typography>
+            </Box>
+          )}
+          {ipedsHighlights.length > 0 && (
+            <Box
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 0.75,
+                mt: ipeds?.disabled_undergrad_label ? 1.5 : 0,
+                mb: 1,
+              }}
+            >
+              {ipedsHighlights.map((label) => (
+                <Chip
+                  key={label}
+                  label={label}
+                  size="small"
+                  variant="outlined"
+                />
+              ))}
+            </Box>
+          )}
+          <Typography variant="caption" color="text.secondary" display="block">
+            Source:{" "}
+            <TextLink href="https://nces.ed.gov/ipeds/use-the-data">
+              NCES IPEDS
+            </TextLink>
+            {ipeds?.year ? ` (${ipeds.year})` : ""}.
+          </Typography>
         </Paper>
       )}
 

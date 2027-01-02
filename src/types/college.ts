@@ -128,6 +128,20 @@ export interface CityOverview {
   sidewalk_maps?: SidewalkMapsInfo;
 }
 
+export interface IpedsIcInfo {
+  year?: number;
+  disabled_undergrad_indicator?: "3_or_less" | "more_than_3";
+  disabled_undergrad_pct?: number;
+  disabled_undergrad_label?: string;
+  offers_on_campus_housing?: boolean;
+  offers_distance_courses?: boolean;
+  offers_distance_programs?: boolean;
+  exclusively_distance?: boolean;
+  offers_remedial_services?: boolean;
+  offers_academic_counseling?: boolean;
+  offers_on_campus_daycare?: boolean;
+}
+
 export interface AccessibilityInfo {
   dso_phone?: string;
   dso_email?: string;
@@ -151,6 +165,7 @@ export interface AccessibilityInfo {
   campus_accessibility_notes?: string;
   counseling_services?: string;
   health_services?: string;
+  ipeds_ic?: IpedsIcInfo;
   city_overview?: CityOverview;
 }
 
@@ -205,6 +220,7 @@ export interface CollegeSources {
   terrain?: { checked_at: string; url?: string };
   walkability?: { checked_at: string; url?: string };
   sidewalk_maps?: { checked_at: string };
+  ipeds_ic?: { checked_at: string; url?: string };
   web_accessibility?: WebAccessibilitySource;
   trans_safety?: TransSafetySource;
 }

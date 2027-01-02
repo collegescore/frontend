@@ -34,6 +34,10 @@ export const SORT_OPTIONS = [
   { value: "safety_high_low", label: "Safety Rating (High to Low)" },
   { value: "inclusivity_high_low", label: "Inclusivity Rating (High to Low)" },
   { value: "most_reviewed", label: "Most Reviewed" },
+  {
+    value: "disabled_pct_high_low",
+    label: "Registered Disabled Students (% High to Low)",
+  },
   { value: "transit_high_low", label: "Transit Accessibility (High to Low)" },
   { value: "walkability_high_low", label: "Walkability (High to Low)" },
   { value: "flattest_campus", label: "Flattest Campus Terrain" },

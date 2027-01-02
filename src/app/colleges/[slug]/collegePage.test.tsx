@@ -49,6 +49,7 @@ const sampleCollege: College = {
     total_enrollment: 12000,
     school_type: "4-year",
     school_ownership: "Public",
+    degrees_awarded: ["Bachelor's", "Master's"],
   },
   accessibility_info: {
     dso_phone: "555-0100",
@@ -56,6 +57,14 @@ const sampleCollege: College = {
     has_disability_cultural_center: true,
     has_disability_studies_program: true,
     has_autism_program: true,
+    ipeds_ic: {
+      year: 2023,
+      disabled_undergrad_indicator: "more_than_3",
+      disabled_undergrad_pct: 11.4,
+      disabled_undergrad_label: "11.4%",
+      offers_on_campus_housing: true,
+      offers_distance_courses: true,
+    },
     city_overview: {
       transit_accessibility: { overall_score: 78 },
       diversity: { white_percentage: 50, asian_percentage: 25 },
@@ -126,6 +135,8 @@ it("omits Protecting Student Privacy, puts disability sections first, and avoids
   ).toHaveLength(1);
   expect(screen.queryByText("Disability Studies Program")).toBeNull();
   expect(screen.getByText("Autism Programs / Courses")).toBeTruthy();
+  expect(screen.getByText("11.4%")).toBeTruthy();
+  expect(screen.getByText("On-campus housing")).toBeTruthy();
 
   // Official Website is not duplicated in Campus Information
   expect(screen.queryByText("Official Website")).toBeNull();

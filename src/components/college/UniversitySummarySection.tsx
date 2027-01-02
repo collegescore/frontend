@@ -26,6 +26,8 @@ interface UniversitySummaryProps {
   summary?: UniversitySummary;
   checkedAt?: string;
   brandColor?: string;
+  /** True when total enrollment / type / ownership are already shown in the hero header */
+  hideKeyStats?: boolean;
 }
 
 // Shared styles
@@ -307,6 +309,7 @@ export default function UniversitySummarySection({
   summary,
   checkedAt,
   brandColor,
+  hideKeyStats = false,
 }: UniversitySummaryProps) {
   if (!summary) {
     return null;
@@ -351,7 +354,9 @@ export default function UniversitySummarySection({
       fontSize: "1rem",
     },
   ];
-  const visibleKeyStats = keyStats.filter((stat) => stat.value);
+  const visibleKeyStats = hideKeyStats
+    ? []
+    : keyStats.filter((stat) => stat.value);
 
   // Student demographics
   const demo = summary.student_demographics;
@@ -384,15 +389,24 @@ export default function UniversitySummarySection({
           .filter(Boolean)
       : [];
 
+  const hasDemographics = Boolean(demo && (hasEthnicity || meters.length > 0));
+  if (
+    visibleKeyStats.length === 0 &&
+    !hasDemographics &&
+    degreesList.length === 0
+  ) {
+    return null;
+  }
+
   return (
-    <Box component="section" sx={{ py: 4 }}>
+    <Box component="section" sx={{ py: 2.5 }}>
       <Typography
         variant="h4"
         component="h2"
         sx={{
           fontWeight: 700,
-          mb: 3,
-          fontSize: { xs: "1.75rem", md: "2.125rem" },
+          mb: 1.5,
+          fontSize: { xs: "1.5rem", md: "1.75rem" },
           color: "text.primary",
         }}
       >

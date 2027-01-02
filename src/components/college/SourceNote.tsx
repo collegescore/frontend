@@ -2,17 +2,7 @@ import { Box, Typography } from "@mui/material";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import TextLink from "@/components/common/TextLink";
 import { AccessibilityInfo, CedarSource } from "@/types/college";
-
-const LABELS: Record<string, string> = {
-  dso_phone: "disability office phone",
-  dso_email: "disability office email",
-  dso_url: "disability office website",
-  has_disability_studies_program: "disability studies program",
-  has_asl_program: "ASL program",
-  accommodations_provided: "accommodations",
-  campus_accessibility_notes: "campus accessibility",
-  counseling_services: "counseling services",
-};
+import ReportErrorLink from "./ReportErrorLink";
 
 /** "January 2019", or nothing if there is no usable date */
 export const formatMonth = (date?: string) => {
@@ -45,7 +35,7 @@ interface SourceNoteProps {
 
 /** Says where information came from, and how old it is. */
 export default function SourceNote({
-  what = "This information",
+  what,
   name,
   url,
   checkedAt,
@@ -53,10 +43,12 @@ export default function SourceNote({
 }: SourceNoteProps) {
   const date = formatMonth(checkedAt);
   if (!date) return null;
+  const displayName = name.replace(/^the\s+/i, "");
   return (
-    <Typography sx={{ mb: 3, color: "text.primary" }}>
-      {what} is from {url ? <TextLink href={url}>{name}</TextLink> : name} and
-      was <strong>last checked in {date}</strong>.{children}
+    <Typography variant="body2" sx={{ mb: 1.5, color: "text.secondary" }}>
+      {what ? `${what} · ` : ""}Source:{" "}
+      {url ? <TextLink href={url}>{displayName}</TextLink> : displayName} · Last
+      checked <strong>{date}</strong>.{children}
     </Typography>
   );
 }
@@ -110,37 +102,37 @@ export function OldContactWarning({
 const SHOWN_ELSEWHERE = new Set([
   "city_overview",
   "has_intellectual_disability_program",
+  "ipeds_ic",
 ]);
 
 interface CedarSourceNoteProps {
   info: AccessibilityInfo;
   source: CedarSource;
+  collegeName?: string;
+  collegeSlug?: string;
 }
 
-/** Names the details that are from CeDaR, if other details are shown too. */
-export function CedarSourceNote({ info, source }: CedarSourceNoteProps) {
+/** Shows the CeDaR source, last-checked date, and a link to report an error. */
+export function CedarSourceNote({
+  info,
+  source,
+  collegeName,
+  collegeSlug,
+}: CedarSourceNoteProps) {
   const shown = Object.entries(info)
     .filter(([key, value]) => !SHOWN_ELSEWHERE.has(key) && value)
     .map(([key]) => key);
   const fromCedar = shown.filter((key) => source.fields.includes(key));
   if (fromCedar.length === 0) return null;
 
-  const names = new Intl.ListFormat("en-US").format(
-    fromCedar.map((key) => LABELS[key] ?? key.replaceAll("_", " ")),
-  );
   return (
-    <SourceNote
-      what={
-        fromCedar.length === shown.length
-          ? "This information"
-          : `Some of this information (${names})`
-      }
-      name="CeDaR"
-      url={source.url}
-      checkedAt={source.checked_at}
-    >
+    <SourceNote name="CeDaR" url={source.url} checkedAt={source.checked_at}>
       {" "}
-      It may have changed, so please confirm it with the college.
+      <ReportErrorLink
+        collegeName={collegeName}
+        collegeSlug={collegeSlug}
+        section="Accessibility & Support"
+      />
     </SourceNote>
   );
 }

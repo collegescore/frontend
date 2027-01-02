@@ -17,7 +17,6 @@ import SaveButton from "./SaveButton";
 import { cardButton, WideOnly } from "./cardButton";
 import CampusLinks from "./CampusLinks";
 import StarBorderIcon from "@mui/icons-material/StarBorder";
-import { FEATURE_FLAGS } from "@/config/flag";
 import { useUserPreferences, type CardDetailKey } from "@/lib/userPreferences";
 import {
   getAccessibilityHighlights,
@@ -222,6 +221,64 @@ const CollegeCard = (props: CollegeCardProps) => {
                     {college.university_type}
                   </Typography>
                 )}
+                {(() => {
+                  const summary = college.university_summary;
+                  const heroStats = [
+                    summary?.total_enrollment
+                      ? {
+                          label: "Total Enrollment",
+                          value: summary.total_enrollment.toLocaleString(),
+                        }
+                      : null,
+                    summary?.undergrad_enrollment
+                      ? {
+                          label: "Undergraduates",
+                          value: summary.undergrad_enrollment.toLocaleString(),
+                        }
+                      : null,
+                    summary?.school_type
+                      ? { label: "School Type", value: summary.school_type }
+                      : null,
+                    summary?.school_ownership
+                      ? { label: "Ownership", value: summary.school_ownership }
+                      : null,
+                  ].filter(Boolean) as { label: string; value: string }[];
+                  if (heroStats.length === 0) return null;
+                  return (
+                    <Box
+                      component="ul"
+                      role="list"
+                      aria-label="Campus overview"
+                      sx={{
+                        listStyle: "none",
+                        p: 0,
+                        m: 0,
+                        mt: 1,
+                        display: "flex",
+                        flexWrap: "wrap",
+                        columnGap: 2.5,
+                        rowGap: 0.5,
+                      }}
+                    >
+                      {heroStats.map((stat) => (
+                        <Box
+                          component="li"
+                          role="listitem"
+                          key={stat.label}
+                          sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+                        >
+                          {stat.label}:{" "}
+                          <Box
+                            component="span"
+                            sx={{ fontWeight: 700, color: "text.primary" }}
+                          >
+                            {stat.value}
+                          </Box>
+                        </Box>
+                      ))}
+                    </Box>
+                  );
+                })()}
               </>
             )}
           </Box>
@@ -231,13 +288,6 @@ const CollegeCard = (props: CollegeCardProps) => {
           <CampusLinks college={college} variant="buttons">
             <AddReviewButton schoolSlug={college.slug} />
             <SaveButton college={college} />
-            {FEATURE_FLAGS.isCedarLinked && college.cedar_url && (
-              <BasicButton
-                color="secondary"
-                text="CeDaR"
-                href={college.cedar_url}
-              />
-            )}
           </CampusLinks>
         )}
 

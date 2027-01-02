@@ -189,7 +189,7 @@ export default function CollegeSlugPage({
               </Alert>
             )}
 
-          <PageSections>
+          <PageSections collegeName={college.name} collegeSlug={college.slug}>
             {/**1. Accessibility & Support (Disability-first!) */}
             {!isHidden("accessibility_support") && (
               <AccessibilityInfoSection
@@ -197,6 +197,8 @@ export default function CollegeSlugPage({
                 cedarSource={college.sources?.cedar}
                 collegeUpdatedAt={college.sources?.college?.checked_at}
                 brandColor={college.brand_color}
+                collegeName={college.name}
+                collegeSlug={college.slug}
                 hasDccDetails={
                   !isHidden("disability_community") &&
                   Boolean(college.sources?.dcc)
@@ -439,6 +441,7 @@ export default function CollegeSlugPage({
                 summary={college.university_summary}
                 checkedAt={college.sources?.scorecard?.checked_at}
                 brandColor={college.brand_color}
+                hideKeyStats
               />
             )}
 

@@ -109,14 +109,14 @@ export default function CityOverviewSection({
   };
 
   return (
-    <Box component="section" sx={{ py: 4 }}>
+    <Box component="section" sx={{ py: 2.5 }}>
       <Typography
         variant="h4"
         component="h2"
         sx={{
           fontWeight: 700,
-          mb: 3,
-          fontSize: { xs: "1.75rem", md: "2.125rem" },
+          mb: 1.5,
+          fontSize: { xs: "1.5rem", md: "1.75rem" },
           color: "text.primary",
         }}
       >
@@ -187,11 +187,12 @@ export default function CityOverviewSection({
           aria-labelledby="city-tab-transit"
           hidden={activeKey !== "transit"}
         >
-          {/* Scoring Scale Reference - shown once at top */}
+          {/* Scoring Scale Reference - compact inline key */}
           <Box
             sx={{
-              p: 2,
-              mb: 3,
+              px: 2,
+              py: 1.25,
+              mb: 2,
               backgroundColor: "#F5F5F5",
               borderRadius: 1,
               borderLeft: `4px solid ${accentColor}`,
@@ -199,7 +200,6 @@ export default function CityOverviewSection({
             role="region"
             aria-label="Scoring scale reference for transit metrics"
           >
-            {/* Real heading (fixes WAVE "Possible heading") */}
             <Typography
               variant="caption"
               component="h3"
@@ -208,26 +208,26 @@ export default function CityOverviewSection({
                 fontWeight: 600,
                 color: "text.secondary",
                 display: "block",
-                mb: 1.5,
+                mb: 0.75,
                 fontSize: "0.75rem",
                 textTransform: "uppercase",
                 letterSpacing: 0.5,
               }}
             >
-              <span aria-hidden="true">Scoring Scale (0-100)</span>
+              <span aria-hidden="true">Scoring Scale (0–100)</span>
               <Box component="span" sx={visuallyHidden}>
                 Scoring scale, 0 to 100
               </Box>
             </Typography>
 
-            {/* A real list, so screen readers say "list, 4 items" */}
             <Box
               component="ul"
               role="list"
               sx={{
                 display: "flex",
-                flexDirection: "column",
-                gap: 1,
+                flexWrap: "wrap",
+                columnGap: 2.5,
+                rowGap: 0.75,
                 m: 0,
                 p: 0,
                 listStyle: "none",
@@ -235,32 +235,28 @@ export default function CityOverviewSection({
             >
               {[
                 {
-                  range: "75-100",
+                  range: "75–100",
                   spoken: "75 to 100",
                   label: "Excellent",
                   color: "#1DB679",
-                  desc: "Exceeds expectations",
                 },
                 {
-                  range: "50-74",
+                  range: "50–74",
                   spoken: "50 to 74",
                   label: "Good",
                   color: "#457B9D",
-                  desc: "Meets most expectations",
                 },
                 {
-                  range: "25-49",
+                  range: "25–49",
                   spoken: "25 to 49",
                   label: "Fair",
                   color: "#F4A261",
-                  desc: "Below expectations",
                 },
                 {
-                  range: "0-24",
+                  range: "0–24",
                   spoken: "0 to 24",
                   label: "Needs Improvement",
                   color: "#E63946",
-                  desc: "Significant issues",
                 },
               ].map((item) => (
                 <Box
@@ -268,16 +264,16 @@ export default function CityOverviewSection({
                   role="listitem"
                   key={item.range}
                   sx={{
-                    display: "flex",
-                    gap: 1.5,
+                    display: "inline-flex",
+                    gap: 0.75,
                     alignItems: "center",
                     position: "relative",
                   }}
                 >
                   <Box
                     sx={{
-                      width: "12px",
-                      height: "12px",
+                      width: "10px",
+                      height: "10px",
                       borderRadius: "2px",
                       backgroundColor: item.color,
                       flexShrink: 0,
@@ -291,13 +287,11 @@ export default function CityOverviewSection({
                       fontSize: "0.8125rem",
                     }}
                   >
-                    {/* Screen readers read "75-100" as "75100", so they get
-                        "75 to 100" instead; the visible text is unchanged */}
                     <Box component="span" sx={visuallyHidden}>
-                      {`${item.spoken} means ${item.label}: ${item.desc.toLowerCase()}`}
+                      {`${item.spoken} means ${item.label}`}
                     </Box>
                     <span aria-hidden="true">
-                      <strong>{item.range}:</strong> {item.label} — {item.desc}
+                      <strong>{item.range}:</strong> {item.label}
                     </span>
                   </Typography>
                 </Box>
