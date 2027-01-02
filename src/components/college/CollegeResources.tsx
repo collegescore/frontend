@@ -459,6 +459,8 @@ export function TransSafetySection({
     >
       <Typography
         id="trans-safety-heading"
+        // The same name for every state, so that hiding it works for all colleges
+        data-section="State Transgender Safety & Policy"
         variant="h5"
         component="h2"
         sx={headingSx}
