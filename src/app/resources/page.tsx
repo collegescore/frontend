@@ -4,7 +4,7 @@ import TextLink from "@/components/common/TextLink";
 import { LegalSection, LegalText } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
-  title: "Resources - College Score",
+  title: "Resources - CollegeAlly",
   description:
     "Other sites that help disabled students find college programs, services, and financial aid.",
 };

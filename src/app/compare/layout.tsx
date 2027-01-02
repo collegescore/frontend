@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Compare Colleges - College Score",
+  title: "Compare Colleges - CollegeAlly",
   description:
     "Compare colleges side by side, including accessibility, disability support, and campus facts.",
 };

@@ -11,7 +11,7 @@ export default function AboutPage() {
       <Section id="hero">
         <Container>
           <Typography variant="h1" textAlign="center">
-            About College Score
+            About CollegeAlly
           </Typography>
         </Container>
       </Section>
@@ -28,7 +28,7 @@ export default function AboutPage() {
           through institutional promises rather than students&apos; lived
           experience.
         </Paragraph>
-        <Paragraph>College Score exists to change that.</Paragraph>
+        <Paragraph>CollegeAlly exists to change that.</Paragraph>
         <Paragraph>
           We are a student-powered platform where current and former disabled
           students share their experiences attending their college so that
@@ -36,7 +36,7 @@ export default function AboutPage() {
           decisions.
         </Paragraph>
         <Paragraph>
-          Students are not defined by a single identity. College Score is
+          Students are not defined by a single identity. CollegeAlly is
           intentionally intersectional, allowing students to share how
           overlapping identities–such as race, gender, sexuality, and
           socioeconomic background–shape their disability experiences.
@@ -68,7 +68,7 @@ export default function AboutPage() {
           ends.
         </Paragraph>
         <Paragraph sx={{ mb: 0 }}>
-          College Score centers disabled student experiences.{" "}
+          CollegeAlly centers disabled student experiences.{" "}
         </Paragraph>
         <Typography
           color="grayscale.main"
@@ -97,7 +97,7 @@ export default function AboutPage() {
 
       <AboutSection id="roots" heading="Our Roots">
         <Paragraph>
-          College Score began as a capstone project at the University of
+          CollegeAlly began as a capstone project at the University of
           Washington, shaped in collaboration with students and faculty with
           disabilities and accessibility advocates from the Center for Research
           and Education in Accessible Technology and Experiences (
@@ -111,7 +111,7 @@ export default function AboutPage() {
           those gaps.
         </Paragraph>
         <Paragraph>
-          Today, College Score is an open-source project. Want to contribute?{" "}
+          Today, CollegeAlly is an open-source project. Want to contribute?{" "}
           <TextLink href="https://github.com/collegescore/documentation">
             Join Us
           </TextLink>

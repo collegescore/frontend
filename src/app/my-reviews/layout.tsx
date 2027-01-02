@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "My Reviews - College Score",
+  title: "My Reviews - CollegeAlly",
   description:
-    "Manage sharing preferences or delete reviews you have submitted on College Score.",
+    "Manage sharing preferences or delete reviews you have submitted on CollegeAlly.",
 };
 
 export default function MyReviewsLayout({

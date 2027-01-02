@@ -96,7 +96,7 @@ const Header = () => {
           {/* The logo is the only link to the home page here */}
           <NextLink
             href="/"
-            aria-label="College Score home"
+            aria-label="CollegeAlly home"
             aria-current={pathname === "/" ? "page" : undefined}
             style={{ textDecoration: "none", color: "inherit" }}
           >
@@ -121,7 +121,7 @@ const Header = () => {
                 component="span"
                 sx={{ fontWeight: 700 }}
               >
-                College Score
+                CollegeAlly
               </Typography>
             </Box>
           </NextLink>

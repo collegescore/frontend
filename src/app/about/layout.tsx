@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About Us - College Score",
+  title: "About Us - CollegeAlly",
   description:
-    "Learn about College Score's mission to provide authentic student experiences about accessibility, disability support, and inclusion at colleges.",
+    "Learn about CollegeAlly's mission to provide authentic student experiences about accessibility, disability support, and inclusion at colleges.",
 };
 
 export default function AboutLayout({

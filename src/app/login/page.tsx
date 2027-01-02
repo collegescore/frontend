@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import LoginView from "@/components/auth/LoginView";
 
 export const metadata: Metadata = {
-  title: "Sign In - College Score",
-  description: "Sign in to College Score to review your college.",
+  title: "Sign In - CollegeAlly",
+  description: "Sign in to CollegeAlly to review your college.",
 };
 
 export default function LoginPage() {

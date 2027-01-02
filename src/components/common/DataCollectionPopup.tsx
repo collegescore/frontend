@@ -35,7 +35,7 @@ export default function DataCollectionPopup() {
       id="data-collection"
       open={open}
       onClose={handleClose}
-      title="College Score Needs Your Help!"
+      title="CollegeAlly Needs Your Help!"
     >
       <Stack spacing={3} alignItems="center" sx={{ textAlign: "center" }}>
         <Paragraph>

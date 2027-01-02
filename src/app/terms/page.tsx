@@ -9,9 +9,9 @@ import {
 import { SITE } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Terms of Use - College Score",
+  title: "Terms of Use - CollegeAlly",
   description:
-    "The rules for using College Score and writing reviews, and what you can expect from us.",
+    "The rules for using CollegeAlly and writing reviews, and what you can expect from us.",
 };
 
 const contact = (
@@ -22,16 +22,16 @@ export default function TermsPage() {
   return (
     <LegalPage title="Terms of Use">
       <LegalText>
-        These terms cover your use of College Score (
-        <TextLink href={SITE.url}>collegescore.org</TextLink>), a website where
+        These terms cover your use of CollegeAlly (
+        <TextLink href={SITE.url}>collegeally.org</TextLink>), a website where
         people review colleges on accessibility, safety, and inclusivity. It is
         an open-source project that began at the University of Washington. By
-        using College Score, you agree to these terms.
+        using CollegeAlly, you agree to these terms.
       </LegalText>
 
       <LegalSection id="account" heading="Your account">
         <LegalText>
-          Anyone can read College Score. You need an account to write a review,
+          Anyone can read CollegeAlly. You need an account to write a review,
           and you can create one with Google or with an email address and
           password. Please use your own email address, keep your password
           private, and tell us if you think someone else has used your account.
@@ -59,7 +59,7 @@ export default function TermsPage() {
       <LegalSection id="your-content" heading="What you write is yours">
         <LegalText>
           You keep ownership of your reviews. By submitting one, you allow
-          College Score to store it, show it on the site, include it in college
+          CollegeAlly to store it, show it on the site, include it in college
           averages, and use it in combined results for research. If you ask us
           to delete your account, we will delete your reviews too. Our{" "}
           <TextLink href="/privacy">privacy policy</TextLink> explains what
@@ -69,7 +69,7 @@ export default function TermsPage() {
 
       <LegalSection id="fair-use" heading="Using the site fairly">
         <LegalText>
-          Please do not try to break into College Score, overload it, get around
+          Please do not try to break into CollegeAlly, overload it, get around
           its security, or work out who wrote a review.
         </LegalText>
       </LegalSection>
@@ -84,15 +84,14 @@ export default function TermsPage() {
           professional advice.
         </LegalText>
         <LegalText>
-          We work to keep College Score accurate and available, but we provide
-          it as it is and cannot promise that it will always be correct or
-          online.
+          We work to keep CollegeAlly accurate and available, but we provide it
+          as it is and cannot promise that it will always be correct or online.
         </LegalText>
       </LegalSection>
 
       <LegalSection id="ending" heading="Ending your use">
         <LegalText>
-          You can stop using College Score at any time, and can delete your
+          You can stop using CollegeAlly at any time, and can delete your
           account by emailing {contact}. We may close accounts that break these
           terms.
         </LegalText>

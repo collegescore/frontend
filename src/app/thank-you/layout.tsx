@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Thank You - College Score",
+  title: "Thank You - CollegeAlly",
   description:
     "Your insights help current and prospective students to stay informed and make the right decisions for their unique identity",
 };

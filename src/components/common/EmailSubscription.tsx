@@ -65,7 +65,7 @@ export default function EmailSubscription({
         onSubmit={handleEmailSubmit}
         buttonText="Keep Me Updated"
         buttonColor={buttonColor}
-        captionText="By providing your email, you consent to receive periodic updates from College Score about the project and opportunities to contribute."
+        captionText="By providing your email, you consent to receive periodic updates from CollegeAlly about the project and opportunities to contribute."
         loading={submitted}
       />
       {submitted && (

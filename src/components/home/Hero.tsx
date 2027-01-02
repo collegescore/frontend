@@ -30,7 +30,7 @@ const HeroSection = () => {
         </Typography>
         <Subtitle>
           20% of College Students are disabled, but 100% of schools fail to
-          disclose up-to-date accessibility data. College Score is working to
+          disclose up-to-date accessibility data. CollegeAlly is working to
           change that.
         </Subtitle>
         <SiteSearch width="80%" />
