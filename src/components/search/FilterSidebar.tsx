@@ -173,31 +173,9 @@ export default function FilterSidebar({
         }}
       >
         <Typography variant="body2" sx={{ mb: 2 }}>
-          Results update as you choose.
+          Results update as you choose. We don&rsquo;t have every detail for
+          every college, so filters can leave out some that match.
         </Typography>
-        {wanted.length > 0 && (
-          <FormControlLabel
-            sx={{ alignItems: "flex-start" }}
-            control={
-              <Checkbox
-                checked={wanted.every((key) => pendingFilters[key])}
-                onChange={(e) =>
-                  apply(
-                    {
-                      ...latest.current,
-                      ...Object.fromEntries(
-                        wanted.map((key) => [key, e.target.checked]),
-                      ),
-                    },
-                    APPLY_DELAY,
-                  )
-                }
-                sx={{ mt: -0.5 }}
-              />
-            }
-            label={`Only show schools with everything I’m looking for (${wanted.length})`}
-          />
-        )}
         <Typography variant="body2" sx={{ mb: 2.5 }}>
           <TextLink href="/settings">
             {wanted.length > 0 ? "Change" : "Choose"} what I&rsquo;m looking for
@@ -215,6 +193,9 @@ export default function FilterSidebar({
             value={pendingFilters.sort_by}
             onChange={(e) => handleChange("sort_by", e.target.value)}
           >
+            {wanted.length > 0 && (
+              <option value="looking_for">What I’m looking for first</option>
+            )}
             <option value="a11y_high_low">Accessibility High to Low</option>
             <option value="alphabetical">Name: A to Z</option>
           </Select>
@@ -602,7 +583,16 @@ export default function FilterSidebar({
             text="Reset Filters"
             color="grayscale"
             variant="outlined"
-            onClick={() => apply(DEFAULT_FILTERS, 0)}
+            onClick={() =>
+              apply(
+                {
+                  ...DEFAULT_FILTERS,
+                  sort_by:
+                    wanted.length > 0 ? "looking_for" : DEFAULT_FILTERS.sort_by,
+                },
+                0,
+              )
+            }
             fullWidth
           />
         </Stack>

@@ -34,6 +34,7 @@ import { SearchFilters } from "@/types/search_filters";
 import ScreenReaderAnnouncement from "@/components/common/ScreenReaderAnnouncement";
 import { filterColleges, getFilteredCollegesCount } from "@/lib/api";
 import { useColleges } from "@/lib/useColleges";
+import { useViewChoices } from "@/lib/viewChoices";
 import { RESULTS_HEADING_ID } from "@/lib/useCollegeSearch";
 
 const PAGE_SIZE = 12;
@@ -64,7 +65,11 @@ function SearchContent() {
 
   // Parse URL params into a stable object, so that Compare clicks don't load the results again
   const q = searchParams?.get("q")?.trim() || "";
-  const sort_by = searchParams?.get("sort_by") || "a11y_high_low";
+  const { lookingFor } = useViewChoices();
+  // Someone else's link can ask for this order when this person has no choices
+  const defaultSort = lookingFor.length > 0 ? "looking_for" : "a11y_high_low";
+  const askedSort = searchParams?.get("sort_by") || defaultSort;
+  const sort_by = askedSort === "looking_for" ? defaultSort : askedSort;
   const state = searchParams?.get("state") || "";
   const has_detailed_info = searchParams?.get("has_detailed_info") === "true";
   const school_type = searchParams?.get("school_type") || "";
@@ -158,7 +163,13 @@ function SearchContent() {
     setAnnouncement("");
     try {
       const [data, count] = await Promise.all([
-        filterColleges({ ...currentFilters, q, page, limit: PAGE_SIZE }),
+        filterColleges({
+          ...currentFilters,
+          looking_for: sort_by === "looking_for" ? lookingFor.join(",") : "",
+          q,
+          page,
+          limit: PAGE_SIZE,
+        }),
         getFilteredCollegesCount({ ...currentFilters, q }),
       ]);
       // Someone may have moved on to another page or filter by now
@@ -180,7 +191,7 @@ function SearchContent() {
     } finally {
       if (request === latestRequest.current) setLoading(false);
     }
-  }, [currentFilters, q, page]);
+  }, [currentFilters, sort_by, lookingFor, q, page]);
 
   useEffect(() => {
     if (!FEATURE_FLAGS.isSearchEnabled) return;
@@ -310,6 +321,12 @@ function SearchContent() {
                 ? "Colleges could not be loaded"
                 : `${describeCount(total)}${q ? ` for “${q}”` : ""}`}
           </Typography>
+          {sort_by === "looking_for" && total > 0 && !loading && !error && (
+            <Typography sx={{ mb: 2 }}>
+              Colleges we know have what you&rsquo;re looking for are first.
+              Others may have it too.
+            </Typography>
+          )}
           {q && (
             <BasicButton
               text="Clear search"

@@ -66,31 +66,25 @@ it("changes what the cards show, and clears the choices", async () => {
   expect(document.activeElement?.textContent).toBe("Settings");
 });
 
-it("filters by everything someone is looking for in one step", () => {
-  vi.useFakeTimers();
-  const onApply = vi.fn();
+it("offers to sort by what someone is looking for, and filters nothing", () => {
   render(
     <>
       <SettingsView />
       <FilterSidebar
         currentFilters={{ state: "WA" } as SearchFilters}
-        onApply={onApply}
+        onApply={() => {}}
         resultCount={1}
         onShowResults={() => {}}
       />
     </>,
   );
-  expect(screen.queryByRole("checkbox", { name: /everything/ })).toBeNull();
+  const sort = () =>
+    screen.queryByRole("option", { name: "What I’m looking for first" });
+  expect(sort()).toBeNull();
   check("Autism program");
-  check("Learning disability and ADHD program");
-  fireEvent.click(
-    screen.getByRole("checkbox", { name: /everything I’m looking for \(2\)/ }),
-  );
-  vi.runAllTimers();
-  vi.useRealTimers();
-  expect(onApply).toHaveBeenCalledExactlyOnceWith({
-    state: "WA",
-    has_autism_program: true,
-    has_ld_adhd_program: true,
+  expect(sort()).toBeTruthy();
+  const filter = screen.getByRole("checkbox", {
+    name: "Autism programs / courses",
   });
+  expect((filter as HTMLInputElement).checked).toBe(false);
 });

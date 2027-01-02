@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { axeViolations } from "@/test/axe";
+import { saveViewChoices } from "@/lib/viewChoices";
 import SearchPage from "./page";
 
 const { router, address } = vi.hoisted(() => ({
@@ -225,4 +226,22 @@ it("shows the matches for a search, keeps it with filters, and clears it", async
     scroll: false,
   });
   expect(document.activeElement?.tagName).toBe("H2");
+});
+
+it("puts what someone is looking for first, without filtering by it", async () => {
+  address.query = "sort_by=looking_for";
+  saveViewChoices({ lookingFor: ["has_asl_program", "has_braille_courses"] });
+  render(<SearchPage />);
+  await screen.findByText("College 1");
+  expect(screen.getByText(/Others may have it too/)).toBeTruthy();
+  const asked = new URL(
+    fetchMock.mock.calls.find(([url]) => !url.includes("count"))![0],
+  ).searchParams;
+  expect(asked.get("sort_by")).toBe("looking_for");
+  expect(asked.get("looking_for")).toBe("has_asl_program,has_braille_courses");
+  expect(asked.get("has_asl_program")).toBeNull();
+  saveViewChoices({ lookingFor: [] });
+  // The same link works for someone with no choices
+  expect((await screen.findAllByText("College 1")).length).toBe(1);
+  expect(fetchMock.mock.lastCall![0]).toContain("sort_by=a11y_high_low");
 });

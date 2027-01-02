@@ -116,9 +116,8 @@ export default function SettingsView() {
           saveViewChoices({ lookingFor: withName(lookingFor, key, isIn) })
         }
       >
-        Search results show these first when a college has them. You can also
-        filter by them in one step. If a college doesn&rsquo;t show one, we may
-        just not know about it.
+        Colleges that we know have these come first in search results. No
+        college is left out, because we may just not know what it has.
       </ChoiceGroup>
 
       <ChoiceGroup
