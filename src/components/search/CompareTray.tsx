@@ -52,8 +52,8 @@ export function CompareBox({ picks, onRemove }: CompareTrayProps) {
       </Typography>
       {picks.length === 0 ? (
         <Typography>
-          Choose &ldquo;+ Compare&rdquo; on up to {MAX_COMPARE} colleges to see
-          them side by side.
+          Choose &ldquo;+&rdquo; (compare) on up to {MAX_COMPARE} colleges to
+          see them side by side.
         </Typography>
       ) : (
         <>

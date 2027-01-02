@@ -7,7 +7,6 @@ import BasicButton from "@/components/common/BasicButton";
 import TextLink from "@/components/common/TextLink";
 import ReportErrorLink from "@/components/college/ReportErrorLink";
 import { preferredScrollBehavior } from "@/lib/utils";
-import { useUserPreferences } from "@/lib/userPreferences";
 
 interface Section {
   id: string;
@@ -55,8 +54,8 @@ const goTo = (id: string) => {
 
 /**
  * Lists the sections on a college page beside it on wide screens (and in a
- * toggleable menu on narrow screens), with a quick link to Account Settings
- * to customize visible sections.
+ * toggleable menu on narrow screens), with quick links to customize sections
+ * and report an error.
  */
 export default function PageSections({
   children,
@@ -70,7 +69,6 @@ export default function PageSections({
   const content = useRef<HTMLDivElement>(null);
   const [sections, setSections] = useState<Section[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const { preferences } = useUserPreferences();
 
   useLayoutEffect(() => {
     const element = content.current;
@@ -82,17 +80,16 @@ export default function PageSections({
       );
     };
     update();
+    // Some sections come later, such as reviews
     const observer = new MutationObserver(update);
     observer.observe(element, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [preferences.hiddenSections]);
+  }, []);
 
   return (
     <Box sx={{ display: { lg: "flex" }, gap: 5, alignItems: "flex-start" }}>
       {sections.length > 0 && (
         <Box
-          component="nav"
-          aria-labelledby="page-sections-heading"
           sx={{
             mt: { xs: 3, lg: 4 },
             p: 2,
@@ -106,33 +103,34 @@ export default function PageSections({
             overflowY: { lg: "auto" },
           }}
         >
-          <Typography
-            id="page-sections-heading"
-            component="h2"
-            sx={{ fontWeight: 700, mb: 1 }}
-          >
-            On this page
-          </Typography>
-          <BasicButton
-            text={isOpen ? "Hide list" : "Show list"}
-            variant="outlined"
-            aria-expanded={isOpen}
-            aria-controls="page-sections-list"
-            onClick={() => setIsOpen(!isOpen)}
-            fullWidth
-            sx={{ display: { lg: "none" } }}
-          />
-          <Box
-            id="page-sections-list"
-            sx={{
-              display: { xs: isOpen ? "block" : "none", lg: "block" },
-              mt: { xs: 1, lg: 0 },
-            }}
-          >
+          <Box component="nav" aria-labelledby="page-sections-heading">
+            <Typography
+              id="page-sections-heading"
+              component="h2"
+              sx={{ fontWeight: 700, mb: 1 }}
+            >
+              On this page
+            </Typography>
+            <BasicButton
+              text={isOpen ? "Hide sections" : "Show sections"}
+              variant="outlined"
+              aria-expanded={isOpen}
+              aria-controls="page-sections-list"
+              onClick={() => setIsOpen(!isOpen)}
+              fullWidth
+              sx={{ display: { lg: "none" } }}
+            />
             <Box
               component="ul"
               role="list"
-              sx={{ listStyle: "none", m: 0, p: 0 }}
+              id="page-sections-list"
+              sx={{
+                display: { xs: isOpen ? "block" : "none", lg: "block" },
+                listStyle: "none",
+                m: 0,
+                mt: { xs: 1, lg: 0 },
+                p: 0,
+              }}
             >
               {sections.map(({ id, label, isSub }) => (
                 <Box component="li" key={id} sx={{ pl: isSub ? 2 : 0 }}>
@@ -140,6 +138,7 @@ export default function PageSections({
                     href={`#${id}`}
                     onClick={(event) => {
                       event.preventDefault();
+                      // Close first, so that the page doesn't move after the jump
                       flushSync(() => setIsOpen(false));
                       goTo(id);
                     }}
@@ -156,7 +155,17 @@ export default function PageSections({
                 </Box>
               ))}
             </Box>
-            <Typography variant="body2" sx={{ mt: 1.5 }}>
+          </Box>
+          <Box
+            sx={{
+              display: { xs: isOpen ? "block" : "none", lg: "block" },
+              mt: 1.5,
+              pt: 1.5,
+              borderTop: "1px solid",
+              borderColor: "divider",
+            }}
+          >
+            <Typography variant="body2">
               <TextLink href="/account?tab=settings">
                 Customize sections
               </TextLink>

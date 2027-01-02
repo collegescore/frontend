@@ -27,11 +27,11 @@ import {
   WebAccessibilitySection,
 } from "@/components/college/CollegeResources";
 import IdentitySummarySection from "@/components/college/IdentitySummarySection";
+import PageSections from "@/components/college/PageSections";
 import UniversitySummarySection from "@/components/college/UniversitySummarySection";
 import CityOverviewSection, {
   type CityTabKey,
 } from "@/components/college/CityOverviewSection";
-import PageSections from "@/components/college/PageSections";
 import { FEATURE_FLAGS } from "@/config/flag";
 import NotFound from "@/app/not-found";
 import { getCollegeReviews, getCollege } from "@/lib/api";
@@ -287,6 +287,7 @@ export default function CollegeSlugPage({
                       >
                         <Typography
                           id="reviews-header"
+                          data-section="Reviews"
                           tabIndex={-1}
                           variant="h4"
                           component="h2"

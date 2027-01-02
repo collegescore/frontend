@@ -13,6 +13,7 @@ import type { SavedCollege } from "@/types/college";
 
 interface SaveButtonProps {
   college: SavedCollege;
+  /** Small is only a heart, for cards */
   size?: "small" | "medium";
 }
 
