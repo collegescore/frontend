@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getCollege } from "@/lib/api";
+import { getCollegeMeta } from "@/lib/api";
 
 export async function generateMetadata({
   params,
@@ -11,7 +11,7 @@ export async function generateMetadata({
   const slug = resolvedParams.slug;
 
   try {
-    const college = await getCollege(slug);
+    const college = await getCollegeMeta(slug);
 
     if (!college) {
       console.error(`College not found for slug: ${slug}`);
