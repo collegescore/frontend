@@ -436,10 +436,11 @@ export default function CollegeSlugPage({
               />
             )}
 
-            {/**5. General Campus Overview (College Scorecard) */}
+            {/**5. General Campus Overview (College Scorecard & IPEDS offerings) */}
             {!isHidden("campus_info") && (
               <UniversitySummarySection
                 summary={college.university_summary}
+                ipedsIc={college.accessibility_info?.ipeds_ic}
                 checkedAt={college.sources?.scorecard?.checked_at}
                 brandColor={college.brand_color}
                 hideKeyStats

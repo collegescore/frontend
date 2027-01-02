@@ -1,8 +1,9 @@
 /**
  * AccessibilityInfoSection
  *
- * Displays accessibility information from CeDaR database with collapsible sections.
- * Design: WCAG AAA compliant, condensed with expandable sections for better scrollability.
+ * Displays accessibility information from CeDaR and NCES IPEDS in a compact,
+ * chip-based layout with clear source & date attribution and latest-data-wins
+ * deduplication.
  */
 
 import {
@@ -26,8 +27,15 @@ import {
 import PhoneIcon from "@mui/icons-material/Phone";
 import EmailIcon from "@mui/icons-material/Email";
 import LinkIcon from "@mui/icons-material/Link";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+
+const CHIP_SX = {
+  height: "auto",
+  "& .MuiChip-label": {
+    whiteSpace: "normal",
+    py: 0.5,
+  },
+} as const;
 
 interface AccessibilityInfoSectionProps {
   info?: AccessibilityInfo;
@@ -42,6 +50,53 @@ interface AccessibilityInfoSectionProps {
   hasSdsDetails?: boolean;
   /** True when IdProgramSection already shows detailed ID program info */
   hasIdProgramDetails?: boolean;
+}
+
+function AccordionSourceCaption({
+  cedarSource,
+  collegeUpdatedAt,
+}: {
+  cedarSource?: CedarSource;
+  collegeUpdatedAt?: string;
+}) {
+  const collegeTime = collegeUpdatedAt ? Date.parse(collegeUpdatedAt) : 0;
+  const cedarTime = cedarSource?.checked_at
+    ? Date.parse(cedarSource.checked_at)
+    : 0;
+
+  if (collegeUpdatedAt && collegeTime >= cedarTime) {
+    return (
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        display="block"
+        sx={{ mt: 1.5 }}
+      >
+        Source: College update ({formatMonth(collegeUpdatedAt)}).
+      </Typography>
+    );
+  }
+
+  if (cedarSource) {
+    return (
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        display="block"
+        sx={{ mt: 1.5 }}
+      >
+        Source:{" "}
+        {cedarSource.url ? (
+          <TextLink href={cedarSource.url}>CeDaR</TextLink>
+        ) : (
+          "CeDaR"
+        )}{" "}
+        (last checked {formatMonth(cedarSource.checked_at)}).
+      </Typography>
+    );
+  }
+
+  return null;
 }
 
 export default function AccessibilityInfoSection({
@@ -59,39 +114,6 @@ export default function AccessibilityInfoSection({
     return null;
   }
 
-  const programItems = [
-    info.has_disability_cultural_center &&
-      !hasDccDetails &&
-      "Disability Cultural Center",
-    info.has_deaf_culture_center && "Deaf Culture Center",
-    info.has_disability_studies_program &&
-      !hasSdsDetails &&
-      "Disability Studies Program",
-    info.has_asl_program && "American Sign Language (ASL) Program",
-    info.has_deaf_studies_program && "Deaf Studies Courses / Program",
-    info.has_braille_courses && "Braille Courses",
-    info.has_autism_program && "Autism Programs / Courses",
-    info.has_deaf_hoh_program && "Deaf / Hard of Hearing Programs",
-    info.has_intellectual_disability_program &&
-      !hasIdProgramDetails &&
-      "Intellectual Disability Programs",
-    info.has_ld_adhd_program && "Learning Disability / ADHD Programs",
-    info.has_disability_coaching && "Disability Coaching Services",
-    info.has_disability_tutoring && "Disability-Specific Tutoring",
-    info.has_disability_testing && "Diagnostic / Documentation Testing",
-  ].filter(Boolean) as string[];
-
-  const accommodationsList: string[] = Array.isArray(
-    info.accommodations_provided,
-  )
-    ? info.accommodations_provided.map((a) => String(a).trim()).filter(Boolean)
-    : typeof info.accommodations_provided === "string"
-      ? (info.accommodations_provided as string)
-          .split(",")
-          .map((a) => a.trim())
-          .filter(Boolean)
-      : [];
-
   const specializedProgramsList: string[] = Array.isArray(
     info.specialized_programs,
   )
@@ -104,6 +126,47 @@ export default function AccessibilityInfoSection({
     ? info.disability_services.map((s) => String(s).trim()).filter(Boolean)
     : [];
 
+  const detailText = [...specializedProgramsList, ...disabilityServicesList]
+    .join(" ")
+    .toLowerCase();
+
+  // Only add boolean summary labels when not already covered by a detailed CeDaR item
+  const programItems = [
+    info.has_disability_cultural_center &&
+      !hasDccDetails &&
+      "Disability Cultural Center",
+    info.has_deaf_culture_center && "Deaf Culture Center",
+    info.has_disability_studies_program &&
+      !hasSdsDetails &&
+      "Disability Studies Program",
+    info.has_asl_program && "American Sign Language (ASL) Program",
+    info.has_deaf_studies_program && "Deaf Studies Courses / Program",
+    info.has_braille_courses && "Braille Courses",
+    info.has_autism_program &&
+      !detailText.includes("autism") &&
+      "Autism Programs / Courses",
+    info.has_deaf_hoh_program &&
+      !detailText.includes("deaf") &&
+      "Deaf / Hard of Hearing Programs",
+    info.has_intellectual_disability_program &&
+      !hasIdProgramDetails &&
+      !detailText.includes("intellectual disabilit") &&
+      "Intellectual Disability Programs",
+    info.has_ld_adhd_program &&
+      !detailText.includes("learning disabilit") &&
+      !detailText.includes("adhd") &&
+      "Learning Disability / ADHD Programs",
+    info.has_disability_coaching &&
+      !detailText.includes("coaching") &&
+      "Disability Coaching Services",
+    info.has_disability_tutoring &&
+      !detailText.includes("tutoring") &&
+      "Disability-Specific Tutoring",
+    info.has_disability_testing &&
+      !detailText.includes("testing to provide documentation") &&
+      "Diagnostic / Documentation Testing",
+  ].filter(Boolean) as string[];
+
   const combinedProgramsAndServices = Array.from(
     new Set([
       ...programItems,
@@ -112,31 +175,35 @@ export default function AccessibilityInfoSection({
     ]),
   );
 
+  const accommodationsList: string[] = Array.isArray(
+    info.accommodations_provided,
+  )
+    ? info.accommodations_provided.map((a) => String(a).trim()).filter(Boolean)
+    : typeof info.accommodations_provided === "string"
+      ? (info.accommodations_provided as string)
+          .split(",")
+          .map((a) => a.trim())
+          .filter(Boolean)
+      : [];
+
+  const counselingItems: string[] = info.counseling_services
+    ? info.counseling_services
+        .split(";")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
+
   const hasContact = Boolean(info.dso_phone || info.dso_email || info.dso_url);
   const ipeds = info.ipeds_ic;
-  const ipedsHighlights = [
-    ipeds?.offers_on_campus_housing && "On-campus housing",
-    ipeds?.exclusively_distance
-      ? "Exclusively online"
-      : ipeds?.offers_distance_programs
-        ? "Online degree programs"
-        : ipeds?.offers_distance_courses
-          ? "Online courses available"
-          : null,
-    ipeds?.offers_academic_counseling && "Academic & career counseling",
-    ipeds?.offers_remedial_services && "Remedial academic support",
-    ipeds?.offers_on_campus_daycare && "On-campus child care",
-  ].filter(Boolean) as string[];
-  const hasIpeds = Boolean(
-    ipeds?.disabled_undergrad_label || ipedsHighlights.length > 0,
-  );
+  const hasDisabledEnrollment = Boolean(ipeds?.disabled_undergrad_label);
   const hasVisibleContent =
     hasContact ||
-    hasIpeds ||
+    hasDisabledEnrollment ||
     combinedProgramsAndServices.length > 0 ||
     accommodationsList.length > 0 ||
     Boolean(info.campus_accessibility_notes) ||
-    Boolean(info.counseling_services || info.health_services);
+    counselingItems.length > 0 ||
+    Boolean(info.health_services);
 
   if (!hasVisibleContent) {
     return null;
@@ -304,65 +371,45 @@ export default function AccessibilityInfoSection({
         />
       )}
 
-      {/* IPEDS Registered Disabled Undergraduates & Campus Support */}
-      {hasIpeds && (
+      {/* IPEDS Registered Disabled Undergraduates - Compact */}
+      {hasDisabledEnrollment && (
         <Paper
           variant="outlined"
           sx={{
-            p: 2,
+            p: 1.75,
             mb: 2,
             borderRadius: 1,
           }}
         >
-          {ipeds?.disabled_undergrad_label && (
-            <Box sx={{ mb: ipedsHighlights.length > 0 ? 1.5 : 0.75 }}>
-              <Typography
-                variant="caption"
-                component="h3"
-                sx={{
-                  color: "text.secondary",
-                  fontWeight: 600,
-                  textTransform: "uppercase",
-                  letterSpacing: 0.3,
-                  display: "block",
-                  mb: 0.5,
-                }}
-              >
-                Registered Disabled Undergraduates
-              </Typography>
-              <Typography
-                variant="h5"
-                component="p"
-                sx={{ fontWeight: 700, color: "text.primary", mb: 0.5 }}
-              >
-                {ipeds.disabled_undergrad_label}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Students formally registered with Disability Services (actual
-                disabled enrollment is typically higher).
-              </Typography>
-            </Box>
-          )}
-          {ipedsHighlights.length > 0 && (
-            <Box
-              sx={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: 0.75,
-                mt: ipeds?.disabled_undergrad_label ? 1.5 : 0,
-                mb: 1,
-              }}
+          <Box
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "baseline",
+              columnGap: 1,
+              rowGap: 0.25,
+              mb: 0.5,
+            }}
+          >
+            <Typography
+              variant="subtitle2"
+              component="h3"
+              sx={{ fontWeight: 700, color: "text.primary" }}
             >
-              {ipedsHighlights.map((label) => (
-                <Chip
-                  key={label}
-                  label={label}
-                  size="small"
-                  variant="outlined"
-                />
-              ))}
-            </Box>
-          )}
+              Registered Disabled Undergraduates:
+            </Typography>
+            <Typography
+              variant="subtitle1"
+              component="span"
+              sx={{ fontWeight: 700, color: "text.primary" }}
+            >
+              {ipeds?.disabled_undergrad_label}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              (formally registered with Disability Services; actual disabled
+              enrollment is typically higher)
+            </Typography>
+          </Box>
           <Typography variant="caption" color="text.secondary" display="block">
             Source:{" "}
             <TextLink href="https://nces.ed.gov/ipeds/use-the-data">
@@ -376,7 +423,7 @@ export default function AccessibilityInfoSection({
       {/* Note when detailed CeDaR accommodations/services haven't been reported */}
       {combinedProgramsAndServices.length === 0 &&
         accommodationsList.length === 0 &&
-        !info.counseling_services &&
+        counselingItems.length === 0 &&
         !info.campus_accessibility_notes && (
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             Detailed accommodations and disability support services have not
@@ -411,53 +458,35 @@ export default function AccessibilityInfoSection({
             sx={{
               backgroundColor: "#F8F9FA",
               "&:hover": { backgroundColor: "#F0F1F3" },
-              py: 1.5,
+              py: 1,
             }}
           >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 4,
-                  height: 4,
-                  borderRadius: "50%",
-                  bgcolor: "#2E7D32",
-                }}
-              />
-              <Typography
-                sx={{
-                  fontWeight: 600,
-                  color: "text.primary",
-                  fontSize: "0.95rem",
-                }}
-              >
-                Accessibility Programs &amp; Services
-              </Typography>
-            </Box>
+            <Typography
+              sx={{
+                fontWeight: 600,
+                color: "text.primary",
+                fontSize: "0.95rem",
+              }}
+            >
+              Accessibility Programs &amp; Services
+            </Typography>
           </AccordionSummary>
-          <AccordionDetails sx={{ pt: 2.5, pb: 2.5 }}>
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+          <AccordionDetails sx={{ pt: 1.75, pb: 1.75 }}>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
               {combinedProgramsAndServices.map((label) => (
-                <Box
+                <Chip
                   key={label}
-                  sx={{ display: "flex", alignItems: "center", gap: 2 }}
-                >
-                  <CheckCircleIcon
-                    aria-hidden="true"
-                    sx={{
-                      color: "#2E7D32",
-                      flexShrink: 0,
-                      fontSize: "1.25rem",
-                    }}
-                  />
-                  <Typography
-                    variant="body2"
-                    sx={{ color: "text.primary", fontSize: "0.9375rem" }}
-                  >
-                    {label}
-                  </Typography>
-                </Box>
+                  label={label}
+                  size="small"
+                  variant="outlined"
+                  sx={CHIP_SX}
+                />
               ))}
             </Box>
+            <AccordionSourceCaption
+              cedarSource={cedarSource}
+              collegeUpdatedAt={collegeUpdatedAt}
+            />
           </AccordionDetails>
         </Accordion>
       )}
@@ -477,53 +506,35 @@ export default function AccessibilityInfoSection({
             sx={{
               backgroundColor: "#F8F9FA",
               "&:hover": { backgroundColor: "#F0F1F3" },
-              py: 1.5,
+              py: 1,
             }}
           >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 4,
-                  height: 4,
-                  borderRadius: "50%",
-                  bgcolor: "#FFA726",
-                }}
-              />
-              <Typography
-                sx={{
-                  fontWeight: 600,
-                  color: "text.primary",
-                  fontSize: "0.95rem",
-                }}
-              >
-                Available Accommodations
-              </Typography>
-            </Box>
+            <Typography
+              sx={{
+                fontWeight: 600,
+                color: "text.primary",
+                fontSize: "0.95rem",
+              }}
+            >
+              Available Accommodations
+            </Typography>
           </AccordionSummary>
-          <AccordionDetails sx={{ pt: 2.5, pb: 2.5 }}>
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+          <AccordionDetails sx={{ pt: 1.75, pb: 1.75 }}>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
               {accommodationsList.map((accommodation, idx) => (
-                <Box
-                  key={idx}
-                  sx={{ display: "flex", alignItems: "center", gap: 2 }}
-                >
-                  <CheckCircleIcon
-                    aria-hidden="true"
-                    sx={{
-                      color: "#FFA726",
-                      flexShrink: 0,
-                      fontSize: "1.25rem",
-                    }}
-                  />
-                  <Typography
-                    variant="body2"
-                    sx={{ color: "text.primary", fontSize: "0.9375rem" }}
-                  >
-                    {accommodation}
-                  </Typography>
-                </Box>
+                <Chip
+                  key={`${accommodation}-${idx}`}
+                  label={accommodation}
+                  size="small"
+                  variant="outlined"
+                  sx={CHIP_SX}
+                />
               ))}
             </Box>
+            <AccordionSourceCaption
+              cedarSource={cedarSource}
+              collegeUpdatedAt={collegeUpdatedAt}
+            />
           </AccordionDetails>
         </Accordion>
       )}
@@ -543,46 +554,40 @@ export default function AccessibilityInfoSection({
             sx={{
               backgroundColor: "#F8F9FA",
               "&:hover": { backgroundColor: "#F0F1F3" },
-              py: 1.5,
+              py: 1,
             }}
           >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 4,
-                  height: 4,
-                  borderRadius: "50%",
-                  bgcolor: "#29B6F6",
-                }}
-              />
-              <Typography
-                sx={{
-                  fontWeight: 600,
-                  color: "text.primary",
-                  fontSize: "0.95rem",
-                }}
-              >
-                Campus Accessibility
-              </Typography>
-            </Box>
+            <Typography
+              sx={{
+                fontWeight: 600,
+                color: "text.primary",
+                fontSize: "0.95rem",
+              }}
+            >
+              Campus Accessibility
+            </Typography>
           </AccordionSummary>
-          <AccordionDetails sx={{ pt: 2.5, pb: 2.5 }}>
+          <AccordionDetails sx={{ pt: 1.75, pb: 1.75 }}>
             <Typography
               variant="body2"
               sx={{
                 color: "text.primary",
-                lineHeight: 1.7,
+                lineHeight: 1.6,
                 fontSize: "0.9375rem",
               }}
             >
               {info.campus_accessibility_notes}
             </Typography>
+            <AccordionSourceCaption
+              cedarSource={cedarSource}
+              collegeUpdatedAt={collegeUpdatedAt}
+            />
           </AccordionDetails>
         </Accordion>
       )}
 
       {/* Health & Support Services */}
-      {(info.counseling_services || info.health_services) && (
+      {(counselingItems.length > 0 || info.health_services) && (
         <Accordion
           sx={{
             "&:before": { display: "none" },
@@ -595,32 +600,22 @@ export default function AccessibilityInfoSection({
             sx={{
               backgroundColor: "#F8F9FA",
               "&:hover": { backgroundColor: "#F0F1F3" },
-              py: 1.5,
+              py: 1,
             }}
           >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 4,
-                  height: 4,
-                  borderRadius: "50%",
-                  bgcolor: "#AB47BC",
-                }}
-              />
-              <Typography
-                sx={{
-                  fontWeight: 600,
-                  color: "text.primary",
-                  fontSize: "0.95rem",
-                }}
-              >
-                Health & Support Services
-              </Typography>
-            </Box>
+            <Typography
+              sx={{
+                fontWeight: 600,
+                color: "text.primary",
+                fontSize: "0.95rem",
+              }}
+            >
+              Health &amp; Support Services
+            </Typography>
           </AccordionSummary>
-          <AccordionDetails sx={{ pt: 2.5, pb: 2.5 }}>
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-              {info.counseling_services && (
+          <AccordionDetails sx={{ pt: 1.75, pb: 1.75 }}>
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              {counselingItems.length > 0 && (
                 <Box>
                   <Typography
                     variant="caption"
@@ -628,24 +623,25 @@ export default function AccessibilityInfoSection({
                       color: "text.secondary",
                       fontWeight: 600,
                       display: "block",
-                      mb: 1,
-                      fontSize: "0.875rem",
+                      mb: 0.75,
+                      fontSize: "0.8125rem",
                       textTransform: "uppercase",
                       letterSpacing: 0.3,
                     }}
                   >
                     Counseling Services
                   </Typography>
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      color: "text.primary",
-                      fontSize: "0.9375rem",
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    {info.counseling_services}
-                  </Typography>
+                  <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
+                    {counselingItems.map((item) => (
+                      <Chip
+                        key={item}
+                        label={item}
+                        size="small"
+                        variant="outlined"
+                        sx={CHIP_SX}
+                      />
+                    ))}
+                  </Box>
                 </Box>
               )}
               {info.health_services && (
@@ -656,8 +652,8 @@ export default function AccessibilityInfoSection({
                       color: "text.secondary",
                       fontWeight: 600,
                       display: "block",
-                      mb: 1,
-                      fontSize: "0.875rem",
+                      mb: 0.75,
+                      fontSize: "0.8125rem",
                       textTransform: "uppercase",
                       letterSpacing: 0.3,
                     }}
@@ -677,6 +673,10 @@ export default function AccessibilityInfoSection({
                 </Box>
               )}
             </Box>
+            <AccordionSourceCaption
+              cedarSource={cedarSource}
+              collegeUpdatedAt={collegeUpdatedAt}
+            />
           </AccordionDetails>
         </Accordion>
       )}

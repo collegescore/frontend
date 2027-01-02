@@ -64,6 +64,7 @@ const sampleCollege: College = {
       "Captioning & CART",
       "Executive Functioning Coaching",
     ],
+    counseling_services: "Long-term counseling; Support groups",
     ipeds_ic: {
       year: 2023,
       disabled_undergrad_indicator: "more_than_3",
@@ -71,6 +72,7 @@ const sampleCollege: College = {
       disabled_undergrad_label: "11.4%",
       offers_on_campus_housing: true,
       offers_distance_courses: true,
+      offers_academic_counseling: true,
     },
     city_overview: {
       transit_accessibility: { overall_score: 78 },
@@ -80,6 +82,11 @@ const sampleCollege: College = {
     },
   },
   sources: {
+    cedar: {
+      checked_at: "2026-12-01T12:00:00+00:00",
+      url: "https://www.cedardatabase.org/institution/example-u",
+      fields: ["dso_phone", "dso_url"],
+    },
     dcc: {
       checked_at: "2027-01-01T12:00:00+00:00",
       url: "https://dcc.uic.edu/",
@@ -155,6 +162,13 @@ it("omits Protecting Student Privacy, puts disability sections first, and avoids
   expect(screen.getAllByText("Executive Functioning Coaching")).toHaveLength(1);
   expect(screen.getByText("Captioning & CART")).toBeTruthy();
   expect(screen.getByText("8.6 / 10")).toBeTruthy();
+
+  // General IPEDS campus offerings live in Campus Information; CeDaR counseling stays in Accessibility & Support
+  expect(screen.getByText("Academic & career counseling")).toBeTruthy();
+  expect(screen.getByText("Long-term counseling")).toBeTruthy();
+  expect(
+    screen.getAllByText(/last checked December 2026/i).length,
+  ).toBeGreaterThanOrEqual(1);
 
   // Official Website is not duplicated in Campus Information
   expect(screen.queryByText("Official Website")).toBeNull();

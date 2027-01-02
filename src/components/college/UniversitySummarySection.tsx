@@ -14,9 +14,10 @@
  */
 
 import { ReactNode } from "react";
-import { Box, Typography, Grid, Tooltip } from "@mui/material";
+import { Box, Chip, Typography, Grid, Tooltip } from "@mui/material";
 import { visuallyHidden } from "@mui/utils";
-import { UniversitySummary } from "@/types/college";
+import { AccessibilityInfo, UniversitySummary } from "@/types/college";
+import TextLink from "@/components/common/TextLink";
 import SourceNote from "./SourceNote";
 import GroupsIcon from "@mui/icons-material/Groups";
 import SchoolIcon from "@mui/icons-material/School";
@@ -24,6 +25,7 @@ import BusinessIcon from "@mui/icons-material/Business";
 
 interface UniversitySummaryProps {
   summary?: UniversitySummary;
+  ipedsIc?: AccessibilityInfo["ipeds_ic"];
   checkedAt?: string;
   brandColor?: string;
   /** True when total enrollment / type / ownership are already shown in the hero header */
@@ -307,6 +309,7 @@ function PercentMeter({
 
 export default function UniversitySummarySection({
   summary,
+  ipedsIc,
   checkedAt,
   brandColor,
   hideKeyStats = false,
@@ -389,11 +392,26 @@ export default function UniversitySummarySection({
           .filter(Boolean)
       : [];
 
+  const ipedsOfferings = [
+    ipedsIc?.offers_on_campus_housing && "On-campus housing",
+    ipedsIc?.exclusively_distance
+      ? "Exclusively online"
+      : ipedsIc?.offers_distance_programs
+        ? "Online degree programs"
+        : ipedsIc?.offers_distance_courses
+          ? "Online courses available"
+          : null,
+    ipedsIc?.offers_academic_counseling && "Academic & career counseling",
+    ipedsIc?.offers_remedial_services && "Remedial academic support",
+    ipedsIc?.offers_on_campus_daycare && "On-campus child care",
+  ].filter(Boolean) as string[];
+
   const hasDemographics = Boolean(demo && (hasEthnicity || meters.length > 0));
   if (
     visibleKeyStats.length === 0 &&
     !hasDemographics &&
-    degreesList.length === 0
+    degreesList.length === 0 &&
+    ipedsOfferings.length === 0
   ) {
     return null;
   }
@@ -547,6 +565,42 @@ export default function UniversitySummarySection({
               {degreesList.join(", ")}
             </Typography>
           </Box>
+        </Box>
+      )}
+
+      {/* Campus & Online Offerings (IPEDS) */}
+      {ipedsOfferings.length > 0 && (
+        <Box
+          sx={{
+            mt: 4,
+            pt: 3,
+            borderTop: "1px solid #E0E0E0",
+          }}
+        >
+          <Typography
+            variant="subtitle2"
+            component="h3"
+            sx={{
+              fontWeight: 600,
+              mb: 1.25,
+              color: "text.primary",
+              fontSize: "0.9375rem",
+            }}
+          >
+            Campus &amp; Online Offerings
+          </Typography>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75, mb: 1 }}>
+            {ipedsOfferings.map((label) => (
+              <Chip key={label} label={label} size="small" variant="outlined" />
+            ))}
+          </Box>
+          <Typography variant="caption" color="text.secondary" display="block">
+            Source:{" "}
+            <TextLink href="https://nces.ed.gov/ipeds/use-the-data">
+              NCES IPEDS
+            </TextLink>
+            {ipedsIc?.year ? ` (${ipedsIc.year})` : ""}.
+          </Typography>
         </Box>
       )}
     </Box>
