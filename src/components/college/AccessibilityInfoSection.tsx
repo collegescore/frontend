@@ -55,14 +55,19 @@ interface AccessibilityInfoSectionProps {
 function AccordionSourceCaption({
   cedarSource,
   collegeUpdatedAt,
+  fields,
 }: {
   cedarSource?: CedarSource;
   collegeUpdatedAt?: string;
+  fields: string[];
 }) {
   const collegeTime = collegeUpdatedAt ? Date.parse(collegeUpdatedAt) : 0;
   const cedarTime = cedarSource?.checked_at
     ? Date.parse(cedarSource.checked_at)
     : 0;
+  const isFromCedar = Boolean(
+    cedarSource && fields.some((f) => cedarSource.fields.includes(f)),
+  );
 
   if (collegeUpdatedAt && collegeTime >= cedarTime) {
     return (
@@ -77,7 +82,7 @@ function AccordionSourceCaption({
     );
   }
 
-  if (cedarSource) {
+  if (cedarSource && isFromCedar) {
     return (
       <Typography
         variant="caption"
@@ -486,6 +491,23 @@ export default function AccessibilityInfoSection({
             <AccordionSourceCaption
               cedarSource={cedarSource}
               collegeUpdatedAt={collegeUpdatedAt}
+              fields={[
+                "specialized_programs",
+                "disability_services",
+                "has_disability_cultural_center",
+                "has_deaf_culture_center",
+                "has_disability_studies_program",
+                "has_asl_program",
+                "has_deaf_studies_program",
+                "has_braille_courses",
+                "has_autism_program",
+                "has_deaf_hoh_program",
+                "has_intellectual_disability_program",
+                "has_ld_adhd_program",
+                "has_disability_coaching",
+                "has_disability_tutoring",
+                "has_disability_testing",
+              ]}
             />
           </AccordionDetails>
         </Accordion>
@@ -534,6 +556,7 @@ export default function AccessibilityInfoSection({
             <AccordionSourceCaption
               cedarSource={cedarSource}
               collegeUpdatedAt={collegeUpdatedAt}
+              fields={["accommodations_provided"]}
             />
           </AccordionDetails>
         </Accordion>
@@ -581,6 +604,7 @@ export default function AccessibilityInfoSection({
             <AccordionSourceCaption
               cedarSource={cedarSource}
               collegeUpdatedAt={collegeUpdatedAt}
+              fields={["campus_accessibility_notes"]}
             />
           </AccordionDetails>
         </Accordion>
@@ -676,6 +700,7 @@ export default function AccessibilityInfoSection({
             <AccordionSourceCaption
               cedarSource={cedarSource}
               collegeUpdatedAt={collegeUpdatedAt}
+              fields={["counseling_services", "health_services"]}
             />
           </AccordionDetails>
         </Accordion>

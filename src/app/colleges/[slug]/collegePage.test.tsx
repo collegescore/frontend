@@ -85,7 +85,12 @@ const sampleCollege: College = {
     cedar: {
       checked_at: "2026-12-01T12:00:00+00:00",
       url: "https://www.cedardatabase.org/institution/example-u",
-      fields: ["dso_phone", "dso_url"],
+      fields: [
+        "dso_phone",
+        "dso_url",
+        "disability_services",
+        "counseling_services",
+      ],
     },
     dcc: {
       checked_at: "2027-01-01T12:00:00+00:00",
