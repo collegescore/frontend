@@ -92,6 +92,26 @@ export default function AccessibilityInfoSection({
           .filter(Boolean)
       : [];
 
+  const specializedProgramsList: string[] = Array.isArray(
+    info.specialized_programs,
+  )
+    ? info.specialized_programs.map((p) => String(p).trim()).filter(Boolean)
+    : [];
+
+  const disabilityServicesList: string[] = Array.isArray(
+    info.disability_services,
+  )
+    ? info.disability_services.map((s) => String(s).trim()).filter(Boolean)
+    : [];
+
+  const combinedProgramsAndServices = Array.from(
+    new Set([
+      ...programItems,
+      ...specializedProgramsList,
+      ...disabilityServicesList,
+    ]),
+  );
+
   const hasContact = Boolean(info.dso_phone || info.dso_email || info.dso_url);
   const ipeds = info.ipeds_ic;
   const ipedsHighlights = [
@@ -113,7 +133,7 @@ export default function AccessibilityInfoSection({
   const hasVisibleContent =
     hasContact ||
     hasIpeds ||
-    programItems.length > 0 ||
+    combinedProgramsAndServices.length > 0 ||
     accommodationsList.length > 0 ||
     Boolean(info.campus_accessibility_notes) ||
     Boolean(info.counseling_services || info.health_services);
@@ -353,9 +373,31 @@ export default function AccessibilityInfoSection({
         </Paper>
       )}
 
+      {/* Note when detailed CeDaR accommodations/services haven't been reported */}
+      {combinedProgramsAndServices.length === 0 &&
+        accommodationsList.length === 0 &&
+        !info.counseling_services &&
+        !info.campus_accessibility_notes && (
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Detailed accommodations and disability support services have not
+            been reported for this school yet. Contact the Disability Services
+            Office directly
+            {collegeSlug ? (
+              <>
+                {" "}
+                or{" "}
+                <TextLink href={`/colleges/${collegeSlug}/edit`}>
+                  submit an update
+                </TextLink>
+              </>
+            ) : null}
+            .
+          </Typography>
+        )}
+
       {/* Collapsible Sections */}
-      {/* On-Campus Resources */}
-      {programItems.length > 0 && (
+      {/* Accessibility Programs & Services */}
+      {combinedProgramsAndServices.length > 0 && (
         <Accordion
           sx={{
             mb: 1.5,
@@ -388,13 +430,13 @@ export default function AccessibilityInfoSection({
                   fontSize: "0.95rem",
                 }}
               >
-                On-Campus Programs &amp; Services
+                Accessibility Programs &amp; Services
               </Typography>
             </Box>
           </AccordionSummary>
           <AccordionDetails sx={{ pt: 2.5, pb: 2.5 }}>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-              {programItems.map((label) => (
+              {combinedProgramsAndServices.map((label) => (
                 <Box
                   key={label}
                   sx={{ display: "flex", alignItems: "center", gap: 2 }}

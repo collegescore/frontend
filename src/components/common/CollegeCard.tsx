@@ -243,7 +243,19 @@ const CollegeCard = (props: CollegeCardProps) => {
                       ? { label: "Ownership", value: summary.school_ownership }
                       : null,
                   ].filter(Boolean) as { label: string; value: string }[];
-                  if (heroStats.length === 0) return null;
+                  const designations = [
+                    college.hbcu && "HBCU",
+                    college.his && "HSI",
+                    college.tribal && "Tribal College",
+                    college.aanapii && "AANAPII",
+                    college.pbi && "PBI",
+                    college.annhi && "ANNHI",
+                    college.nanti && "NANTI",
+                    college.women_only && "Women's College",
+                    college.men_only && "Men's College",
+                  ].filter(Boolean) as string[];
+                  if (heroStats.length === 0 && designations.length === 0)
+                    return null;
                   return (
                     <Box
                       component="ul"
@@ -258,6 +270,7 @@ const CollegeCard = (props: CollegeCardProps) => {
                         flexWrap: "wrap",
                         columnGap: 2.5,
                         rowGap: 0.5,
+                        alignItems: "center",
                       }}
                     >
                       {heroStats.map((stat) => (
@@ -274,6 +287,25 @@ const CollegeCard = (props: CollegeCardProps) => {
                           >
                             {stat.value}
                           </Box>
+                        </Box>
+                      ))}
+                      {designations.map((label) => (
+                        <Box
+                          component="li"
+                          role="listitem"
+                          key={label}
+                          sx={{
+                            fontSize: "0.75rem",
+                            fontWeight: 600,
+                            px: 0.85,
+                            py: 0.2,
+                            borderRadius: 1.5,
+                            bgcolor: "#EDF2F7",
+                            color: "text.primary",
+                            border: "1px solid #CBD5E1",
+                          }}
+                        >
+                          {label}
                         </Box>
                       ))}
                     </Box>

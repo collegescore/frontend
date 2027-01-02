@@ -19,6 +19,10 @@ export type SearchFilters = {
   has_disability_coaching: boolean;
   has_disability_tutoring: boolean;
   has_disability_testing: boolean;
+  accommodations: string;
+  services: string;
+  counseling: string;
+  campus_services: string;
   terrain: string;
   min_transit: number;
   min_walkability: number;
@@ -38,10 +42,20 @@ export const SORT_OPTIONS = [
     value: "disabled_pct_high_low",
     label: "Registered Disabled Students (% High to Low)",
   },
+  {
+    value: "dhh_community_high_low",
+    label: "Largest Young-Adult Deaf/HoH Community",
+  },
   { value: "transit_high_low", label: "Transit Accessibility (High to Low)" },
   { value: "walkability_high_low", label: "Walkability (High to Low)" },
   { value: "flattest_campus", label: "Flattest Campus Terrain" },
   { value: "air_quality_best", label: "Best Air Quality" },
+  {
+    value: "trans_safety_high_low",
+    label: "State Trans Policy Equality (High to Low)",
+  },
+  { value: "grad_rate_high_low", label: "Highest 8-Year Graduation Rate" },
+  { value: "first_gen_high_low", label: "Highest First-Generation Share" },
   { value: "alphabetical", label: "Name: A to Z" },
   { value: "alphabetical_desc", label: "Name: Z to A" },
   { value: "enrollment_high_low", label: "Largest Enrollment" },

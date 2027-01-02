@@ -109,6 +109,10 @@ function SearchContent() {
     searchParams?.get("has_disability_tutoring") === "true";
   const has_disability_testing =
     searchParams?.get("has_disability_testing") === "true";
+  const accommodations = searchParams?.get("accommodations") || "";
+  const services = searchParams?.get("services") || "";
+  const counseling = searchParams?.get("counseling") || "";
+  const campus_services = searchParams?.get("campus_services") || "";
   const terrain = searchParams?.get("terrain") || "";
   const min_transit = Number(searchParams?.get("min_transit")) || 0;
   const min_walkability = Number(searchParams?.get("min_walkability")) || 0;
@@ -138,6 +142,10 @@ function SearchContent() {
       has_disability_coaching,
       has_disability_tutoring,
       has_disability_testing,
+      accommodations,
+      services,
+      counseling,
+      campus_services,
       terrain,
       min_transit,
       min_walkability,
@@ -167,6 +175,10 @@ function SearchContent() {
       has_disability_coaching,
       has_disability_tutoring,
       has_disability_testing,
+      accommodations,
+      services,
+      counseling,
+      campus_services,
       terrain,
       min_transit,
       min_walkability,

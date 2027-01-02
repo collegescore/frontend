@@ -1133,17 +1133,26 @@ export default function CityOverviewSection({
                   {
                     label: "Walk Score",
                     value: data.walkability.walk_score,
+                    scale: 100,
                     desc: data.walkability.walk_description,
                   },
                   {
                     label: "Transit Score",
                     value: data.walkability.transit_score,
+                    scale: 100,
                     desc: data.walkability.transit_description,
                   },
                   {
                     label: "Bike Score",
                     value: data.walkability.bike_score,
+                    scale: 100,
                     desc: data.walkability.bike_description,
+                  },
+                  {
+                    label: "AllTransit Score",
+                    value: data.walkability.alltransit_score,
+                    scale: 10,
+                    desc: "CNT AllTransit performance score",
                   },
                 ]
                   .filter((item) => typeof item.value === "number")
@@ -1173,7 +1182,7 @@ export default function CityOverviewSection({
                               mb: 0.5,
                             }}
                           >
-                            {item.value} / 100
+                            {item.value} / {item.scale}
                           </Typography>
                           {item.desc && (
                             <Typography variant="body2" color="text.secondary">

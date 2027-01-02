@@ -65,6 +65,12 @@ it("applies a filter at once, and goes back to the first page", async () => {
   address.query = "state=WA&page=3";
   render(<SearchPage />);
   await screen.findByText("College 3");
+  fireEvent.click(
+    screen.getByRole("button", { name: /^Specialized Disability Programs/ }),
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: /^Disability Centers & Courses/ }),
+  );
   const autism = screen.getByRole("checkbox", { name: /^Autism/ });
   const braille = screen.getByRole("checkbox", { name: /^Braille/ });
   fireEvent.click(autism);
@@ -94,6 +100,12 @@ it("keeps a newer choice when an older address arrives, but follows Back", async
     rerender(<SearchPage />);
   };
   const start = "sort_by=a11y_high_low";
+  fireEvent.click(
+    screen.getByRole("button", { name: /^Specialized Disability Programs/ }),
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: /^Disability Centers & Courses/ }),
+  );
   fireEvent.click(box(/^Autism/));
   await waitFor(() => expect(router.push).toHaveBeenCalledTimes(1));
   fireEvent.click(box(/^Braille/));
@@ -219,6 +231,9 @@ it("shows the matches for a search, keeps it with filters, and clears it", async
   expect(asked.every((a) => a.get("q") === "washington seattle")).toBe(true);
   expect(await axeViolations(container)).toEqual([]);
 
+  fireEvent.click(
+    screen.getByRole("button", { name: /^Specialized Disability Programs/ }),
+  );
   fireEvent.click(screen.getByRole("checkbox", { name: /^Autism/ }));
   await waitFor(() => expect(router.push).toHaveBeenCalled());
   expect(router.push.mock.calls[0][0]).toContain("q=washington+seattle");
@@ -249,7 +264,10 @@ it("lets users change ranking order and filter by physical/environmental accessi
     { scroll: false },
   );
 
-  // Disability-specific physical & environmental filters
+  // Expand Physical & City Accessibility and select filters
+  fireEvent.click(
+    screen.getByRole("button", { name: /^Physical & City Accessibility/ }),
+  );
   fireEvent.change(screen.getByLabelText("Campus Terrain"), {
     target: { value: "flat" },
   });
@@ -262,5 +280,60 @@ it("lets users change ranking order and filter by physical/environmental accessi
   expect(lastUrl).toContain("terrain=flat");
   expect(lastUrl).toContain("good_air_quality=true");
   expect(lastUrl).toContain("has_sidewalk_map=true");
+  expect(await axeViolations(container)).toEqual([]);
+});
+
+it("supports collapsible headings and CeDaR/IPEDS service & accommodation filters", async () => {
+  address.query = "";
+  const { container } = render(<SearchPage />);
+  await screen.findByText("College 1");
+
+  // All sections start collapsed when no filters in them are active
+  const basicsToggle = screen.getByRole("button", {
+    name: /^Location & School Basics/,
+  });
+  const scoresToggle = screen.getByRole("button", {
+    name: /^Minimum Scores/,
+  });
+  const servicesToggle = screen.getByRole("button", {
+    name: /^Disability Support Services/,
+  });
+  expect(basicsToggle.getAttribute("aria-expanded")).toBe("false");
+  expect(scoresToggle.getAttribute("aria-expanded")).toBe("false");
+  expect(servicesToggle.getAttribute("aria-expanded")).toBe("false");
+
+  // Expand Basics, then collapse it again
+  fireEvent.click(basicsToggle);
+  expect(basicsToggle.getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(basicsToggle);
+  expect(basicsToggle.getAttribute("aria-expanded")).toBe("false");
+
+  // Expand CeDaR services, accommodations, counseling, and IPEDS campus services
+  fireEvent.click(servicesToggle);
+  fireEvent.click(screen.getByRole("button", { name: /^Accommodations/ }));
+  fireEvent.click(
+    screen.getByRole("button", { name: /^Counseling & Mental Health/ }),
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: /^Campus & Online Services/ }),
+  );
+
+  fireEvent.click(
+    screen.getByRole("checkbox", { name: /Mentoring for disabled students/i }),
+  );
+  fireEvent.click(
+    screen.getByRole("checkbox", { name: /Sign language interpreters/i }),
+  );
+  fireEvent.click(
+    screen.getByRole("checkbox", { name: /Long-term counseling/i }),
+  );
+  fireEvent.click(screen.getByRole("checkbox", { name: /On-campus housing/i }));
+
+  await waitFor(() => expect(router.push).toHaveBeenCalledTimes(1));
+  const url = router.push.mock.calls[0][0];
+  expect(url).toContain("services=mentoring");
+  expect(url).toContain("accommodations=interpreters");
+  expect(url).toContain("counseling=long_term");
+  expect(url).toContain("campus_services=on_campus_housing");
   expect(await axeViolations(container)).toEqual([]);
 });

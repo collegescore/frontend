@@ -85,14 +85,14 @@ export default function AboutPage() {
             We pair numerical ratings with open, written reflections.
           </Typography>
           <Typography component="li">
-            We complement–not replace–institutional data like the CeDaR
-            database.
+            We collect a variety of information in one place that disabled
+            students might need, rather than focusing only on one type of data.
+          </Typography>
+          <Typography component="li">
+            Our reviews reflect how students already evaluate colleges: through
+            stories, shared experiences, and word-of-mouth.
           </Typography>
         </Typography>
-        <Paragraph>
-          This approach reflects how students already evaluate colleges: through
-          stories, shared experiences, and word-of-mouth.
-        </Paragraph>
       </AboutSection>
 
       <AboutSection id="roots" heading="Our Roots">

@@ -41,6 +41,8 @@ const sampleCollege: College = {
   city: "Seattle",
   state: "WA",
   inst_url: "https://example.edu",
+  his: true,
+  aanapii: true,
   num_reviews: 2,
   scores_unlocked: false,
   min_reviews_required: 10,
@@ -57,6 +59,11 @@ const sampleCollege: College = {
     has_disability_cultural_center: true,
     has_disability_studies_program: true,
     has_autism_program: true,
+    specialized_programs: ["Executive Functioning Coaching"],
+    disability_services: [
+      "Captioning & CART",
+      "Executive Functioning Coaching",
+    ],
     ipeds_ic: {
       year: 2023,
       disabled_undergrad_indicator: "more_than_3",
@@ -69,6 +76,7 @@ const sampleCollege: College = {
       transit_accessibility: { overall_score: 78 },
       diversity: { white_percentage: 50, asian_percentage: 25 },
       terrain: { hilliness_label: "Mostly flat", avg_grade_percent: 1.2 },
+      walkability: { walk_score: 82, alltransit_score: 8.6 },
     },
   },
   sources: {
@@ -138,6 +146,16 @@ it("omits Protecting Student Privacy, puts disability sections first, and avoids
   expect(screen.getByText("11.4%")).toBeTruthy();
   expect(screen.getByText("On-campus housing")).toBeTruthy();
 
+  // Institutional designations, CeDaR specialized programs/services (deduped), and AllTransit score
+  expect(screen.getByText("HSI")).toBeTruthy();
+  expect(screen.getByText("AANAPII")).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Accessibility Programs & Services" }),
+  ).toBeTruthy();
+  expect(screen.getAllByText("Executive Functioning Coaching")).toHaveLength(1);
+  expect(screen.getByText("Captioning & CART")).toBeTruthy();
+  expect(screen.getByText("8.6 / 10")).toBeTruthy();
+
   // Official Website is not duplicated in Campus Information
   expect(screen.queryByText("Official Website")).toBeNull();
 
@@ -176,4 +194,34 @@ it("hides sections turned off in user display preferences", async () => {
       .getByRole("link", { name: "Manage display settings" })
       .getAttribute("href"),
   ).toBe("/account?tab=settings");
+});
+
+it("shows a note when detailed accommodations and services have not been reported", async () => {
+  mockGetCollege.mockResolvedValue({
+    ...sampleCollege,
+    accessibility_info: {
+      dso_phone: "555-0100",
+      dso_email: "dso@example.edu",
+      dso_url: "https://example.edu/dso",
+    },
+    sources: undefined,
+  });
+  const params = Promise.resolve({ slug: "example-u" });
+  await act(async () => {
+    render(
+      <Suspense fallback={null}>
+        <CollegeSlugPage params={params} />
+      </Suspense>,
+    );
+  });
+
+  expect(await screen.findByText("Example University")).toBeTruthy();
+  expect(
+    screen.getByText(
+      /Detailed accommodations and disability support services have not been reported/i,
+    ),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole("link", { name: "submit an update" }).getAttribute("href"),
+  ).toBe("/colleges/example-u/edit");
 });
